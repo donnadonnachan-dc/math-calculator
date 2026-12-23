@@ -1001,12 +1001,6 @@ document.getElementById('calc-helper-tabs').addEventListener('click', e => {
   calcHelper = b.dataset.h;
   renderCalcHelper();
 });
-document.getElementById('calc-examples').addEventListener('click', e => {
-  const b = e.target.closest('.chip');
-  if (!b) return;
-  calcInput.value = b.dataset.ex;
-  updatePreview();
-});
 renderCalcHelper();
 
 function insertAtCursor(el, text) {
