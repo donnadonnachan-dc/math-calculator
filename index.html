@@ -459,6 +459,44 @@
     padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
   }
   .shape-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .shape-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .shape-row { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .shape-row .shape-btn { white-space: nowrap; flex: 1 0 auto; text-align: center; padding: 8px 10px; }
+
+  /* 向量上方箭头美化 */
+  .vec {
+    position: relative; display: inline-block; font-style: italic; font-weight: 600;
+    padding-top: 0.22em; line-height: 1.05;
+  }
+  .vec::after {
+    content: '→'; position: absolute; top: -0.48em; left: 50%;
+    transform: translateX(-50%) scaleX(0.9); font-size: 0.68em;
+    font-style: normal; font-weight: 700; line-height: 1; color: currentColor;
+    pointer-events: none;
+  }
+  /* 花括号联立方程组 */
+  .sys-brace {
+    display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
+  }
+  .sys-brace .brace-char {
+    font-size: 2.3em; font-weight: 300; line-height: 1; color: var(--text-muted);
+    transform: scaleY(1.1);
+  }
+  .sys-brace .brace-body {
+    display: inline-flex; flex-direction: column; gap: 3px; text-align: left;
+  }
+  /* 建系法公式速查：每条公式独立成行且不从等号中间折断 */
+  .coord-formula-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .coord-formula-card {
+    background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px; overflow-x: auto;
+  }
+  .coord-formula-line {
+    white-space: nowrap; font-size: 13.5px; line-height: 1.6;
+  }
+  .coord-formula-note {
+    font-size: 11.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.45;
+  }
 
   .geo-layout { display: grid; grid-template-columns: 1fr; gap: 12px; }
   .geo-top-row {
@@ -865,15 +903,21 @@
 
       <!-- 建系法（新增空间向量） -->
       <div id="coord-method-panel" style="display:none;">
-        <div class="shape-grid" id="coord-tool-grid" style="grid-template-columns:repeat(auto-fill,minmax(92px,1fr));margin-bottom:12px;">
-          <button type="button" class="shape-btn active" data-coord="normal">平面法向量</button>
-          <button type="button" class="shape-btn" data-coord="vec-angle">向量夹角</button>
-          <button type="button" class="shape-btn" data-coord="dist-pl">点线距</button>
-          <button type="button" class="shape-btn" data-coord="dist-ll">线线距</button>
-          <button type="button" class="shape-btn" data-coord="dist-lp">线面距</button>
-          <button type="button" class="shape-btn" data-coord="ang-ll">线线角</button>
-          <button type="button" class="shape-btn" data-coord="ang-lp">线面角</button>
-          <button type="button" class="shape-btn" data-coord="ang-pp">面面角</button>
+        <div class="shape-rows" id="coord-tool-grid">
+          <div class="shape-row">
+            <button type="button" class="shape-btn active" data-coord="normal">平面法向量</button>
+            <button type="button" class="shape-btn" data-coord="vec-angle">向量夹角</button>
+          </div>
+          <div class="shape-row">
+            <button type="button" class="shape-btn" data-coord="dist-pl">点线距</button>
+            <button type="button" class="shape-btn" data-coord="dist-ll">线线距</button>
+            <button type="button" class="shape-btn" data-coord="dist-lp">线面距（点面/面面）</button>
+          </div>
+          <div class="shape-row">
+            <button type="button" class="shape-btn" data-coord="ang-ll">线线角</button>
+            <button type="button" class="shape-btn" data-coord="ang-lp">线面角</button>
+            <button type="button" class="shape-btn" data-coord="ang-pp">面面角</button>
+          </div>
         </div>
         <div class="geo-layout">
           <div class="card">
@@ -893,16 +937,61 @@
         </div>
 
         <details class="collapsible" open style="margin-top:12px;background:var(--surface);box-shadow:var(--shadow);">
-          <summary>高中立体几何「建系法」常用公式速查</summary>
-          <div class="formula-grid">
-            <div class="formula-item"><span class="math"><b>法向量</b>：<b>n</b>·<b>a</b> = 0 且 <b>n</b>·<b>b</b> = 0（可取 <b>n</b> = <b>a</b> × <b>b</b>）</span></div>
-            <div class="formula-item"><span class="math"><b>向量夹角</b>：cos⟨<b>a</b>,<b>b</b>⟩ = <span class="frac"><span class="num"><b>a</b>·<b>b</b></span><span class="den">|<b>a</b>||<b>b</b>|</span></span></span></div>
-            <div class="formula-item"><span class="math"><b>点线距</b>：<i>d</i> = <span class="frac"><span class="num">|<b>AP</b> × <b>u</b>|</span><span class="den">|<b>u</b>|</span></span></span></div>
-            <div class="formula-item"><span class="math"><b>异面线线距</b>：<i>d</i> = <span class="frac"><span class="num">|<b>AB</b>·(<b>u</b> × <b>v</b>)|</span><span class="den">|<b>u</b> × <b>v</b>|</span></span></span></div>
-            <div class="formula-item"><span class="math"><b>线面距</b>（<i>l</i>∥α）：<i>d</i> = <span class="frac"><span class="num">|<b>PA</b>·<b>n</b>|</span><span class="den">|<b>n</b>|</span></span></span></div>
-            <div class="formula-item"><span class="math"><b>线线角</b>：cosθ = <span class="frac"><span class="num">|<b>u</b>·<b>v</b>|</span><span class="den">|<b>u</b>||<b>v</b>|</span></span>（θ∈[0, <span class="frac"><span class="num">π</span><span class="den">2</span></span>]）</span></div>
-            <div class="formula-item"><span class="math"><b>线面角</b>：sinθ = <span class="frac"><span class="num">|<b>u</b>·<b>n</b>|</span><span class="den">|<b>u</b>||<b>n</b>|</span></span>（θ∈[0, <span class="frac"><span class="num">π</span><span class="den">2</span></span>]）</span></div>
-            <div class="formula-item"><span class="math"><b>面面角</b>：cosθ = <span class="frac"><span class="num">|<b>n</b><sub>1</sub>·<b>n</b><sub>2</sub>|</span><span class="den">|<b>n</b><sub>1</sub>||<b>n</b><sub>2</sub>|</span></span></span></div>
+          <summary>高中立体几何「建系法」公式速查（含坐标形式与参数说明）</summary>
+          <div class="coord-formula-list">
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math">
+                <b>平面法向量</b>：
+                <span class="sys-brace"><span class="brace-char">{</span><span class="brace-body">
+                  <span><span class="vec">n</span>·<span class="vec">a</span> = <i>x</i><sub>0</sub><i>a</i><sub>1</sub> + <i>y</i><sub>0</sub><i>a</i><sub>2</sub> + <i>z</i><sub>0</sub><i>a</i><sub>3</sub> = 0</span>
+                  <span><span class="vec">n</span>·<span class="vec">b</span> = <i>x</i><sub>0</sub><i>b</i><sub>1</sub> + <i>y</i><sub>0</sub><i>b</i><sub>2</sub> + <i>z</i><sub>0</sub><i>b</i><sub>3</sub> = 0</span>
+                </span></span>
+              </div>
+              <div class="coord-formula-line math" style="margin-top:4px;">可取叉乘：<span class="vec">n</span> = <span class="vec">a</span>×<span class="vec">b</span> = (<i>a</i><sub>2</sub><i>b</i><sub>3</sub>−<i>a</i><sub>3</sub><i>b</i><sub>2</sub>, <i>a</i><sub>3</sub><i>b</i><sub>1</sub>−<i>a</i><sub>1</sub><i>b</i><sub>3</sub>, <i>a</i><sub>1</sub><i>b</i><sub>2</sub>−<i>a</i><sub>2</sub><i>b</i><sub>1</sub>)</div>
+              <div class="coord-formula-note">参数说明：<span class="vec">a</span>=(a₁,a₂,a₃)、<span class="vec">b</span>=(b₁,b₂,b₃) 为平面内两个不共线向量；<span class="vec">n</span>=(x₀,y₀,z₀) 为所求法向量。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math">
+                <b>向量夹角</b>：cos⟨<span class="vec">a</span>,<span class="vec">b</span>⟩ = <span class="frac"><span class="num"><span class="vec">a</span>·<span class="vec">b</span></span><span class="den">|<span class="vec">a</span>||<span class="vec">b</span>|</span></span> = <span class="frac"><span class="num"><i>a</i><sub>1</sub><i>b</i><sub>1</sub> + <i>a</i><sub>2</sub><i>b</i><sub>2</sub> + <i>a</i><sub>3</sub><i>b</i><sub>3</sub></span><span class="den">√(<i>a</i><sub>1</sub><sup>2</sup>+<i>a</i><sub>2</sub><sup>2</sup>+<i>a</i><sub>3</sub><sup>2</sup>)·√(<i>b</i><sub>1</sub><sup>2</sup>+<i>b</i><sub>2</sub><sup>2</sup>+<i>b</i><sub>3</sub><sup>2</sup>)</span></span>
+              </div>
+              <div class="coord-formula-note">参数说明：<span class="vec">a</span>、<span class="vec">b</span> 为任意两个非零向量（可为法向量 <span class="vec">n</span><sub>1</sub>、<span class="vec">n</span><sub>2</sub>），夹角范围 [0, π]。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math">
+                <b>点线距</b>：<i>d</i> = <span class="frac"><span class="num">|<span class="vec">AP</span>×<span class="vec">u</span>|</span><span class="den">|<span class="vec">u</span>|</span></span> = √(|<span class="vec">AP</span>|<sup>2</sup> − <span class="frac"><span class="num">(<span class="vec">AP</span>·<span class="vec">u</span>)<sup>2</sup></span><span class="den">|<span class="vec">u</span>|<sup>2</sup></span></span>)
+              </div>
+              <div class="coord-formula-note">参数说明：P 为直线外一点，A 为直线上任意一点，<span class="vec">u</span>=(u₁,u₂,u₃) 为直线的方向向量。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math">
+                <b>异面线线距</b>：<i>d</i> = <span class="frac"><span class="num">|<span class="vec">AB</span>·(<span class="vec">u</span>×<span class="vec">v</span>)|</span><span class="den">|<span class="vec">u</span>×<span class="vec">v</span>|</span></span>
+              </div>
+              <div class="coord-formula-note">参数说明：A∈l₁、B∈l₂；<span class="vec">u</span>、<span class="vec">v</span> 分别为 l₁、l₂ 的方向向量。若 <span class="vec">u</span>∥<span class="vec">v</span>（平行线），则按点线距公式计算。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math">
+                <b>点面 / 线面 / 面面距</b>：<i>d</i> = <span class="frac"><span class="num">|<span class="vec">PA</span>·<span class="vec">n</span>|</span><span class="den">|<span class="vec">n</span>|</span></span> = <span class="frac"><span class="num">|(<i>x<sub>A</sub></i>−<i>x<sub>P</sub></i>)<i>n</i><sub>1</sub> + (<i>y<sub>A</sub></i>−<i>y<sub>P</sub></i>)<i>n</i><sub>2</sub> + (<i>z<sub>A</sub></i>−<i>z<sub>P</sub></i>)<i>n</i><sub>3</sub>|</span><span class="den">√(<i>n</i><sub>1</sub><sup>2</sup>+<i>n</i><sub>2</sub><sup>2</sup>+<i>n</i><sub>3</sub><sup>2</sup>)</span></span>
+              </div>
+              <div class="coord-formula-note">统一逻辑：点面距、线面距（l∥α）、平行面面距（α∥β）均取平面 α 上一点 P 与法向量 <span class="vec">n</span>，以及另一几何体上一点 A 代入上式即可。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math">
+                <b>线线角</b>：cosθ = <span class="frac"><span class="num">|<span class="vec">u</span>·<span class="vec">v</span>|</span><span class="den">|<span class="vec">u</span>||<span class="vec">v</span>|</span></span>（θ∈[0, <span class="frac"><span class="num">π</span><span class="den">2</span></span>]）
+              </div>
+              <div class="coord-formula-note">参数说明：<span class="vec">u</span>、<span class="vec">v</span> 为两直线的方向向量，取绝对值保证结果为锐角或直角。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math">
+                <b>线面角</b>：sinθ = <span class="frac"><span class="num">|<span class="vec">u</span>·<span class="vec">n</span>|</span><span class="den">|<span class="vec">u</span>||<span class="vec">n</span>|</span></span>（θ∈[0, <span class="frac"><span class="num">π</span><span class="den">2</span></span>]）
+              </div>
+              <div class="coord-formula-note">参数说明：<span class="vec">u</span> 为直线的方向向量，<span class="vec">n</span> 为平面的法向量。注意线面角用 <b>sinθ</b>。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math">
+                <b>面面角（二面角）</b>：cosθ = <span class="frac"><span class="num">|<span class="vec">n</span><sub>1</sub>·<span class="vec">n</span><sub>2</sub>|</span><span class="den">|<span class="vec">n</span><sub>1</sub>||<span class="vec">n</span><sub>2</sub>|</span></span>（θ∈[0, <span class="frac"><span class="num">π</span><span class="den">2</span></span>]）
+              </div>
+              <div class="coord-formula-note">参数说明：<span class="vec">n</span><sub>1</sub>、<span class="vec">n</span><sub>2</sub> 为两平面的法向量，计算得出为锐角二面角，钝角二面角为其补角 π−θ。</div>
+            </div>
           </div>
         </details>
       </div>
@@ -2903,7 +2992,25 @@ document.getElementById('geo-mode-dec').addEventListener('click', () => {
   updateGeo();
 });
 
-shapeGrid.innerHTML = SHAPES.map(s => `<button class="shape-btn" data-id="${s.id}">${s.name}</button>`).join('');
+const SHAPE_ROWS = [
+  ['长方体', '正方体', '三棱柱'],
+  ['正四面体', '正三棱锥', '正四棱锥'],
+  ['圆柱', '圆锥', '圆台', '球']
+];
+shapeGrid.classList.add('shape-rows');
+shapeGrid.classList.remove('shape-grid');
+const renderedNames = new Set();
+const rowsHTML = SHAPE_ROWS.map(names => {
+  const btns = names.map(name => {
+    const s = SHAPES.find(x => x.name === name);
+    if (!s) return '';
+    renderedNames.add(s.id);
+    return `<button class="shape-btn" data-id="${s.id}">${s.name}</button>`;
+  }).join('');
+  return `<div class="shape-row">${btns}</div>`;
+}).join('');
+const extras = SHAPES.filter(s => !renderedNames.has(s.id)).map(s => `<button class="shape-btn" data-id="${s.id}">${s.name}</button>`).join('');
+shapeGrid.innerHTML = rowsHTML + (extras ? `<div class="shape-row">${extras}</div>` : '');
 shapeGrid.addEventListener('click', e => { const b = e.target.closest('.shape-btn'); if (b) selectShape(b.dataset.id); });
 
 function formatGeoVal(m) {
@@ -3153,6 +3260,28 @@ if ("serviceWorker" in navigator) {
     return `<div class="metric-card"><div class="metric-label">${label}</div><div class="metric-val math">${valHTML}</div>${sub ? `<div class="metric-approx">${sub}</div>` : ''}</div>`;
   }
 
+  function fmtExactDist(d) {
+    if (!Number.isFinite(d)) return { main: '无定义', sub: '' };
+    if (Math.abs(d) < 1e-10) return { main: '0', sub: '' };
+    const f = toFraction(d, 1000, 1e-9);
+    if (f) {
+      if (f.d === 1) return { main: `${f.n}`, sub: '' };
+      return { main: fracHTML(f.n, f.d), sub: `≈ ${fmtDec3(d)}` };
+    }
+    const rad = simplifyRadical(d);
+    if (rad) return { main: rad, sub: `≈ ${fmtDec3(d)}` };
+    return { main: fmtDec3(d), sub: '' };
+  }
+
+  function fmtRadWithDeg(rad) {
+    const deg = rad * 180 / Math.PI;
+    return `${fmtDec3(rad)} rad (${fmtDec3(deg)}°)`;
+  }
+
+  function vecHTML(name) {
+    return `<span class="vec">${name}</span>`;
+  }
+
   function runCoordCalc() {
     let html = '', step = '';
     if (curCoord === 'normal') {
@@ -3164,8 +3293,9 @@ if ("serviceWorker" in navigator) {
         step = '<div>两个向量叉乘为零向量，请更换不共线的向量。</div>';
       } else {
         const sn = simplifyIntVec(n);
-        html = metricCard('法向量 n = a × b', fmtV(sn)) + metricCard('模长 |n|', fmtDec3(norm(sn)));
-        step = `<div class="step-line math">公式：<b>n</b> = <b>a</b> × <b>b</b> = (${a[1]}·${b[2]}−${a[2]}·${b[1]}, ${a[2]}·${b[0]}−${a[0]}·${b[2]}, ${a[0]}·${b[1]}−${a[1]}·${b[0]})</div>`;
+        const nDist = fmtExactDist(norm(sn));
+        html = metricCard(`法向量 ${vecHTML('n')} = ${vecHTML('a')}×${vecHTML('b')}`, fmtV(sn)) + metricCard(`模长 |${vecHTML('n')}|`, nDist.main, nDist.sub);
+        step = `<div class="step-line math"><span class="sys-brace"><span class="brace-char">{</span><span class="brace-body"><span>${vecHTML('n')}·${vecHTML('a')} = 0</span><span>${vecHTML('n')}·${vecHTML('b')} = 0</span></span></span> ⇒ 可取 ${vecHTML('n')} = ${vecHTML('a')}×${vecHTML('b')} = ${fmtV(sn)}</div>`;
       }
     } else if (curCoord === 'vec-angle') {
       const a = getVec('a'), b = getVec('b');
@@ -3174,21 +3304,22 @@ if ("serviceWorker" in navigator) {
         html = metricCard('结果', '存在零向量');
       } else {
         const c = Math.max(-1, Math.min(1, dot(a, b) / (la * lb)));
-        const deg = Math.acos(c) * 180 / Math.PI;
         const rad = Math.acos(c);
-        html = metricCard('cos⟨n₁, n₂⟩', fmtDec3(c)) + metricCard('夹角（角度）', `${fmtDec3(deg)}°`) + metricCard('夹角（弧度）', fmtDec3(rad));
-        step = `<div class="step-line math">公式：cosθ = (<b>n</b>₁·<b>n</b>₂) / (|<b>n</b>₁||<b>n</b>₂|) = ${fmtDec3(dot(a,b))} / (${fmtDec3(la)}×${fmtDec3(lb)})</div>`;
+        const cDist = fmtExactDist(c);
+        html = metricCard(`cos⟨${vecHTML('n')}₁, ${vecHTML('n')}₂⟩`, cDist.main, cDist.sub) + metricCard('夹角（弧度制）', fmtRadWithDeg(rad));
+        step = `<div class="step-line math" style="white-space:nowrap;overflow-x:auto;">cosθ = (${vecHTML('n')}₁·${vecHTML('n')}₂) / (|${vecHTML('n')}₁||${vecHTML('n')}₂|) = ${fmtDec3(dot(a,b))} / (${fmtDec3(la)}×${fmtDec3(lb)})</div>`;
       }
     } else if (curCoord === 'dist-pl') {
       const P = getVec('P'), A = getVec('A'), u = getVec('u');
       const lu = norm(u);
       if (lu < 1e-10) {
-        html = metricCard('结果', '方向向量 u 不能为零');
+        html = metricCard('结果', `方向向量 ${vecHTML('u')} 不能为零`);
       } else {
         const AP = sub(P, A);
         const d = norm(cross(AP, u)) / lu;
-        html = metricCard('点线距 d', fmtDec3(d));
-        step = `<div class="step-line math">公式：<i>d</i> = |<b>AP</b> × <b>u</b>| / |<b>u</b>| = ${fmtDec3(norm(cross(AP, u)))} / ${fmtDec3(lu)}</div>`;
+        const dd = fmtExactDist(d);
+        html = metricCard('点线距 d', dd.main, dd.sub);
+        step = `<div class="step-line math" style="white-space:nowrap;overflow-x:auto;"><i>d</i> = |${vecHTML('AP')}×${vecHTML('u')}| / |${vecHTML('u')}| = ${fmtDec3(norm(cross(AP, u)))} / ${fmtDec3(lu)}</div>`;
       }
     } else if (curCoord === 'dist-ll') {
       const A = getVec('A'), u = getVec('u'), B = getVec('B'), v = getVec('v');
@@ -3197,28 +3328,31 @@ if ("serviceWorker" in navigator) {
       if (luv < 1e-10) {
         const lu = norm(u);
         const d = lu < 1e-10 ? 0 : norm(cross(AB, u)) / lu;
-        html = metricCard('平行线距 d', fmtDec3(d));
-        step = `<div class="step-line math">两线平行，按点线距公式：<i>d</i> = |<b>AB</b> × <b>u</b>| / |<b>u</b>|</div>`;
+        const dd = fmtExactDist(d);
+        html = metricCard('平行线距 d', dd.main, dd.sub);
+        step = `<div class="step-line math" style="white-space:nowrap;overflow-x:auto;">两线平行，<i>d</i> = |${vecHTML('AB')}×${vecHTML('u')}| / |${vecHTML('u')}|</div>`;
       } else {
         const d = Math.abs(dot(AB, uv)) / luv;
-        html = metricCard('异面线线距 d', fmtDec3(d), d < 1e-10 ? '两线相交' : '');
-        step = `<div class="step-line math">公式：<i>d</i> = |<b>AB</b>·(<b>u</b> × <b>v</b>)| / |<b>u</b> × <b>v</b>|</div>`;
+        const dd = fmtExactDist(d);
+        html = metricCard('异面线线距 d', dd.main, d < 1e-10 ? '两线相交' : dd.sub);
+        step = `<div class="step-line math" style="white-space:nowrap;overflow-x:auto;"><i>d</i> = |${vecHTML('AB')}·(${vecHTML('u')}×${vecHTML('v')})| / |${vecHTML('u')}×${vecHTML('v')}|</div>`;
       }
     } else if (curCoord === 'dist-lp') {
       const A = getVec('A'), u = getVec('u'), P = getVec('P'), n = getVec('n');
       const ln = norm(n);
       if (ln < 1e-10) {
-        html = metricCard('结果', '法向量 n 不能为零');
+        html = metricCard('结果', `法向量 ${vecHTML('n')} 不能为零`);
       } else {
         const un = Math.abs(dot(u, n));
         if (un > 1e-8) {
-          html = metricCard('线面距 d', '0', '直线与平面相交');
-          step = `<div class="step-line math">因为 <b>u</b>·<b>n</b> = ${fmtDec3(dot(u, n))} ≠ 0，直线与平面相交，距离为 0。</div>`;
+          html = metricCard('线面距 d', '0', '直线与平面相交（若求点面距/面面距请将 u 设为 0）');
+          step = `<div class="step-line math">因为 ${vecHTML('u')}·${vecHTML('n')} = ${fmtDec3(dot(u, n))} ≠ 0，直线与平面相交，距离为 0。</div>`;
         } else {
           const PA = sub(A, P);
           const d = Math.abs(dot(PA, n)) / ln;
-          html = metricCard('线面距 d', fmtDec3(d));
-          step = `<div class="step-line math">直线∥平面，公式：<i>d</i> = |<b>PA</b>·<b>n</b>| / |<b>n</b>|</div>`;
+          const dd = fmtExactDist(d);
+          html = metricCard('距离 d（点面/线面/面面）', dd.main, dd.sub);
+          step = `<div class="step-line math" style="white-space:nowrap;overflow-x:auto;"><i>d</i> = |${vecHTML('PA')}·${vecHTML('n')}| / |${vecHTML('n')}|</div>`;
         }
       }
     } else if (curCoord === 'ang-ll') {
@@ -3228,9 +3362,10 @@ if ("serviceWorker" in navigator) {
         html = metricCard('结果', '存在零向量');
       } else {
         const c = Math.min(1, Math.abs(dot(u, v)) / (lu * lv));
-        const deg = Math.acos(c) * 180 / Math.PI;
-        html = metricCard('cosθ', fmtDec3(c)) + metricCard('线线角 θ', `${fmtDec3(deg)}°`);
-        step = `<div class="step-line math">公式：cosθ = |<b>u</b>·<b>v</b>| / (|<b>u</b>||<b>v</b>|)，θ ∈ [0°, 90°]</div>`;
+        const rad = Math.acos(c);
+        const cd = fmtExactDist(c);
+        html = metricCard('cosθ', cd.main, cd.sub) + metricCard('线线角 θ（弧度制）', fmtRadWithDeg(rad));
+        step = `<div class="step-line math" style="white-space:nowrap;overflow-x:auto;">cosθ = |${vecHTML('u')}·${vecHTML('v')}| / (|${vecHTML('u')}||${vecHTML('v')}|)，θ∈[0, π/2]</div>`;
       }
     } else if (curCoord === 'ang-lp') {
       const u = getVec('u'), n = getVec('n');
@@ -3239,9 +3374,10 @@ if ("serviceWorker" in navigator) {
         html = metricCard('结果', '存在零向量');
       } else {
         const s = Math.min(1, Math.abs(dot(u, n)) / (lu * ln));
-        const deg = Math.asin(s) * 180 / Math.PI;
-        html = metricCard('sinθ', fmtDec3(s)) + metricCard('线面角 θ', `${fmtDec3(deg)}°`);
-        step = `<div class="step-line math">公式：sinθ = |<b>u</b>·<b>n</b>| / (|<b>u</b>||<b>n</b>|)，θ ∈ [0°, 90°]</div>`;
+        const rad = Math.asin(s);
+        const sd = fmtExactDist(s);
+        html = metricCard('sinθ', sd.main, sd.sub) + metricCard('线面角 θ（弧度制）', fmtRadWithDeg(rad));
+        step = `<div class="step-line math" style="white-space:nowrap;overflow-x:auto;">sinθ = |${vecHTML('u')}·${vecHTML('n')}| / (|${vecHTML('u')}||${vecHTML('n')}|)，θ∈[0, π/2]</div>`;
       }
     } else if (curCoord === 'ang-pp') {
       const n1 = getVec('n1'), n2 = getVec('n2');
@@ -3250,9 +3386,10 @@ if ("serviceWorker" in navigator) {
         html = metricCard('结果', '存在零向量');
       } else {
         const c = Math.min(1, Math.abs(dot(n1, n2)) / (l1 * l2));
-        const deg = Math.acos(c) * 180 / Math.PI;
-        html = metricCard('cosθ', fmtDec3(c)) + metricCard('锐角二面角', `${fmtDec3(deg)}°`, `补角参考：${fmtDec3(180 - deg)}°`);
-        step = `<div class="step-line math">公式：cosθ = |<b>n</b>₁·<b>n</b>₂| / (|<b>n</b>₁||<b>n</b>₂|)</div>`;
+        const rad = Math.acos(c);
+        const cd = fmtExactDist(c);
+        html = metricCard('cosθ', cd.main, cd.sub) + metricCard('锐角二面角（弧度制）', fmtRadWithDeg(rad), `补角：${fmtRadWithDeg(Math.PI - rad)}`);
+        step = `<div class="step-line math" style="white-space:nowrap;overflow-x:auto;">cosθ = |${vecHTML('n')}₁·${vecHTML('n')}₂| / (|${vecHTML('n')}₁||${vecHTML('n')}₂|)</div>`;
       }
     }
     metricsEl.innerHTML = html;
