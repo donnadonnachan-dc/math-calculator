@@ -99,25 +99,28 @@
   .card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    min-width: 0; max-width: 100%; overflow: hidden;
   }
 
   /* 自然数学排版样式 */
   .math {
     font-family: "Times New Roman", "STIX Two Math", Cambria, "Songti SC", serif;
-    font-size: 1.15em; line-height: 1.5; display: inline-flex;
+    font-size: 1.12em; line-height: 1.5; display: inline-flex;
     align-items: center; flex-wrap: wrap; gap: 2px; vertical-align: middle;
+    max-width: 100%;
   }
-  .math sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
-  .math sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
+  .math sup { font-size: 0.64em; vertical-align: 0.45em; line-height: 0; margin-left: 1px; }
+  .math sub { font-size: 0.62em; vertical-align: -0.28em; line-height: 0; margin-right: 1px; }
   .frac {
     display: inline-flex; flex-direction: column; align-items: center;
-    vertical-align: middle; margin: 0 2px; font-size: 0.9em; line-height: 1.1;
+    vertical-align: middle; margin: 0 2px; font-size: 0.88em; line-height: 1.1;
   }
   .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; }
   .frac .den { padding: 1px 4px 0; }
 
   /* 常规计算 */
-  .calc-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .calc-layout { display: grid; grid-template-columns: 1fr; gap: 14px; min-width: 0; }
+  .calc-layout > * { min-width: 0; }
   @media (min-width: 760px) { .calc-layout { grid-template-columns: 1.55fr 1fr; } }
 
   .calc-display {
@@ -127,6 +130,7 @@
     padding: 14px 16px 12px;
     margin-bottom: 12px;
     box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.03);
+    min-width: 0; max-width: 100%; overflow: hidden;
   }
   .calc-toolbar {
     display: flex; justify-content: space-between; align-items: center;
@@ -149,19 +153,23 @@
   .kbd-toggle.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
 
   .calc-input {
-    width: 100%; border: none; background: transparent; color: var(--text);
+    width: 100%; max-width: 100%; border: none; background: transparent; color: var(--text);
     font-size: 26px; font-weight: 600; text-align: right; outline: none;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     padding: 4px 0;
   }
   .calc-pretty {
     text-align: right; min-height: 28px; color: var(--primary);
-    font-size: 19px; margin-top: 2px; overflow-x: auto;
+    font-size: 19px; margin-top: 2px;
+    max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
     border-top: 1px dashed var(--border); padding-top: 6px;
   }
+  .calc-pretty .math { flex-wrap: nowrap; }
   .calc-preview {
     text-align: right; font-size: 20px; font-weight: 700; color: var(--text);
     min-height: 28px; margin-top: 4px; display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+    max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
   }
   .calc-preview.error { color: var(--danger); font-size: 14px; }
 
@@ -246,7 +254,7 @@
   }
   .tpl-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
   .tpl-input.sm { width: 42px; padding: 2px 4px; font-size: 12px; }
-  .tpl-sub { transform: translateY(8px); }
+  .tpl-sub { transform: translateY(10px); font-size: 11px !important; width: 46px !important; padding: 2px 4px !important; }
   .tpl-sup { transform: translateY(-10px); }
   .tpl-frac {
     display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
@@ -267,6 +275,7 @@
     margin-top: 8px; padding: 10px 12px; border-radius: 10px;
     background: var(--primary-soft); border: 1px solid rgba(37, 99, 235, 0.25);
     font-size: 13px; text-align: left; display: none;
+    max-width: 100%; overflow-x: auto;
   }
   .trig-formula-box.show { display: block; }
   .trig-formula-title { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
@@ -277,11 +286,13 @@
     background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
     border: 1.5px solid var(--border); border-radius: 14px;
     padding: 10px 14px; margin-bottom: 10px;
+    min-width: 0; max-width: 100%; overflow: hidden;
   }
   .fx-pretty {
     min-height: 26px; color: var(--primary); font-size: 18px;
     border-top: 1px dashed var(--border); padding-top: 6px; margin-top: 4px;
-    overflow-x: auto;
+    max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    white-space: nowrap; display: block;
   }
   .fx-keypad {
     display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px;
@@ -615,8 +626,15 @@
           <button class="fx-key" data-fx="2">2</button>
           <button class="fx-key" data-fx="3">3</button>
           <button class="fx-key" data-fx="0">0</button>
-          <button class="fx-key" data-fx="(">(</button>
+          <button class="fx-key" data-fx=".">.</button>
           <button class="fx-key danger" data-act="del">⌫</button>
+
+          <button class="fx-key" data-fx="(">(</button>
+          <button class="fx-key" data-fx=")">)</button>
+          <button class="fx-key" data-fx="π">π</button>
+          <button class="fx-key" data-fx="e">e</button>
+          <button class="fx-key" data-fx=",">,</button>
+          <button class="fx-key" data-fx="abs(">|x|</button>
         </div>
 
         <!-- 可折叠：x₀ 代入求值快捷构造器 -->
@@ -968,6 +986,12 @@ function renderCalcHelper() {
       </div>
     </div>${qBtns}<button class="helper-insert" id="ch-go">插入</button>`;
   }
+  box.insertAdjacentHTML('beforeend', `<button type="button" class="tpl-qbtn" id="ch-clear" style="color:var(--danger);">清空</button>`);
+  document.getElementById('ch-clear').addEventListener('click', () => {
+    box.querySelectorAll('.tpl-input').forEach(inp => { inp.value = ''; });
+    const first = box.querySelector('.tpl-input');
+    if (first) first.focus();
+  });
   bindTplFocus(box, 'calc-sub-builder');
   document.getElementById('ch-go').addEventListener('click', () => {
     let ins = '';
@@ -1748,18 +1772,26 @@ function diff(n) {
   throw new Error('不支持的求导项');
 }
 
-function simplify(n) {
+function isSameAST(a, b) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function simplifyOnce(n) {
   if (n.t === 'fn') {
-    const arg = simplify(n.arg);
-    const base = n.base ? simplify(n.base) : undefined;
+    const arg = simplifyOnce(n.arg);
+    const base = n.base ? simplifyOnce(n.base) : undefined;
     if (n.name === 'log' && base && base.t === 'const' && base.name === 'e') {
-      return simplify(F('ln', arg));
+      return F('ln', arg);
     }
     if (n.name === 'ln' && arg.t === 'const' && arg.name === 'e') return N(1);
+    if (n.name === 'ln' && arg.t === 'bin' && arg.op === '^' && arg.l.t === 'const' && arg.l.name === 'e') return arg.r;
+    if (n.name === 'ln' && arg.t === 'fn' && arg.name === 'exp') return arg.arg;
+    if (n.name === 'exp' && arg.t === 'fn' && arg.name === 'ln') return arg.arg;
+    if (n.name === 'exp' && arg.t === 'num' && arg.v === 0) return N(1);
     return F(n.name, arg, base);
   }
   if (n.t !== 'bin') return n;
-  const l = simplify(n.l), r = simplify(n.r), op = n.op;
+  const l = simplifyOnce(n.l), r = simplifyOnce(n.r), op = n.op;
   if (l.t === 'num' && r.t === 'num') {
     if (op === '+') return N(l.v + r.v);
     if (op === '-') return N(l.v - r.v);
@@ -1767,20 +1799,74 @@ function simplify(n) {
     if (op === '/' && r.v !== 0) return N(l.v / r.v);
     if (op === '^') return N(Math.pow(l.v, r.v));
   }
-  if (op === '+') { if (l.t === 'num' && l.v === 0) return r; if (r.t === 'num' && r.v === 0) return l; }
-  if (op === '-') { if (r.t === 'num' && r.v === 0) return l; if (l.t === 'num' && l.v === 0) return B('*', N(-1), r); }
+  if (op === '+') {
+    if (l.t === 'num' && l.v === 0) return r;
+    if (r.t === 'num' && r.v === 0) return l;
+    if (r.t === 'bin' && r.op === '*' && r.l.t === 'num' && r.l.v < 0) {
+      return B('-', l, r.l.v === -1 ? r.r : B('*', N(-r.l.v), r.r));
+    }
+    if (isSameAST(l, r)) return B('*', N(2), l);
+  }
+  if (op === '-') {
+    if (r.t === 'num' && r.v === 0) return l;
+    if (l.t === 'num' && l.v === 0) return B('*', N(-1), r);
+    if (isSameAST(l, r)) return N(0);
+    if (r.t === 'bin' && r.op === '*' && r.l.t === 'num' && r.l.v < 0) {
+      return B('+', l, r.l.v === -1 ? r.r : B('*', N(-r.l.v), r.r));
+    }
+  }
   if (op === '*') {
     if ((l.t === 'num' && l.v === 0) || (r.t === 'num' && r.v === 0)) return N(0);
     if (l.t === 'num' && l.v === 1) return r;
     if (r.t === 'num' && r.v === 1) return l;
+    if (r.t === 'num' && l.t !== 'num') return B('*', r, l); // 把数字系数放到左侧
+    // c1 * (c2 * x) -> (c1*c2) * x
+    if (l.t === 'num' && r.t === 'bin' && r.op === '*' && r.l.t === 'num') {
+      return B('*', N(l.v * r.l.v), r.r);
+    }
+    // (-1) * (-1 * x) -> x
+    if (l.t === 'num' && l.v === -1 && r.t === 'bin' && r.op === '*' && r.l.t === 'num') {
+      return B('*', N(-r.l.v), r.r);
+    }
+    // (-a) * b -> -(a*b) 提前符号
+    if (r.t === 'bin' && r.op === '*' && r.l.t === 'num' && r.l.v === -1) {
+      return B('*', N(-1), B('*', l, r.r));
+    }
+    // e^(ln(u)) shortcut handled on ^
+    // a * (b / c) -> (a * b) / c 当 a 是数字时更清爽
+    if (l.t === 'num' && r.t === 'bin' && r.op === '/') {
+      return B('/', B('*', l, r.l), r.r);
+    }
+    // x^a * x^b -> x^(a+b)
+    if (l.t === 'bin' && l.op === '^' && r.t === 'bin' && r.op === '^' && isSameAST(l.l, r.l)) {
+      return B('^', l.l, B('+', l.r, r.r));
+    }
+    // x * x -> x^2
+    if (isSameAST(l, r)) return B('^', l, N(2));
   }
-  if (op === '/') { if (l.t === 'num' && l.v === 0) return N(0); if (r.t === 'num' && r.v === 1) return l; }
+  if (op === '/') {
+    if (l.t === 'num' && l.v === 0) return N(0);
+    if (r.t === 'num' && r.v === 1) return l;
+    if (isSameAST(l, r)) return N(1);
+    if (l.t === 'bin' && l.op === '/' ) return B('/', l.l, B('*', l.r, r));
+  }
   if (op === '^') {
     if (r.t === 'num' && r.v === 0) return N(1);
     if (r.t === 'num' && r.v === 1) return l;
     if (l.t === 'num' && l.v === 1) return N(1);
+    if (l.t === 'const' && l.name === 'e' && r.t === 'fn' && r.name === 'ln') return r.arg;
   }
   return B(op, l, r);
+}
+
+function simplify(n) {
+  let cur = n;
+  for (let i = 0; i < 6; i++) {
+    const next = simplifyOnce(cur);
+    if (isSameAST(cur, next)) break;
+    cur = next;
+  }
+  return cur;
 }
 
 function prec(n) {
@@ -1960,15 +2046,16 @@ function runCalculus() {
   try {
     const ast = parseAST(expr);
     if (calcMode === 'deriv') {
-      const d1 = simplify(diff(ast));
-      const d = simplify(d1);
-      outLbl.textContent = '导数结果（自然数学排版）';
+      const rawDiff = diff(ast);
+      const d = simplify(rawDiff);
+      outLbl.textContent = '第二步：化简结果';
       outVal.innerHTML = `<span><i>f</i>′(<i>x</i>) = </span>${toMathHTML(d)}`;
       const stepsHTML = buildDerivSteps(ast);
-      if (stepsHTML) {
-        stepsBox.innerHTML = `<div class="step-title">计算过程</div>${stepsHTML}<div class="step-line math">⑤ 最终化简得：<i>f</i>′(<i>x</i>) = ${toMathHTML(d)}</div>`;
-        stepsBox.classList.add('show');
-      }
+      stepsBox.innerHTML = `<div class="step-title">求解步骤</div>
+        <div class="step-line math"><b>第一步（套用公式原式）：</b><i>f</i>′(<i>x</i>) = ${toMathHTML(rawDiff)}</div>
+        ${stepsHTML}
+        <div class="step-line math"><b>第二步（化简结果）：</b><i>f</i>′(<i>x</i>) = ${toMathHTML(d)}</div>`;
+      stepsBox.classList.add('show');
       const x0Raw = document.getElementById('x0-input').value.trim();
       if (x0Raw) {
         const prevMode = angleMode;
