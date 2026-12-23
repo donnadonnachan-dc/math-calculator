@@ -180,10 +180,32 @@
   .key.eq:hover { background: var(--primary-hover); }
   .key.danger { color: var(--danger); }
 
+  /* 可展开/收缩面板 */
+  details.collapsible {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 8px 12px; margin-bottom: 12px;
+  }
+  details.collapsible > summary {
+    list-style: none; cursor: pointer; font-size: 13px; font-weight: 700;
+    color: var(--primary); display: flex; align-items: center; justify-content: space-between;
+    user-select: none; padding: 2px 0;
+  }
+  details.collapsible > summary::-webkit-details-marker { display: none; }
+  details.collapsible > summary::after {
+    content: "展开 ▾"; font-size: 11px; color: var(--text-muted); font-weight: 600;
+  }
+  details.collapsible[open] > summary::after {
+    content: "收起 ▴";
+  }
+  details.collapsible[open] > summary {
+    margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px dashed var(--border);
+  }
+  .raw-edit-input { display: none; margin-top: 6px; border-top: 1px dashed var(--border); padding-top: 6px; }
+  .raw-edit-input.show { display: block; }
+
   /* 模板快捷输入条（底数/角标/分数） */
   .helper-box {
-    background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 14px; padding: 10px 12px; margin-bottom: 12px;
+    background: transparent; border: none; padding: 0; margin: 0;
   }
   .helper-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
   .helper-tab {
@@ -435,24 +457,26 @@
                 <button class="kbd-toggle" id="kbd-toggle" title="切换系统键盘">⌨ 键盘</button>
               </div>
             </div>
-            <div class="calc-pretty" id="calc-pretty" style="font-size:24px;border-top:none;padding-top:0;min-height:36px;"></div>
-            <input type="text" class="calc-input" id="calc-input" inputmode="none" placeholder="使用下方按键或小框框输入" autocomplete="off" style="font-size:15px;color:var(--text-muted);border-top:1px dashed var(--border);padding-top:6px;">
+            <div class="calc-pretty" id="calc-pretty" style="font-size:26px;color:var(--text);border-top:none;padding-top:4px;min-height:40px;"></div>
+            <input type="text" class="calc-input raw-edit-input" id="calc-input" inputmode="none" placeholder="使用下方按键或展开模板输入" autocomplete="off" style="font-size:15px;color:var(--text-muted);">
             <div class="calc-preview" id="calc-preview"></div>
-            <div class="trig-formula-box" id="trig-formula-box"></div>
           </div>
 
-          <!-- 指数/对数/根号/分数 自然数学小框框模板 -->
-          <div class="helper-box">
-            <div class="helper-tabs" id="calc-helper-tabs">
-              <button class="helper-tab active" data-h="log">log<sub>a</sub>(b)</button>
-              <button class="helper-tab" data-h="exp">e<sup>x</sup></button>
-              <button class="helper-tab" data-h="pow">a<sup>b</sup></button>
-              <button class="helper-tab" data-h="nroot">k·<sup>n</sup>√x</button>
-              <button class="helper-tab" data-h="frac">分数 a/b</button>
+          <!-- 可折叠：指数/对数/根号/分数 自然数学小框框模板 -->
+          <details class="collapsible" id="calc-tpl-details">
+            <summary>复杂模板（log<sub>a</sub> / e<sup>x</sup> / a<sup>b</sup> / k·<sup>n</sup>√x / 分数）</summary>
+            <div class="helper-box">
+              <div class="helper-tabs" id="calc-helper-tabs">
+                <button class="helper-tab active" data-h="log">log<sub>a</sub>(b)</button>
+                <button class="helper-tab" data-h="exp">e<sup>x</sup></button>
+                <button class="helper-tab" data-h="pow">a<sup>b</sup></button>
+                <button class="helper-tab" data-h="nroot">k·<sup>n</sup>√x</button>
+                <button class="helper-tab" data-h="frac">分数 a/b</button>
+              </div>
+              <div class="helper-form" id="calc-helper-form"></div>
+              <div id="calc-sub-builder"></div>
             </div>
-            <div class="helper-form" id="calc-helper-form"></div>
-            <div id="calc-sub-builder"></div>
-          </div>
+          </details>
 
           <div class="chip-row" id="calc-examples" style="margin-bottom:8px;">
             <button class="chip" data-ex="log_2√2(8)">log<sub>2√2</sub>(8)</button>
@@ -509,6 +533,8 @@
             <button class="key op" data-ins="+">+</button>
             <button class="key eq" data-act="eq">=</button>
           </div>
+          <!-- 公式与过程统一放在键盘下方，避免输入时页面抖动 -->
+          <div class="trig-formula-box" id="trig-formula-box" style="margin-top:12px;"></div>
         </div>
 
         <div class="card">
@@ -541,21 +567,25 @@
               <button class="kbd-toggle" id="fx-ac" style="color:var(--danger);font-weight:700;">AC 清空</button>
             </div>
           </div>
-          <div class="fx-pretty math" id="fx-pretty" style="border-top:none;padding-top:2px;margin-top:0;font-size:22px;min-height:34px;"></div>
-          <input type="text" class="calc-input" id="fx-input" inputmode="none" value="sin(x)÷(cos(x)+e^x)" placeholder="使用下方按键或小框框输入函数" autocomplete="off" style="font-size:14px;text-align:left;color:var(--text-muted);border-top:1px dashed var(--border);padding-top:6px;">
+          <div class="fx-pretty math" id="fx-pretty" style="color:var(--text);border-top:none;padding-top:4px;margin-top:0;font-size:23px;min-height:38px;"></div>
+          <input type="text" class="calc-input raw-edit-input" id="fx-input" inputmode="none" value="sin(x)÷(cos(x)+e^x)" placeholder="使用下方按键或展开模板输入函数" autocomplete="off" style="font-size:14px;text-align:left;color:var(--text-muted);">
         </div>
 
-        <!-- 微积分 自然数学小框框模板 -->
-        <div class="helper-box">
-          <div class="helper-tabs" id="fx-helper-tabs">
-            <button class="helper-tab active" data-h="frac">分数 u/v</button>
-            <button class="helper-tab" data-h="log">log<sub>a</sub>(x)</button>
-            <button class="helper-tab" data-h="exp">a<sup>x</sup></button>
-            <button class="helper-tab" data-h="ex">e<sup>框</sup></button>
-            <button class="helper-tab" data-h="pow">x<sup>n</sup></button>
+        <!-- 可折叠：微积分自然数学小框框模板 -->
+        <details class="collapsible" id="fx-tpl-details">
+          <summary>函数模板（分数 u/v / log<sub>a</sub> / a<sup>x</sup> / e<sup>框</sup> / x<sup>n</sup>）</summary>
+          <div class="helper-box">
+            <div class="helper-tabs" id="fx-helper-tabs">
+              <button class="helper-tab active" data-h="frac">分数 u/v</button>
+              <button class="helper-tab" data-h="log">log<sub>a</sub>(x)</button>
+              <button class="helper-tab" data-h="exp">a<sup>x</sup></button>
+              <button class="helper-tab" data-h="ex">e<sup>框</sup></button>
+              <button class="helper-tab" data-h="pow">x<sup>n</sup></button>
+            </div>
+            <div class="helper-form" id="fx-helper-form"></div>
+            <div id="fx-sub-builder"></div>
           </div>
-          <div class="helper-form" id="fx-helper-form"></div>
-        </div>
+        </details>
 
         <!-- 微积分专用内置键盘（无需弹出手机输入法） -->
         <div class="fx-keypad" id="fx-keypad">
@@ -588,11 +618,15 @@
           <button class="fx-key" data-fx=")">)</button>
         </div>
 
-        <!-- x₀ 代入求值快捷构造器 -->
-        <div id="deriv-point-row" class="x0-box">
-          <div class="calc-toolbar" style="margin-bottom:4px;">
-            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">可选：代入求值 x₀（支持分数、根式、π、对数、指数）</span>
-            <button class="kbd-toggle" id="x0-ac" style="color:var(--danger);">清空 x₀</button>
+        <!-- 可折叠：x₀ 代入求值快捷构造器 -->
+        <details class="collapsible" id="deriv-point-row">
+          <summary>代入求值 x₀（可选，支持分数/根式/π/对数/指数）</summary>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+            <div class="pill-toggle">
+              <button type="button" class="pill-btn active" id="x0-mode-exact">高考精确形式</button>
+              <button type="button" class="pill-btn" id="x0-mode-dec">小数</button>
+            </div>
+            <button type="button" class="kbd-toggle" id="x0-ac" style="color:var(--danger);">清空 x₀</button>
           </div>
           <input type="text" id="x0-input" placeholder="如 π÷2 或 2^(log_2(3)) 或 √2÷2" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none;">
           <div class="x0-pretty math" id="x0-pretty"></div>
@@ -604,7 +638,7 @@
             <button class="helper-tab" data-x0="pi">π</button>
           </div>
           <div class="helper-form" id="x0-helper-form"></div>
-        </div>
+        </details>
 
         <div class="form-row" id="def-bounds-row" style="display:none;">
           <div class="field">
@@ -788,11 +822,12 @@ function updateOutMode() {
   updatePreview();
 }
 
-// 切换手机/平板系统输入法
+// 切换手机/平板系统输入法（同时展开/收起底层文本编辑框）
 let useSysKbd = false;
 document.getElementById('kbd-toggle').addEventListener('click', e => {
   useSysKbd = !useSysKbd;
   e.currentTarget.classList.toggle('active', useSysKbd);
+  calcInput.classList.toggle('show', useSysKbd);
   calcInput.setAttribute('inputmode', useSysKbd ? 'text' : 'none');
   if (useSysKbd) calcInput.focus();
   else calcInput.blur();
@@ -944,7 +979,8 @@ function renderCalcHelper() {
     if (calcHelper === 'log') {
       const a = (document.getElementById('ch-a').value || '10').trim();
       const b = (document.getElementById('ch-b').value || '1').trim();
-      ins = `log_${a}(${b})`;
+      const wrappedBase = /[+\-−*×/÷^()]/.test(a) ? `(${a})` : a;
+      ins = `log_${wrappedBase}(${b})`;
     } else if (calcHelper === 'exp') {
       ins = `e^(${(document.getElementById('ch-b').value || '1').trim()})`;
     } else if (calcHelper === 'pow') {
@@ -986,54 +1022,60 @@ function insertAtCursor(el, text) {
   el.focus();
 }
 
-// 平衡括号解析 log_<base>(<arg>) -> log(<arg>,<base>)，完美支持 log_2√2(8)、log_(1/2)(4)、嵌套对数
+// 平衡括号解析 log_<base>(<arg>) -> log(<arg>,<base>)
+// 支持 log_2√2(8)、log_2^(1/2)(4)、log_(2)^(3)(8)、log_(2^3)(8)、嵌套对数
 function rewriteLogSubscript(s) {
+  function readParen(str, pos) {
+    let depth = 0;
+    while (pos < str.length) {
+      if (str[pos] === '(') depth++;
+      else if (str[pos] === ')') { depth--; if (depth === 0) return pos + 1; }
+      pos++;
+    }
+    return -1;
+  }
   let guard = 0;
-  while (s.includes('log_') && guard++ < 20) {
+  while (s.includes('log_') && guard++ < 25) {
     const idx = s.indexOf('log_');
     let p = idx + 4;
-    let base = '';
-    if (s[p] === '(') {
-      let depth = 0;
-      const start = p;
-      while (p < s.length) {
-        if (s[p] === '(') depth++;
-        else if (s[p] === ')') { depth--; if (depth === 0) { p++; break; } }
+    const baseStart = p;
+    // 读取底数的所有组成部分：允许 (...), sqrt(...), root(...), 数字/字母, 以及紧跟的 ^(...) / ^数字
+    let consumed = false;
+    while (p < s.length) {
+      if (s[p] === '(') {
+        if (consumed) break; // 已经是 log 的参数括号了！
+        const end = readParen(s, p);
+        if (end === -1) break;
+        p = end;
+        consumed = true;
+      } else if (s.startsWith('sqrt(', p) || s.startsWith('root(', p)) {
+        const end = readParen(s, p + 4);
+        if (end === -1) break;
+        p = end;
+        consumed = true;
+      } else if (s[p] === '^') {
         p++;
-      }
-      base = s.slice(start, p);
-    } else {
-      // 扫描直到遇到属于 log 的外层左括号 '('（跳过 sqrt(...) / root(...) 内部的括号）
-      const start = p;
-      while (p < s.length) {
-        if (s.startsWith('sqrt(', p) || s.startsWith('root(', p)) {
-          p += 5;
-          let d = 1;
-          while (p < s.length && d > 0) {
-            if (s[p] === '(') d++;
-            else if (s[p] === ')') d--;
-            p++;
-          }
-          continue;
+        if (s[p] === '(') {
+          const end = readParen(s, p);
+          if (end === -1) break;
+          p = end;
+        } else {
+          while (p < s.length && /[a-zA-Z0-9.\-]/.test(s[p])) p++;
         }
-        if (s[p] === '(') break;
+        consumed = true;
+      } else if (/[a-zA-Z0-9.*]/.test(s[p])) {
         p++;
+        consumed = true;
+      } else {
+        break;
       }
-      base = s.slice(start, p);
     }
-    if (s[p] !== '(') break; // 无参数括号，跳出防止死循环
-    const argStart = p + 1;
-    let depth = 1;
-    p++;
-    while (p < s.length && depth > 0) {
-      if (s[p] === '(') depth++;
-      else if (s[p] === ')') depth--;
-      p++;
-    }
-    if (depth !== 0) break;
-    const arg = s.slice(argStart, p - 1);
-    const replacement = `log(${arg},${base})`;
-    s = s.slice(0, idx) + replacement + s.slice(p);
+    const base = s.slice(baseStart, p);
+    if (!base || s[p] !== '(') break;
+    const argEnd = readParen(s, p);
+    if (argEnd === -1) break;
+    const arg = s.slice(p + 1, argEnd - 1);
+    s = s.slice(0, idx) + `log(${arg},${base})` + s.slice(argEnd);
   }
   return s;
 }
@@ -1355,6 +1397,7 @@ function updateFxPretty() {
 document.getElementById('fx-kbd-toggle').addEventListener('click', e => {
   useFxSysKbd = !useFxSysKbd;
   e.currentTarget.classList.toggle('active', useFxSysKbd);
+  fxInput.classList.toggle('show', useFxSysKbd);
   fxInput.setAttribute('inputmode', useFxSysKbd ? 'text' : 'none');
   if (useFxSysKbd) fxInput.focus(); else fxInput.blur();
 });
@@ -1581,7 +1624,7 @@ function tokenize(s) {
   }
   return out;
 }
-function isFunc(id) { return ['sin', 'cos', 'tan', 'ln', 'log', 'exp', 'sqrt'].includes(id); }
+function isFunc(id) { return ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'ln', 'log', 'exp', 'sqrt', 'root'].includes(id); }
 
 function parseAST(expr) {
   const tokens = tokenize(expr);
@@ -1628,12 +1671,15 @@ function parseAST(expr) {
         eat();
         const arg = parseAdd();
         let base = null;
-        if (tok.val === 'log' && peek() && peek().val === ',') {
+        if ((tok.val === 'log' || tok.val === 'root') && peek() && peek().val === ',') {
           eat();
           base = parseAdd();
         }
         if (!peek() || peek().val !== ')') throw new Error('缺少右括号');
         eat();
+        if (tok.val === 'root' && base) {
+          return { t: 'bin', op: '^', l: base, r: { t: 'bin', op: '/', l: { t: 'num', v: 1 }, r: arg } };
+        }
         return base ? { t: 'fn', name: 'log', arg, base } : { t: 'fn', name: tok.val, arg };
       }
       if (tok.val === 'x') return { t: 'var', name: 'x' };
@@ -1686,6 +1732,9 @@ function diff(n) {
       case 'sin': return B('*', F('cos', u), du);
       case 'cos': return B('*', B('*', N(-1), F('sin', u)), du);
       case 'tan': return B('*', B('/', N(1), B('^', F('cos', u), N(2))), du);
+      case 'asin': return B('/', du, F('sqrt', B('-', N(1), B('^', u, N(2)))));
+      case 'acos': return B('/', B('*', N(-1), du), F('sqrt', B('-', N(1), B('^', u, N(2)))));
+      case 'atan': return B('/', du, B('+', N(1), B('^', u, N(2))));
       case 'ln': return B('/', du, u);
       case 'exp': return B('*', F('exp', u), du);
       case 'sqrt': return B('/', du, B('*', N(2), F('sqrt', u)));
@@ -1867,6 +1916,35 @@ function buildDerivSteps(ast) {
   return lines.join('');
 }
 
+let x0PreferExact = true;
+document.getElementById('x0-mode-exact').addEventListener('click', () => {
+  x0PreferExact = true;
+  document.getElementById('x0-mode-exact').classList.add('active');
+  document.getElementById('x0-mode-dec').classList.remove('active');
+  runCalculus();
+});
+document.getElementById('x0-mode-dec').addEventListener('click', () => {
+  x0PreferExact = false;
+  document.getElementById('x0-mode-dec').classList.add('active');
+  document.getElementById('x0-mode-exact').classList.remove('active');
+  runCalculus();
+});
+
+function formatX0Val(num) {
+  if (!Number.isFinite(num)) return '<span>无定义</span>';
+  if (x0PreferExact) {
+    const f = toFraction(num, 10000, 1e-9);
+    if (f && f.d !== 1) return `<span class="math">${fracHTML(f.n, f.d)}</span> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtNum(num)})</span>`;
+    if (!f) {
+      const rad = simplifyRadical(num);
+      if (rad) return `<span class="math">${rad}</span> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtNum(num)})</span>`;
+      const fPi = toFraction(num / Math.PI, 120, 1e-7);
+      if (fPi) return `<span class="math">${fmtPiHTML(num / Math.PI)}</span> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtNum(num)})</span>`;
+    }
+  }
+  return `<span class="math">${fmtNum(num)}</span>`;
+}
+
 function runCalculus() {
   const expr = document.getElementById('fx-input').value.trim();
   const outVal = document.getElementById('calculus-value');
@@ -1893,7 +1971,7 @@ function runCalculus() {
         const x0 = evalExpression(x0Raw);
         angleMode = prevMode;
         const y0 = evalAST(d, x0);
-        outSub.innerHTML = `在 <span class="math"><i>x</i>₀ = ${prettyExprHTML(x0Raw)} ≈ ${fmtNum(x0)}</span> 处：<span class="math"><i>f</i>′(<i>x</i>₀) ≈ <b>${fmtNum(y0)}</b></span>（三角函数按弧度 RAD）`;
+        outSub.innerHTML = `在 <span class="math"><i>x</i>₀ = ${prettyExprHTML(x0Raw)}</span> 处：<span class="math"><i>f</i>′(<i>x</i>₀) = <b>${formatX0Val(y0)}</b></span>（三角函数按弧度 RAD）`;
       } else outSub.textContent = '微积分中三角函数默认使用弧度制 RAD。';
     } else if (calcMode === 'indef') {
       outLbl.textContent = '不定积分结果';
