@@ -1,4 +1,4 @@
-const CACHE_NAME = 'math-calc-v14';
+const CACHE_NAME = 'math-calc-v15';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {

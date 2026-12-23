@@ -601,9 +601,9 @@
                 <button class="pill-btn active" id="mode-deg">角度</button>
                 <button class="pill-btn" id="mode-rad">弧度</button>
               </div>
-              <span style="font-size:10.5px;color:var(--text-muted);font-weight:500;white-space:nowrap;flex-shrink:0;">默认3位小数</span>
               <button class="kbd-toggle" id="kbd-toggle" title="切换系统键盘">⌨ 键盘</button>
               <button class="kbd-toggle" id="calc-ac-top" style="color:var(--danger);font-weight:700;">AC</button>
+              <span style="font-size:10.5px;color:var(--text-muted);font-weight:500;white-space:nowrap;flex-shrink:0;">默认3位小数</span>
             </div>
             <div class="calc-pretty" id="calc-pretty" style="font-size:26px;color:var(--text);border-top:none;padding-top:4px;min-height:40px;"><span class="caret"></span></div>
             <input type="text" class="calc-input raw-edit-input" id="calc-input" inputmode="none" placeholder="使用下方按键或展开复杂计算输入" autocomplete="off" style="font-size:15px;color:var(--text-muted);">
@@ -1538,9 +1538,52 @@ function formatMixedExact(num) {
   return null;
 }
 
+// 精确解析如 sin(45°)+sin(60°) -> (√2 + √3)/2 的形式
+function parseExactTrigToken(tok) {
+  const m = tok.trim().match(/^(sin|cos|tan)\(\s*([^()]+?)\s*\)$/);
+  if (!m) return null;
+  const [, fn, rawA] = m;
+  const aDeg = Math.round(((parseAngleToDeg(rawA) % 360) + 360) % 360 * 100) / 100;
+  const e = EXACT_TRIG_DEG[aDeg];
+  if (!e || e[fn] === '∞') return null;
+  const str = e[fn];
+  // Parse simple fractions like "√3/2", "−1/2", "1/2", "√3/3", "1", "0", "−√3"
+  const mFrac = str.match(/^([−\-]?)(.+?)\/(\d+)$/);
+  if (mFrac) {
+    const sign = mFrac[1] ? '−' : '';
+    const numHTML = mFrac[2].replace(/√(\d+)/g, (_, d) => sqrtHTML(d));
+    return { num: sign + numHTML, den: parseInt(mFrac[3], 10), rawSign: mFrac[1] ? -1 : 1, rawNum: mFrac[2] };
+  }
+  const numHTML = str.replace(/√(\d+)/g, (_, d) => sqrtHTML(d));
+  return { num: numHTML, den: 1, rawSign: str.startsWith('−') ? -1 : 1, rawNum: str.replace(/^[−\-]/, '') };
+}
+
+function formatTrigSumExact(rawExpr) {
+  if (!rawExpr) return null;
+  const m = rawExpr.trim().match(/^((?:sin|cos|tan)\([^()]+\))\s*([+\-−])\s*((?:sin|cos|tan)\([^()]+\))$/);
+  if (!m) return null;
+  const a = parseExactTrigToken(m[1]);
+  const b = parseExactTrigToken(m[3]);
+  if (!a || !b) return null;
+  const plus = m[2] === '+';
+  const opStr = plus ? ' + ' : ' − ';
+  if (a.den === b.den && a.den > 1) {
+    const bNum = plus ? b.num : (b.rawSign === -1 ? b.num.replace(/^−/, '') : b.num);
+    const numStr = `${a.num}<span>${opStr}</span>${bNum}`;
+    return fracHTML(numStr, a.den);
+  }
+  const aHTML = a.den === 1 ? `<span>${a.num}</span>` : fracHTML(a.num, a.den);
+  const bHTML = b.den === 1 ? `<span>${b.num}</span>` : fracHTML(b.num, b.den);
+  return `${aHTML}<span>${opStr}</span>${bHTML}`;
+}
+
 function renderResultHTML(num, rawExpr = '') {
   if (!Number.isFinite(num)) return '<span>无定义</span>';
   const approx = `<span style="font-size:13px;color:var(--text-muted);font-weight:500;">(≈ ${fmtDec3(num)})</span>`;
+  const trigSum = formatTrigSumExact(rawExpr);
+  if (trigSum) {
+    return `<span class="math">${trigSum}</span>${approx}`;
+  }
   const exactTrig = getExactTrigResult(rawExpr);
   if (exactTrig && exactTrig !== '∞') {
     return `<span class="math">${exactTrig}</span>${approx}`;
@@ -1608,20 +1651,46 @@ function renderHistory() {
   });
 }
 
+// 长按删除键支持连续删除
+function bindRepeatDelete(btn, deleteFn) {
+  if (!btn) return;
+  let holdTimer = null, repeatTimer = null, repeated = false;
+  const stop = () => {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
+  };
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    repeated = false;
+    deleteFn();
+    holdTimer = setTimeout(() => {
+      repeated = true;
+      repeatTimer = setInterval(deleteFn, 65);
+    }, 380);
+  });
+  btn.addEventListener('pointerup', stop);
+  btn.addEventListener('pointerleave', stop);
+  btn.addEventListener('pointercancel', stop);
+  btn.addEventListener('click', e => { if (repeated) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
+
+function delCalcChar() {
+  const start = calcInput.selectionStart ?? calcInput.value.length;
+  if (start > 0) {
+    calcInput.value = calcInput.value.slice(0, start - 1) + calcInput.value.slice(start);
+    calcInput.selectionStart = calcInput.selectionEnd = start - 1;
+    updatePreview();
+  }
+}
+
 document.getElementById('keypad').addEventListener('click', e => {
   const btn = e.target.closest('button');
   if (!btn) return;
   if (btn.dataset.ins !== undefined) { insertAtCursor(calcInput, btn.dataset.ins); updatePreview(); }
   else if (btn.dataset.act === 'ac') { calcInput.value = ''; updatePreview(); calcInput.focus(); }
-  else if (btn.dataset.act === 'del') {
-    const start = calcInput.selectionStart ?? calcInput.value.length;
-    if (start > 0) {
-      calcInput.value = calcInput.value.slice(0, start - 1) + calcInput.value.slice(start);
-      calcInput.selectionStart = calcInput.selectionEnd = start - 1;
-      updatePreview();
-    }
-  } else if (btn.dataset.act === 'eq') submitCalc();
+  else if (btn.dataset.act === 'eq') submitCalc();
 });
+bindRepeatDelete(document.querySelector('#keypad [data-act="del"]'), delCalcChar);
 
 function submitCalc() {
   const expr = calcInput.value.trim();
@@ -1675,26 +1744,19 @@ document.getElementById('fx-ac').addEventListener('click', () => {
   fxInput.value = '';
   updateFxPretty();
 });
-document.getElementById('fx-del').addEventListener('click', () => {
+function delFxChar() {
   const start = fxInput.selectionStart ?? fxInput.value.length;
   if (start > 0) {
     fxInput.value = fxInput.value.slice(0, start - 1) + fxInput.value.slice(start);
     fxInput.selectionStart = fxInput.selectionEnd = start - 1;
     updateFxPretty();
   }
-});
+}
+bindRepeatDelete(document.getElementById('fx-del'), delFxChar);
+bindRepeatDelete(document.querySelector('#fx-keypad [data-act="del"]'), delFxChar);
 document.getElementById('fx-keypad').addEventListener('click', e => {
   const btn = e.target.closest('button');
-  if (!btn) return;
-  if (btn.dataset.act === 'del') {
-    const start = fxInput.selectionStart ?? fxInput.value.length;
-    if (start > 0) {
-      fxInput.value = fxInput.value.slice(0, start - 1) + fxInput.value.slice(start);
-      fxInput.selectionStart = fxInput.selectionEnd = start - 1;
-      updateFxPretty();
-    }
-    return;
-  }
+  if (!btn || btn.dataset.act === 'del') return;
   if (btn.dataset.fx === undefined) return;
   insertAtCursor(fxInput, btn.dataset.fx);
   updateFxPretty();
@@ -2100,6 +2162,13 @@ function simplifyOnce(n) {
       return B('*', N(-1), B('*', l, r.r));
     }
     // e^(ln(u)) shortcut handled on ^
+    // x * (b / x) -> b 约分化简
+    if (r.t === 'bin' && r.op === '/' && isSameAST(l, r.r)) {
+      return r.l;
+    }
+    if (l.t === 'bin' && l.op === '/' && isSameAST(r, l.r)) {
+      return l.l;
+    }
     // a * (b / c) -> (a * b) / c 当 a 是数字时更清爽
     if (l.t === 'num' && r.t === 'bin' && r.op === '/') {
       return B('/', B('*', l, r.l), r.r);
@@ -2305,6 +2374,13 @@ function formatX0Val(num) {
   return `<span class="math">${fmtDec3(num)}</span>`;
 }
 
+function formatX0ExprHTML(raw) {
+  const s = (raw || '').trim();
+  const m = s.match(/^\(?([^÷/]+?)\)?\s*[÷/]\s*\(?([^÷/]+?)\)?$/);
+  if (m) return fracHTML(prettyExprHTML(m[1]), prettyExprHTML(m[2]));
+  return prettyExprHTML(s);
+}
+
 function runCalculus() {
   const expr = document.getElementById('fx-input').value.trim();
   const outVal = document.getElementById('calculus-value');
@@ -2318,13 +2394,13 @@ function runCalculus() {
     if (calcMode === 'deriv') {
       const rawDiff = diff(ast);
       const d = simplify(rawDiff);
-      outLbl.textContent = '第二步：化简结果';
+      outLbl.innerHTML = '第二步：化简结果 <span style="font-size:11px;font-weight:500;color:var(--text-muted);">（三角函数按弧度 RAD）</span>';
       outVal.innerHTML = `<span><i>f</i>′(<i>x</i>) = </span>${toMathHTML(d)}`;
       const stepsHTML = buildDerivSteps(ast);
       stepsBox.innerHTML = `<div class="step-title">求解步骤</div>
         <div class="step-line math"><b>第一步（套用公式原式）：</b><i>f</i>′(<i>x</i>) = ${toMathHTML(rawDiff)}</div>
         ${stepsHTML}
-        <div class="step-line math"><b>第二步（化简结果）：</b><i>f</i>′(<i>x</i>) = ${toMathHTML(d)}</div>`;
+        <div class="step-line math"><b>第二步（约分化简结果）：</b><i>f</i>′(<i>x</i>) = ${toMathHTML(d)}</div>`;
       stepsBox.classList.add('show');
       const x0Raw = document.getElementById('x0-input').value.trim();
       if (x0Raw) {
@@ -2332,9 +2408,14 @@ function runCalculus() {
         angleMode = 'RAD';
         const x0 = evalExpression(x0Raw);
         angleMode = prevMode;
-        const y0 = evalAST(d, x0);
-        outSub.innerHTML = `在 <span class="math"><i>x</i>₀ = ${prettyExprHTML(x0Raw)}</span> 处：<span class="math"><i>f</i>′(<i>x</i>₀) = <b>${formatX0Val(y0)}</b></span>（三角函数按弧度 RAD）`;
-      } else outSub.textContent = '微积分中三角函数默认使用弧度制 RAD。';
+        const dy0 = evalAST(d, x0);
+        const fy0 = evalAST(ast, x0);
+        outSub.innerHTML = `<div style="line-height:1.85;">
+          <div>在 <span class="math"><i>x</i>₀ = ${formatX0ExprHTML(x0Raw)}</span> 处：</div>
+          <div><span class="math"><i>f</i>′(<i>x</i>₀) = <b>${formatX0Val(dy0)}</b></span></div>
+          <div><span class="math"><i>f</i>(<i>x</i>₀) = <b>${formatX0Val(fy0)}</b></span></div>
+        </div>`;
+      } else outSub.textContent = '';
     } else if (calcMode === 'indef') {
       outLbl.textContent = '不定积分结果';
       const anti = integrateAST(ast);
