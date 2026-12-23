@@ -461,7 +461,11 @@
   .shape-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   .shape-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
   .shape-row { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .shape-row .shape-btn { white-space: nowrap; flex: 1 0 auto; text-align: center; padding: 8px 10px; }
+  .shape-row .shape-btn { white-space: nowrap; flex: 1 0 auto; text-align: center; padding: 7px 9px; font-size: 12.5px; }
+  .row-label {
+    font-size: 11.5px; font-weight: 700; color: var(--text-muted);
+    white-space: nowrap; align-self: center; min-width: 52px; flex-shrink: 0;
+  }
 
   /* 向量上方箭头美化 */
   .vec {
@@ -687,7 +691,7 @@
             <button class="key fn" data-ins="^2">x²</button>
             <button class="key fn" data-ins="^3">x³</button>
             <button class="key fn" data-ins="%">%</button>
-            <button class="key fn" data-act="sci">×10ˣ</button>
+            <button class="key fn" data-act="sci" style="font-size:11.5px;">科学计数</button>
 
             <button class="key" data-ins="7">7</button>
             <button class="key" data-ins="8">8</button>
@@ -905,15 +909,18 @@
       <div id="coord-method-panel" style="display:none;">
         <div class="shape-rows" id="coord-tool-grid">
           <div class="shape-row">
+            <span class="row-label">向量：</span>
             <button type="button" class="shape-btn active" data-coord="normal">平面法向量</button>
             <button type="button" class="shape-btn" data-coord="vec-angle">向量夹角</button>
           </div>
           <div class="shape-row">
+            <span class="row-label">空间距离：</span>
             <button type="button" class="shape-btn" data-coord="dist-pl">点线距</button>
             <button type="button" class="shape-btn" data-coord="dist-ll">线线距</button>
             <button type="button" class="shape-btn" data-coord="dist-lp">点面距(线面/面面)</button>
           </div>
           <div class="shape-row">
+            <span class="row-label">空间角：</span>
             <button type="button" class="shape-btn" data-coord="ang-ll">线线角</button>
             <button type="button" class="shape-btn" data-coord="ang-lp">线面角</button>
             <button type="button" class="shape-btn" data-coord="ang-pp">面面角</button>
@@ -925,6 +932,23 @@
               <span id="coord-input-title">输入参数（支持小数/负数/分数/整数/根式/三角函数）</span>
             </div>
             <div id="coord-inputs"></div>
+            <details class="collapsible" id="coord-kbd-details" style="margin-top:8px;">
+              <summary style="font-size:12px;">快捷符号键盘（根式 / 分数 / 三角函数）</summary>
+              <div id="coord-mini-kbd" style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px;">
+                <button type="button" class="fx-key" data-cins="√(">√</button>
+                <button type="button" class="fx-key" data-cins="÷">÷</button>
+                <button type="button" class="fx-key" data-cins="π">π</button>
+                <button type="button" class="fx-key" data-cins="sin(">sin</button>
+                <button type="button" class="fx-key" data-cins="cos(">cos</button>
+                <button type="button" class="fx-key" data-cins="tan(">tan</button>
+                <button type="button" class="fx-key" data-cins="°">°</button>
+                <button type="button" class="fx-key" data-cins="(">(</button>
+                <button type="button" class="fx-key" data-cins=")">)</button>
+                <button type="button" class="fx-key" data-cins="-">−</button>
+                <button type="button" class="fx-key" data-cins="^">^</button>
+                <button type="button" class="fx-key danger" data-cact="del">⌫</button>
+              </div>
+            </details>
             <button type="button" class="primary-btn" id="run-coord" style="margin-top:10px;">立即计算</button>
           </div>
           <div class="card">
@@ -947,8 +971,13 @@
                   <span><span class="vec">n</span>·<span class="vec">b</span> = <i>x</i><i>x</i><sub>2</sub> + <i>y</i><i>y</i><sub>2</sub> + <i>z</i><i>z</i><sub>2</sub> = 0</span>
                 </span></span>
               </div>
-              <div class="coord-formula-line math" style="margin-top:4px;">可取叉乘：<span class="vec">n</span> = <span class="vec">a</span>×<span class="vec">b</span> = (<i>y</i><sub>1</sub><i>z</i><sub>2</sub>−<i>z</i><sub>1</sub><i>y</i><sub>2</sub>, <i>z</i><sub>1</sub><i>x</i><sub>2</sub>−<i>x</i><sub>1</sub><i>z</i><sub>2</sub>, <i>x</i><sub>1</sub><i>y</i><sub>2</sub>−<i>y</i><sub>1</sub><i>x</i><sub>2</sub>)</div>
-              <div class="coord-formula-note">参数说明：<span class="vec">a</span>=(x₁,y₁,z₁)、<span class="vec">b</span>=(x₂,y₂,z₂) 为平面内两个不共线向量；<span class="vec">n</span>=(x,y,z) 为所求法向量。</div>
+              <div class="coord-formula-note">高中解法：联立两个点乘方程，令其中一个坐标为 1（或合适非零常数）即可解出法向量 <span class="vec">n</span>=(x,y,z)。其中 <span class="vec">a</span>=(x₁,y₁,z₁)、<span class="vec">b</span>=(x₂,y₂,z₂) 为平面内两个不共线向量。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math">
+                <b>向量模长</b>：|<span class="vec">n</span>| = √(<i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> + <i>z</i><sup>2</sup>)
+              </div>
+              <div class="coord-formula-note">参数说明：<span class="vec">n</span>=(x,y,z) 为空间任意向量。</div>
             </div>
             <div class="coord-formula-card">
               <div class="coord-formula-line math">
@@ -958,15 +987,9 @@
             </div>
             <div class="coord-formula-card">
               <div class="coord-formula-line math">
-                <b>点线距</b>：<i>d</i> = <span class="frac"><span class="num">|<span class="vec">AP</span>×<span class="vec">u</span>|</span><span class="den">|<span class="vec">u</span>|</span></span> = √(|<span class="vec">AP</span>|<sup>2</sup> − <span class="frac"><span class="num">(<span class="vec">AP</span>·<span class="vec">u</span>)<sup>2</sup></span><span class="den">|<span class="vec">u</span>|<sup>2</sup></span></span>)
+                <b>点线距</b>：<i>d</i> = √(|<span class="vec">AP</span>|<sup>2</sup> − <span class="frac"><span class="num">(<span class="vec">AP</span>·<span class="vec">u</span>)<sup>2</sup></span><span class="den">|<span class="vec">u</span>|<sup>2</sup></span></span>)
               </div>
               <div class="coord-formula-note">参数说明：P 为直线外一点，A 为直线上任意一点，<span class="vec">u</span>=(x,y,z) 为直线的方向向量。</div>
-            </div>
-            <div class="coord-formula-card">
-              <div class="coord-formula-line math">
-                <b>异面线线距</b>：<i>d</i> = <span class="frac"><span class="num">|<span class="vec">AB</span>·(<span class="vec">u</span>×<span class="vec">v</span>)|</span><span class="den">|<span class="vec">u</span>×<span class="vec">v</span>|</span></span>
-              </div>
-              <div class="coord-formula-note">参数说明：A∈l₁、B∈l₂；<span class="vec">u</span>、<span class="vec">v</span> 分别为 l₁、l₂ 的方向向量。若 <span class="vec">u</span>∥<span class="vec">v</span>（平行线），则按点线距公式计算。</div>
             </div>
             <div class="coord-formula-card">
               <div class="coord-formula-line math">
@@ -988,9 +1011,9 @@
             </div>
             <div class="coord-formula-card">
               <div class="coord-formula-line math">
-                <b>面面角</b>：cosθ = <span class="frac"><span class="num">|<span class="vec">n</span><sub>1</sub>·<span class="vec">n</span><sub>2</sub>|</span><span class="den">|<span class="vec">n</span><sub>1</sub>||<span class="vec">n</span><sub>2</sub>|</span></span>（0°–90°）
+                <b>面面角</b>：cosθ = <span class="frac"><span class="num">|<span class="vec">n</span><sub>1</sub>·<span class="vec">n</span><sub>2</sub>|</span><span class="den">|<span class="vec">n</span><sub>1</sub>||<span class="vec">n</span><sub>2</sub>|</span></span>（θ∈[0, <span class="frac"><span class="num">π</span><span class="den">2</span></span>]）
               </div>
-              <div class="coord-formula-note">参数说明：<span class="vec">n</span><sub>1</sub>、<span class="vec">n</span><sub>2</sub> 为两平面的法向量。<b>面面角取值范围 0°–90°</b>（[0, π/2]）；<b>二面角取值范围 0°–180°</b>（[0, π]），需结合图形判断取锐角 θ 或钝角 π−θ。</div>
+              <div class="coord-formula-note">参数说明：<span class="vec">n</span><sub>1</sub>、<span class="vec">n</span><sub>2</sub> 为两平面的法向量。<b>面面角 θ∈[0, π/2]</b>；<b>二面角取值范围 [0, π]</b>，需结合图形判断取锐角 θ 或钝角 π−θ。</div>
             </div>
           </div>
         </details>
@@ -1998,8 +2021,6 @@ document.getElementById('keypad').addEventListener('click', e => {
         updatePreview();
         calcInput.focus();
       }
-    } else {
-      insertAtCursor(calcInput, '×10^');
     }
   }
   else if (btn.dataset.act === 'eq') submitCalc();
@@ -2984,6 +3005,64 @@ const SHAPES = [
       { n: '表面积 S', pi: 4 * r * r, v: 4 * Math.PI * r * r, f: '4πR²', hi: true },
       { n: '体积 V', pi: 4 / 3 * r ** 3, v: 4 / 3 * Math.PI * r ** 3, f: `${fracHTML('4', '3')}·πR³`, hi: true },
     ]
+  },
+  {
+    id: 'tri_frustum', name: '正三棱台',
+    params: [
+      { k: 'a', label: '上底边 a', val: 2 },
+      { k: 'b', label: '下底边 b', val: 4 },
+      { k: 'h', label: '高 h', val: 3 }
+    ],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
+      <polygon points="75,34 125,34 100,48" fill="rgba(74,107,138,0.1)"/>
+      <polygon points="45,112 155,112 100,82" stroke-dasharray="4 3" opacity="0.7"/>
+      <line x1="75" y1="34" x2="45" y2="112"/><line x1="125" y1="34" x2="155" y2="112"/><line x1="100" y1="48" x2="100" y2="82" stroke-dasharray="4 3"/>
+      <text x="96" y="28" fill="#4a6b8a" stroke="none" font-size="12" font-weight="bold">a</text>
+      <text x="96" y="128" fill="#4a6b8a" stroke="none" font-size="12" font-weight="bold">b</text>
+    </svg>`,
+    calc: ({ a, b, h }) => {
+      const s1 = Math.sqrt(3) / 4 * a * a;
+      const s2 = Math.sqrt(3) / 4 * b * b;
+      const dr = (b - a) * Math.sqrt(3) / 6;
+      const hp = Math.hypot(h, dr);
+      const sLat = 3 * (a + b) / 2 * hp;
+      const V = h / 3 * (s1 + s2 + Math.sqrt(s1 * s2));
+      return [
+        { n: '斜高 h′', v: hp, f: '√(h² + Δr²)' },
+        { n: '侧面积 S<sub>侧</sub>', v: sLat, f: `${fracHTML('3', '2')}(a+b)h′` },
+        { n: '表面积 S<sub>总</sub>', v: sLat + s1 + s2, f: 'S<sub>侧</sub>+S<sub>上</sub>+S<sub>下</sub>' },
+        { n: '体积 V', v: V, f: `${fracHTML('1', '3')}h(S₁+S₂+√(S₁S₂))`, hi: true },
+      ];
+    }
+  },
+  {
+    id: 'quad_frustum', name: '正四棱台',
+    params: [
+      { k: 'a', label: '上底边 a', val: 2 },
+      { k: 'b', label: '下底边 b', val: 4 },
+      { k: 'h', label: '高 h', val: 3 }
+    ],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
+      <polygon points="75,34 125,34 137,48 63,48" fill="rgba(74,107,138,0.1)"/>
+      <polygon points="48,96 152,96 168,116 32,116"/>
+      <line x1="75" y1="34" x2="48" y2="96" stroke-dasharray="4 3" opacity="0.6"/>
+      <line x1="125" y1="34" x2="152" y2="96" stroke-dasharray="4 3" opacity="0.6"/>
+      <line x1="137" y1="48" x2="168" y2="116"/><line x1="63" y1="48" x2="32" y2="116"/>
+      <text x="96" y="28" fill="#4a6b8a" stroke="none" font-size="12" font-weight="bold">a</text>
+      <text x="96" y="132" fill="#4a6b8a" stroke="none" font-size="12" font-weight="bold">b</text>
+    </svg>`,
+    calc: ({ a, b, h }) => {
+      const s1 = a * a, s2 = b * b;
+      const hp = Math.hypot(h, (b - a) / 2);
+      const sLat = 2 * (a + b) * hp;
+      const V = h / 3 * (s1 + s2 + a * b);
+      return [
+        { n: '斜高 h′', v: hp, f: `${sqrtHTML('h² + ((b−a)/2)²')}` },
+        { n: '侧面积 S<sub>侧</sub>', v: sLat, f: '2(a+b)h′' },
+        { n: '表面积 S<sub>总</sub>', v: sLat + s1 + s2, f: 'a²+b²+2(a+b)h′' },
+        { n: '体积 V', v: V, f: `${fracHTML('1', '3')}h(a²+b²+ab)`, hi: true },
+      ];
+    }
   }
 ];
 
@@ -3010,21 +3089,22 @@ document.getElementById('geo-mode-dec').addEventListener('click', () => {
 });
 
 const SHAPE_ROWS = [
-  ['长方体', '正方体', '正三棱柱'],
-  ['正四面体', '正三棱锥', '正四棱锥'],
-  ['圆柱', '圆锥', '圆台', '球']
+  { label: '棱柱：', names: ['长方体', '正方体', '正三棱柱'] },
+  { label: '棱锥：', names: ['正四面体', '正三棱锥', '正四棱锥'] },
+  { label: '棱台：', names: ['正三棱台', '正四棱台'] },
+  { label: '旋转体：', names: ['圆柱', '圆锥', '圆台', '球'] }
 ];
 shapeGrid.classList.add('shape-rows');
 shapeGrid.classList.remove('shape-grid');
 const renderedNames = new Set();
-const rowsHTML = SHAPE_ROWS.map(names => {
-  const btns = names.map(name => {
+const rowsHTML = SHAPE_ROWS.map(row => {
+  const btns = row.names.map(name => {
     const s = SHAPES.find(x => x.name === name);
     if (!s) return '';
     renderedNames.add(s.id);
     return `<button class="shape-btn" data-id="${s.id}">${s.name}</button>`;
   }).join('');
-  return `<div class="shape-row">${btns}</div>`;
+  return `<div class="shape-row"><span class="row-label">${row.label}</span>${btns}</div>`;
 }).join('');
 const extras = SHAPES.filter(s => !renderedNames.has(s.id)).map(s => `<button class="shape-btn" data-id="${s.id}">${s.name}</button>`).join('');
 shapeGrid.innerHTML = rowsHTML + (extras ? `<div class="shape-row">${extras}</div>` : '');
@@ -3315,8 +3395,8 @@ if ("serviceWorker" in navigator) {
       } else {
         const sn = simplifyIntVec(n);
         const nDist = fmtExactDist(norm(sn));
-        html = metricCard(`法向量 ${vecHTML('n')} = ${vecHTML('a')}×${vecHTML('b')}`, fmtV(sn)) + metricCard(`模长 |${vecHTML('n')}|`, nDist.main, nDist.sub);
-        step = `<div class="step-line math"><span class="sys-brace"><span class="brace-char">{</span><span class="brace-body"><span>${vecHTML('n')}·${vecHTML('a')} = 0</span><span>${vecHTML('n')}·${vecHTML('b')} = 0</span></span></span> ⇒ 可取 ${vecHTML('n')} = ${vecHTML('a')}×${vecHTML('b')} = ${fmtV(sn)}</div>`;
+        html = metricCard(`法向量 ${vecHTML('n')}=(x,y,z)`, fmtV(sn)) + metricCard(`模长 |${vecHTML('n')}|`, nDist.main, nDist.sub);
+        step = `<div class="step-line math"><span class="sys-brace"><span class="brace-char">{</span><span class="brace-body"><span>${vecHTML('n')}·${vecHTML('a')} = 0</span><span>${vecHTML('n')}·${vecHTML('b')} = 0</span></span></span> ⇒ 法向量 ${vecHTML('n')} = ${fmtV(sn)}（可同乘非零常数）</div>`;
       }
     } else if (curCoord === 'vec-angle') {
       const a = getVec('a'), b = getVec('b');
@@ -3426,6 +3506,34 @@ if ("serviceWorker" in navigator) {
       runCoordCalc();
     });
   });
+
+  let activeCoordInput = null;
+  inputsEl.addEventListener('focusin', e => {
+    if (e.target.tagName === 'INPUT') activeCoordInput = e.target;
+  });
+  const miniKbd = document.getElementById('coord-mini-kbd');
+  if (miniKbd) {
+    miniKbd.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const target = activeCoordInput || inputsEl.querySelector('input');
+      if (!target) return;
+      if (btn.dataset.cins !== undefined) {
+        insertAtCursor(target, btn.dataset.cins);
+      } else if (btn.dataset.cact === 'del') {
+        const s = target.selectionStart ?? target.value.length;
+        const en = target.selectionEnd ?? target.value.length;
+        if (s !== en) {
+          target.value = target.value.slice(0, s) + target.value.slice(en);
+          target.setSelectionRange(s, s);
+        } else if (s > 0) {
+          target.value = target.value.slice(0, s - 1) + target.value.slice(s);
+          target.setSelectionRange(s - 1, s - 1);
+        }
+        target.focus();
+      }
+    });
+  }
 
   document.getElementById('run-coord').addEventListener('click', runCoordCalc);
   renderCoordInputs();
