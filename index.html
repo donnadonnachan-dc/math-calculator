@@ -13,7 +13,9 @@
 <link rel="apple-touch-icon" href="./icon.svg">
 <style>
   :root {
-    --bg: #f1f5f9;
+    --bg: #eef2f7;
+    --bg-accent: radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.08), transparent 42%),
+                 radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.08), transparent 42%);
     --surface: #ffffff;
     --surface-2: #f8fafc;
     --text: #0f172a;
@@ -25,30 +27,51 @@
     --accent: #0ea5e9;
     --danger: #ef4444;
     --key-bg: #f8fafc;
-    --key-hover: #e2e8f0;
+    --key-hover: #edf2f7;
     --key-op: #eff6ff;
     --key-op-text: #1d4ed8;
-    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-    --radius: 16px;
+    --shadow: 0 8px 28px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --radius: 18px;
   }
 
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
+    :root:not([data-theme="light"]) {
+      --bg: #0b1120;
+      --bg-accent: radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.14), transparent 45%),
+                   radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.10), transparent 45%);
+      --surface: #162033;
       --surface-2: #0f172a;
       --text: #f8fafc;
       --text-muted: #94a3b8;
-      --border: #334155;
+      --border: #283548;
       --primary: #3b82f6;
       --primary-hover: #60a5fa;
-      --primary-soft: #1e3a8a33;
+      --primary-soft: #1e3a8a44;
       --key-bg: #0f172a;
-      --key-hover: #334155;
-      --key-op: #1e3a8a44;
+      --key-hover: #1e293b;
+      --key-op: #1e3a8a55;
       --key-op-text: #93c5fd;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-accent: radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.14), transparent 45%),
+                 radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.10), transparent 45%);
+    --surface: #162033;
+    --surface-2: #0f172a;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #283548;
+    --primary: #3b82f6;
+    --primary-hover: #60a5fa;
+    --primary-soft: #1e3a8a44;
+    --key-bg: #0f172a;
+    --key-hover: #1e293b;
+    --key-op: #1e3a8a55;
+    --key-op-text: #93c5fd;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -56,7 +79,10 @@
   html, body {
     margin: 0; padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg); color: var(--text);
+    background-color: var(--bg);
+    background-image: var(--bg-accent);
+    background-attachment: fixed;
+    color: var(--text);
     height: 100%; overflow-x: hidden;
   }
 
@@ -68,33 +94,50 @@
 
   header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 4px 10px; gap: 12px;
+    padding: 16px 4px 12px; gap: 12px;
   }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .theme-btn {
+    width: 36px; height: 36px; border-radius: 11px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-muted); font-size: 16px; cursor: pointer;
+    display: grid; place-items: center; box-shadow: var(--shadow);
+    transition: all 0.15s ease;
+  }
+  .theme-btn:hover { color: var(--primary); border-color: var(--primary); }
 
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand-icon {
-    width: 34px; height: 34px; border-radius: 10px;
+    width: 36px; height: 36px; border-radius: 11px;
     background: linear-gradient(135deg, var(--primary), var(--accent));
     display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 16px;
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
   }
-  .brand h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+  .brand h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+  .brand-suffix { font-size: 12px; font-weight: 500; color: var(--text-muted); letter-spacing: 0.01em; }
 
   .nav-tabs {
-    display: flex; background: var(--surface); padding: 4px; border-radius: 12px;
+    display: flex; background: var(--surface); padding: 4px; border-radius: 13px;
     border: 1px solid var(--border); box-shadow: var(--shadow); gap: 4px;
+    backdrop-filter: blur(10px);
   }
   .nav-tab {
     border: none; background: transparent; color: var(--text-muted);
     padding: 8px 14px; border-radius: 9px; font-size: 14px; font-weight: 600;
-    cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+    cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
   }
-  .nav-tab.active { background: var(--primary); color: #fff; }
+  .nav-tab:hover:not(.active) { color: var(--text); background: var(--surface-2); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+  }
 
   main { flex: 1; padding-bottom: 24px; }
-  .panel { display: none; animation: fadeIn 0.18s ease; }
+  .panel { display: none; animation: fadeIn 0.2s ease; }
   .panel.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
   .card {
     background: var(--surface); border: 1px solid var(--border);
@@ -154,38 +197,47 @@
 
   .calc-input {
     width: 100%; max-width: 100%; border: none; background: transparent; color: var(--text);
-    font-size: 26px; font-weight: 600; text-align: right; outline: none;
+    font-size: 28px; font-weight: 600; text-align: right; outline: none;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
     padding: 4px 0;
   }
   .calc-pretty {
-    text-align: right; min-height: 28px; color: var(--primary);
-    font-size: 19px; margin-top: 2px;
+    text-align: right; min-height: 30px; color: var(--primary);
+    font-size: 20px; margin-top: 2px;
     max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
-    white-space: nowrap;
+    white-space: nowrap; scrollbar-width: none;
     border-top: 1px dashed var(--border); padding-top: 6px;
   }
+  .calc-pretty::-webkit-scrollbar { display: none; }
   .calc-pretty .math { flex-wrap: nowrap; }
   .calc-preview {
-    text-align: right; font-size: 20px; font-weight: 700; color: var(--text);
-    min-height: 28px; margin-top: 4px; display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+    text-align: right; font-size: 22px; font-weight: 700; color: var(--text);
+    font-variant-numeric: tabular-nums;
+    min-height: 30px; margin-top: 4px; display: flex; justify-content: flex-end; align-items: center; gap: 8px;
     max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
+  .calc-preview::-webkit-scrollbar { display: none; }
   .calc-preview.error { color: var(--danger); font-size: 14px; }
 
   .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
   .key {
     border: 1px solid var(--border); background: var(--key-bg); color: var(--text);
-    border-radius: 12px; padding: 12px 4px; font-size: 15px; font-weight: 600;
-    cursor: pointer; transition: background 0.1s, transform 0.06s; user-select: none;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    border-radius: 13px; padding: 13px 4px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: background 0.12s, transform 0.06s, box-shadow 0.12s; user-select: none;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
   }
-  .key:active { transform: scale(0.95); }
+  .key:active { transform: scale(0.95); box-shadow: none; }
   .key:hover { background: var(--key-hover); }
   .key.op { background: var(--key-op); color: var(--key-op-text); border-color: transparent; }
   .key.fn { font-size: 13px; color: var(--text-muted); }
-  .key.eq { background: var(--primary); color: #fff; border-color: transparent; }
-  .key.eq:hover { background: var(--primary-hover); }
+  .key.eq {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff; border-color: transparent;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
+  .key.eq:hover { filter: brightness(1.06); }
   .key.danger { color: var(--danger); }
 
   /* 可展开/收缩面板 */
@@ -439,20 +491,79 @@
     .nav-tabs { justify-content: space-between; }
     .nav-tab { flex: 1; text-align: center; padding: 8px 6px; }
   }
+
+  /* 前端访问密码遮罩 */
+  .lock-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+  .lock-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .lock-card {
+    width: 100%; max-width: 340px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px 24px 24px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    text-align: center;
+  }
+  .lock-card .brand-icon { width: 48px; height: 48px; font-size: 20px; border-radius: 14px; margin: 0 auto 14px; }
+  .lock-title { font-size: 18px; font-weight: 700; margin: 0; color: var(--text); }
+  .lock-subtitle { font-size: 12px; color: var(--text-muted); margin: 4px 0 20px; }
+  .lock-input {
+    width: 100%; padding: 12px 14px; font-size: 20px; font-weight: 600;
+    letter-spacing: 0.35em; text-align: center;
+    border: 1.5px solid var(--border); border-radius: 12px;
+    background: var(--surface-2); color: var(--text); outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .lock-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .lock-input.shake { animation: lockShake 0.32s ease; border-color: var(--danger); }
+  @keyframes lockShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .lock-btn {
+    width: 100%; margin-top: 12px; padding: 12px;
+    border: none; border-radius: 12px;
+    background: var(--primary); color: #fff;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: background 0.15s ease, transform 0.06s ease;
+  }
+  .lock-btn:hover { background: var(--primary-hover); }
+  .lock-btn:active { transform: scale(0.98); }
+  .lock-err { min-height: 18px; margin-top: 10px; font-size: 12px; color: var(--danger); }
 </style>
 </head>
 <body>
+<div class="lock-overlay" id="lock-overlay" role="dialog" aria-modal="true" aria-label="访问验证">
+  <div class="lock-card">
+    <div class="brand-icon">∫Δ</div>
+    <h2 class="lock-title">全能数学计算器</h2>
+    <p class="lock-subtitle">（design by DC）</p>
+    <form id="lock-form" autocomplete="off">
+      <input id="lock-input" class="lock-input" type="password" inputmode="numeric" maxlength="16" placeholder="••••" autofocus>
+      <button type="submit" class="lock-btn">进入计算器</button>
+    </form>
+    <div class="lock-err" id="lock-err"></div>
+  </div>
+</div>
 <div class="app">
   <header>
     <div class="brand">
       <div class="brand-icon">∫Δ</div>
-      <h1>全能数学计算器</h1>
+      <h1>全能数学计算器<span class="brand-suffix">（design by DC）</span></h1>
     </div>
-    <nav class="nav-tabs" role="tablist">
-      <button class="nav-tab active" data-tab="calc">常规计算</button>
-      <button class="nav-tab" data-tab="calculus">求导·积分</button>
-      <button class="nav-tab" data-tab="geometry">立体几何</button>
-    </nav>
+    <div class="header-right">
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="calc">常规计算</button>
+        <button class="nav-tab" data-tab="calculus">求导·积分</button>
+        <button class="nav-tab" data-tab="geometry">立体几何</button>
+      </nav>
+      <button class="theme-btn" id="theme-toggle" type="button" title="切换深浅色" aria-label="切换深浅色">☾</button>
+    </div>
   </header>
 
   <main>
@@ -2353,6 +2464,62 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   });
 }
+</script>
+<script>
+(() => {
+  const PASS = "1357";
+  const KEY = "math_calc_unlocked_v1";
+  const overlay = document.getElementById("lock-overlay");
+  const form = document.getElementById("lock-form");
+  const input = document.getElementById("lock-input");
+  const err = document.getElementById("lock-err");
+  if (!overlay || !form || !input) return;
+
+  if (localStorage.getItem(KEY) === "1") {
+    overlay.classList.add("hidden");
+    return;
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (input.value.trim() === PASS) {
+      localStorage.setItem(KEY, "1");
+      err.textContent = "";
+      overlay.classList.add("hidden");
+    } else {
+      err.textContent = "密码错误，请重试";
+      input.classList.remove("shake");
+      void input.offsetWidth;
+      input.classList.add("shake");
+      input.value = "";
+      input.focus();
+    }
+  });
+})();
+</script>
+<script>
+(() => {
+  const THEME_KEY = "math_calc_theme";
+  const btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  const apply = (mode) => {
+    if (mode === "dark" || mode === "light") {
+      document.documentElement.setAttribute("data-theme", mode);
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    const isDark = mode === "dark" || (!mode && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    btn.textContent = isDark ? "☀" : "☾";
+  };
+  apply(localStorage.getItem(THEME_KEY));
+  btn.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const isDark = cur === "dark" || (!cur && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const next = isDark ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, next);
+    apply(next);
+  });
+})();
 </script>
 </body>
 </html>
