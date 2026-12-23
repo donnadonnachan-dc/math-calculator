@@ -6,72 +6,35 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="全能数学计算器">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#4a6b8a">
 <title>全能数学计算器</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon.svg">
 <style>
   :root {
-    --bg: #eef2f7;
-    --bg-accent: radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.08), transparent 42%),
-                 radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.08), transparent 42%);
+    --bg: #f1f4f7;
+    --bg-accent: radial-gradient(circle at 12% 8%, rgba(74, 107, 138, 0.06), transparent 44%),
+                 radial-gradient(circle at 88% 92%, rgba(95, 129, 157, 0.06), transparent 44%);
     --surface: #ffffff;
-    --surface-2: #f8fafc;
-    --text: #0f172a;
+    --surface-2: #f6f8fa;
+    --text: #1e293b;
     --text-muted: #64748b;
-    --border: #e2e8f0;
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --primary-soft: #eff6ff;
-    --accent: #0ea5e9;
-    --danger: #ef4444;
-    --key-bg: #f8fafc;
-    --key-hover: #edf2f7;
-    --key-op: #eff6ff;
-    --key-op-text: #1d4ed8;
-    --shadow: 0 8px 28px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
-    --radius: 18px;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0b1120;
-      --bg-accent: radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.14), transparent 45%),
-                   radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.10), transparent 45%);
-      --surface: #162033;
-      --surface-2: #0f172a;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: #283548;
-      --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --primary-soft: #1e3a8a44;
-      --key-bg: #0f172a;
-      --key-hover: #1e293b;
-      --key-op: #1e3a8a55;
-      --key-op-text: #93c5fd;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-  }
-
-  :root[data-theme="dark"] {
-    --bg: #0b1120;
-    --bg-accent: radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.14), transparent 45%),
-                 radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.10), transparent 45%);
-    --surface: #162033;
-    --surface-2: #0f172a;
-    --text: #f8fafc;
-    --text-muted: #94a3b8;
-    --border: #283548;
-    --primary: #3b82f6;
-    --primary-hover: #60a5fa;
-    --primary-soft: #1e3a8a44;
-    --key-bg: #0f172a;
-    --key-hover: #1e293b;
-    --key-op: #1e3a8a55;
-    --key-op-text: #93c5fd;
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --border: #dde3ea;
+    --primary: #4a6b8a;
+    --primary-hover: #3b5873;
+    --primary-soft: #eef3f7;
+    --accent: #5f819d;
+    --danger: #b85c5c;
+    --key-bg: #f6f8fa;
+    --key-hover: #eaeff4;
+    --key-op: #e9eff5;
+    --key-op-text: #3b5873;
+    --brk-0: #4a6b8a;
+    --brk-1: #5a7a63;
+    --brk-2: #9a6e4b;
+    --shadow: 0 6px 22px rgba(30, 41, 59, 0.05), 0 1px 2px rgba(30, 41, 59, 0.03);
+    --radius: 16px;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -112,7 +75,7 @@
     width: 36px; height: 36px; border-radius: 11px;
     background: linear-gradient(135deg, var(--primary), var(--accent));
     display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 16px;
-    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+    box-shadow: 0 6px 14px rgba(74, 107, 138, 0.28);
   }
   .brand h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
   .brand-suffix { font-size: 12px; font-weight: 500; color: var(--text-muted); letter-spacing: 0.01em; }
@@ -131,7 +94,7 @@
   .nav-tab.active {
     background: linear-gradient(135deg, var(--primary), var(--accent));
     color: #fff;
-    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 3px 10px rgba(74, 107, 138, 0.25);
   }
 
   main { flex: 1; padding-bottom: 24px; }
@@ -235,7 +198,7 @@
   .key.eq {
     background: linear-gradient(135deg, var(--primary), var(--accent));
     color: #fff; border-color: transparent;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 4px 12px rgba(74, 107, 138, 0.3);
   }
   .key.eq:hover { filter: brightness(1.06); }
   .key.danger { color: var(--danger); }
@@ -260,8 +223,19 @@
   details.collapsible[open] > summary {
     margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px dashed var(--border);
   }
-  .raw-edit-input { display: none; margin-top: 6px; border-top: 1px dashed var(--border); padding-top: 6px; }
-  .raw-edit-input.show { display: block; }
+  .raw-edit-input {
+    display: block; margin-top: 6px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); padding: 7px 10px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .raw-edit-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-soft);
+  }
+  .brk-0 { color: var(--brk-0); font-weight: 700; }
+  .brk-1 { color: var(--brk-1); font-weight: 700; }
+  .brk-2 { color: var(--brk-2); font-weight: 700; }
   .caret {
     display: inline-block; width: 2px; height: 1.05em;
     background: var(--primary); margin-left: 2px; vertical-align: middle;
@@ -325,7 +299,7 @@
   /* 三角函数和差角公式展开提示 */
   .trig-formula-box {
     margin-top: 8px; padding: 10px 12px; border-radius: 10px;
-    background: var(--primary-soft); border: 1px solid rgba(37, 99, 235, 0.25);
+    background: var(--primary-soft); border: 1px solid rgba(74, 107, 138, 0.25);
     font-size: 13px; text-align: left; display: none;
     max-width: 100%; overflow-x: auto;
   }
@@ -361,7 +335,7 @@
   /* 分步求导过程卡片 */
   .step-box {
     margin-top: 10px; padding-top: 10px;
-    border-top: 1px dashed rgba(37, 99, 235, 0.3);
+    border-top: 1px dashed rgba(74, 107, 138, 0.3);
     font-size: 13px; color: var(--text); display: none;
   }
   .step-box.show { display: block; }
@@ -390,15 +364,15 @@
   /* 常用求导公式卡片 */
   .formula-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 6px;
   }
   .formula-item {
-    background: var(--surface-2);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 14px;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 12.5px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -448,7 +422,7 @@
 
   .result-box {
     margin-top: 14px; background: var(--primary-soft);
-    border: 1px solid rgba(37, 99, 235, 0.25); border-radius: 12px; padding: 14px 16px;
+    border: 1px solid rgba(74, 107, 138, 0.25); border-radius: 12px; padding: 14px 16px;
   }
   .result-label { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
   .result-value { font-size: 22px; font-weight: 700; word-break: break-word; }
@@ -462,23 +436,50 @@
   }
   .shape-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  .geo-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
-  @media (min-width: 720px) { .geo-layout { grid-template-columns: 300px 1fr; align-items: start; } }
+  .geo-layout { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .geo-top-row {
+    display: grid; grid-template-columns: 168px 1fr; gap: 12px;
+    align-items: stretch; margin-bottom: 10px;
+  }
+  @media (max-width: 560px) {
+    .geo-top-row { grid-template-columns: 130px 1fr; gap: 8px; }
+  }
   .geo-svg-wrap {
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-    padding: 12px; display: grid; place-items: center; margin-bottom: 12px;
+    padding: 8px; display: grid; place-items: center;
   }
-  .geo-svg-wrap svg { width: 100%; max-width: 220px; height: 150px; }
+  .geo-svg-wrap svg { width: 100%; max-width: 150px; height: 112px; }
+  .geo-formula-panel {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    overflow-x: auto;
+  }
+  .geo-formula-title {
+    font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 2px;
+  }
+  .geo-formula-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    font-size: 12.5px; padding: 2px 0; border-bottom: 1px dashed rgba(100, 116, 139, 0.16);
+  }
+  .geo-formula-row:last-child { border-bottom: none; }
+  .geo-formula-name { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+  .geo-formula-expr { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .geo-inputs-compact {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 8px;
+  }
+  .geo-inputs-compact .field { margin-bottom: 0; }
+  .geo-inputs-compact .field label { font-size: 11px; margin-bottom: 3px; }
+  .geo-inputs-compact .field input { padding: 7px 9px; font-size: 14px; border-radius: 8px; }
 
-  .geo-metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+  .geo-metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .metric-card {
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
   }
-  .metric-card.highlight { background: var(--primary-soft); border-color: rgba(37, 99, 235, 0.3); }
-  .metric-name { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-  .metric-val { font-size: 20px; font-weight: 700; margin: 5px 0 3px; color: var(--text); }
-  .metric-approx { font-size: 12px; color: var(--text-muted); }
-  .metric-formula { font-size: 12px; color: var(--primary); margin-top: 2px; }
+  .metric-card.highlight { background: var(--primary-soft); border-color: rgba(74, 107, 138, 0.3); }
+  .metric-name { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+  .metric-val { font-size: 17px; font-weight: 700; margin: 3px 0 2px; color: var(--text); }
+  .metric-approx { font-size: 11px; color: var(--text-muted); }
+  .metric-formula { font-size: 11.5px; color: var(--primary); margin-top: 2px; }
 
   .section-title {
     font-size: 13px; font-weight: 700; color: var(--text-muted);
@@ -562,7 +563,6 @@
         <button class="nav-tab" data-tab="calculus">求导·积分</button>
         <button class="nav-tab" data-tab="geometry">立体几何</button>
       </nav>
-      <button class="theme-btn" id="theme-toggle" type="button" title="切换深浅色" aria-label="切换深浅色">☾</button>
     </div>
   </header>
 
@@ -791,8 +791,8 @@
         </div>
       </div>
 
-      <div class="card" style="margin-top:14px;">
-        <div class="section-title"><span>常用求导公式速查</span></div>
+      <details class="collapsible" style="margin-top:12px;background:var(--surface);box-shadow:var(--shadow);">
+        <summary>常用求导公式速查</summary>
         <div class="formula-grid">
           <div class="formula-item"><span class="math">(<i>C</i>)′ = 0</span></div>
           <div class="formula-item"><span class="math">(<i>x</i><sup><i>n</i></sup>)′ = <i>nx</i><sup><i>n</i>−1</sup></span></div>
@@ -809,7 +809,7 @@
           <div class="formula-item"><span class="math">(<span class="frac"><span class="num"><i>u</i></span><span class="den"><i>v</i></span></span>)′ = <span class="frac"><span class="num"><i>u</i>′<i>v</i> − <i>uv</i>′</span><span class="den"><i>v</i><sup>2</sup></span></span></span></div>
           <div class="formula-item"><span class="math">[<i>f</i>(<i>g</i>(<i>x</i>))]′ = <i>f</i>′(<i>g</i>)·<i>g</i>′(<i>x</i>)</span></div>
         </div>
-      </div>
+      </details>
     </section>
 
     <!-- 3. 立体几何 -->
@@ -817,13 +817,19 @@
       <div class="shape-grid" id="shape-grid"></div>
       <div class="geo-layout">
         <div class="card">
-          <div class="geo-svg-wrap" id="geo-svg-wrap"></div>
-          <div id="geo-inputs"></div>
+          <div class="geo-top-row">
+            <div class="geo-svg-wrap" id="geo-svg-wrap"></div>
+            <div class="geo-formula-panel" id="geo-formulas"></div>
+          </div>
+          <div class="geo-inputs-compact" id="geo-inputs"></div>
         </div>
         <div class="card">
           <div class="section-title">
             <span id="geo-title">计算结果</span>
-            <span style="font-size:11px;font-weight:500;">圆相关结果保留 π</span>
+            <div class="pill-toggle">
+              <button type="button" class="pill-btn active" id="geo-mode-exact">根号/π 精确</button>
+              <button type="button" class="pill-btn" id="geo-mode-dec">小数 (2位)</button>
+            </div>
           </div>
           <div class="geo-metrics" id="geo-metrics"></div>
         </div>
@@ -897,6 +903,46 @@ function fmtPiHTML(coeff) {
   return `${fmtNum(coeff)}π`;
 }
 
+// 多重括号自动转为 () / [] / {} 并按层级着色（最内层为小括号）
+function colorizeBracketsHTML(html) {
+  const stack = [];
+  const pairs = [];
+  let inTag = false;
+  for (let i = 0; i < html.length; i++) {
+    const ch = html[i];
+    if (ch === '<') { inTag = true; continue; }
+    if (ch === '>') { inTag = false; continue; }
+    if (inTag) continue;
+    if (ch === '(') {
+      stack.push({ open: i, maxChildDepth: -1 });
+    } else if (ch === ')' && stack.length > 0) {
+      const top = stack.pop();
+      const depth = top.maxChildDepth + 1; // 0 = innermost ()
+      pairs.push({ open: top.open, close: i, depth });
+      if (stack.length > 0) {
+        stack[stack.length - 1].maxChildDepth = Math.max(stack[stack.length - 1].maxChildDepth, depth);
+      }
+    }
+  }
+  if (!pairs.length) return html;
+  const openMap = new Map();
+  const closeMap = new Map();
+  for (const p of pairs) {
+    const level = Math.min(p.depth, 2);
+    const oChar = level === 0 ? '(' : (level === 1 ? '[' : '{');
+    const cChar = level === 0 ? ')' : (level === 1 ? ']' : '}');
+    openMap.set(p.open, `<span class="brk-${level}">${oChar}</span>`);
+    closeMap.set(p.close, `<span class="brk-${level}">${cChar}</span>`);
+  }
+  let out = '';
+  for (let i = 0; i < html.length; i++) {
+    if (openMap.has(i)) out += openMap.get(i);
+    else if (closeMap.has(i)) out += closeMap.get(i);
+    else out += html[i];
+  }
+  return out;
+}
+
 // 把简易表达式字符串转成美观的数学 HTML（用于常规计算输入回显）
 function prettyExprHTML(raw) {
   let s = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -910,7 +956,7 @@ function prettyExprHTML(raw) {
   s = s.replace(/sqrt\(([^()]+)\)/g, '√($1)');
   s = s.replace(/([a-zA-Z0-9π)]+)\^\(([^()]+)\)/g, '$1<sup>$2</sup>');
   s = s.replace(/([a-zA-Z0-9π)]+)\^([a-zA-Z0-9.\-]+)/g, '$1<sup>$2</sup>');
-  return s;
+  return colorizeBracketsHTML(s);
 }
 
 // ========== 1. 常规计算 ==========
@@ -1407,6 +1453,40 @@ function getExactTrigResult(rawExpr) {
   return null;
 }
 
+// 将涉及 e 的结果识别为 e^n、e^(p/q) 或 q·e^n 形式
+function formatExactEPower(num) {
+  if (!Number.isFinite(num) || Math.abs(num) < 1e-12) return null;
+  const sign = num < 0 ? '−' : '';
+  const absNum = Math.abs(num);
+  // 1) 直接是 e^(p/q)
+  const lnVal = Math.log(absNum);
+  const fExp = toFraction(lnVal, 24, 1e-7);
+  if (fExp && fExp.n !== 0) {
+    if (fExp.d === 1) {
+      if (fExp.n === 1) return `<span>${sign}<i>e</i></span>`;
+      if (fExp.n === -1) return `<span>${sign}</span><span class="frac"><span class="num">1</span><span class="den"><i>e</i></span></span>`;
+      return `<span>${sign}<i>e</i><sup>${fExp.n}</sup></span>`;
+    }
+    const expStr = fExp.n < 0 ? `−${-fExp.n}/${fExp.d}` : `${fExp.n}/${fExp.d}`;
+    return `<span>${sign}<i>e</i><sup>${expStr}</sup></span>`;
+  }
+  // 2) 有理数倍的 e^n（n in [-4..6], n !== 0）
+  for (let n = 1; n <= 6; n++) {
+    const fPos = toFraction(absNum / Math.exp(n), 60, 1e-7);
+    if (fPos && Math.abs(fPos.n) <= 100 && fPos.d <= 24) {
+      const ePart = n === 1 ? '<i>e</i>' : `<i>e</i><sup>${n}</sup>`;
+      if (fPos.d === 1) return `<span>${sign}${fPos.n === 1 ? '' : fPos.n}${ePart}</span>`;
+      return `<span>${sign}</span><span class="frac"><span class="num">${fPos.n === 1 ? '' : fPos.n}${ePart}</span><span class="den">${fPos.d}</span></span>`;
+    }
+    const fNeg = toFraction(absNum * Math.exp(n), 60, 1e-7);
+    if (fNeg && Math.abs(fNeg.n) <= 100 && fNeg.d <= 24) {
+      const ePart = n === 1 ? '<i>e</i>' : `<i>e</i><sup>${n}</sup>`;
+      return `<span>${sign}</span><span class="frac"><span class="num">${fNeg.n}</span><span class="den">${fNeg.d === 1 ? '' : fNeg.d}${ePart}</span></span>`;
+    }
+  }
+  return null;
+}
+
 function renderResultHTML(num, rawExpr = '') {
   if (!Number.isFinite(num)) return '<span>无定义</span>';
   if (preferFrac) {
@@ -1419,6 +1499,14 @@ function renderResultHTML(num, rawExpr = '') {
       return `<span class="math">${fracHTML(f.n, f.d)}</span><span style="font-size:13px;color:var(--text-muted);font-weight:500;">(≈ ${fmtNum(num)})</span>`;
     }
     if (!f) {
+      const ePow = formatExactEPower(num);
+      if (ePow) {
+        return `<span class="math">${ePow}</span><span style="font-size:13px;color:var(--text-muted);font-weight:500;">(≈ ${fmtNum(num)})</span>`;
+      }
+      const fPi = toFraction(num / Math.PI, 120, 1e-7);
+      if (fPi && fPi.n !== 0) {
+        return `<span class="math">${fmtPiHTML(num / Math.PI)}</span><span style="font-size:13px;color:var(--text-muted);font-weight:500;">(≈ ${fmtNum(num)})</span>`;
+      }
       const rad = simplifyRadical(num);
       if (rad) {
         return `<span class="math">${rad}</span><span style="font-size:13px;color:var(--text-muted);font-weight:500;">(≈ ${fmtNum(num)})</span>`;
@@ -1431,8 +1519,8 @@ function renderResultHTML(num, rawExpr = '') {
 function updatePreview() {
   const val = calcInput.value.trim();
   calcPretty.innerHTML = val
-    ? `<span class="math">${prettyExprHTML(val)}</span><span class="caret"></span>`
-    : '<span class="caret"></span>';
+    ? `<span class="math">${prettyExprHTML(val)}</span>`
+    : '';
   checkTrigFormula(val);
   if (!val) { calcPreview.innerHTML = ''; calcPreview.classList.remove('error'); return; }
   try {
@@ -1470,7 +1558,7 @@ document.getElementById('keypad').addEventListener('click', e => {
   const btn = e.target.closest('button');
   if (!btn) return;
   if (btn.dataset.ins !== undefined) { insertAtCursor(calcInput, btn.dataset.ins); updatePreview(); }
-  else if (btn.dataset.act === 'ac') { calcInput.value = ''; updatePreview(); }
+  else if (btn.dataset.act === 'ac') { calcInput.value = ''; updatePreview(); calcInput.focus(); }
   else if (btn.dataset.act === 'del') {
     const start = calcInput.selectionStart ?? calcInput.value.length;
     if (start > 0) {
@@ -1488,7 +1576,7 @@ function submitCalc() {
     const r = evalExpression(expr);
     if (typeof r === 'number' && Number.isFinite(r)) {
       lastAns = r;
-      const html = renderResultHTML(r);
+      const html = renderResultHTML(r, expr);
       history.unshift({ expr, html });
       if (history.length > 30) history.pop();
       try { localStorage.setItem('math_calc_hist_v2', JSON.stringify(history)); } catch {}
@@ -2208,12 +2296,12 @@ const SHAPES = [
   {
     id: 'cube', name: '正方体',
     params: [{ k: 'a', label: '棱长 a', val: 2 }],
-    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
       <polygon points="55,45 125,45 125,115 55,115"/>
       <polygon points="85,20 155,20 155,90 85,90" opacity="0.6"/>
       <line x1="55" y1="45" x2="85" y2="20"/><line x1="125" y1="45" x2="155" y2="20"/>
       <line x1="125" y1="115" x2="155" y2="90"/><line x1="55" y1="115" x2="85" y2="90" stroke-dasharray="4 4" opacity="0.6"/>
-      <text x="86" y="132" fill="#2563eb" stroke="none" font-size="13" font-weight="bold">a</text>
+      <text x="86" y="132" fill="#4a6b8a" stroke="none" font-size="13" font-weight="bold">a</text>
     </svg>`,
     calc: ({ a }) => [
       { n: '面对角线', v: a * Math.SQRT2, f: '√2·a' },
@@ -2227,7 +2315,7 @@ const SHAPES = [
   {
     id: 'cuboid', name: '长方体',
     params: [{ k: 'a', label: '长 a', val: 3 }, { k: 'b', label: '宽 b', val: 4 }, { k: 'c', label: '高 c', val: 12 }],
-    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
       <polygon points="35,55 125,55 125,115 35,115"/>
       <polygon points="75,25 165,25 165,85 75,85" opacity="0.55"/>
       <line x1="35" y1="55" x2="75" y2="25"/><line x1="125" y1="55" x2="165" y2="25"/>
@@ -2247,12 +2335,12 @@ const SHAPES = [
   {
     id: 'tetra', name: '正四面体',
     params: [{ k: 'a', label: '棱长 a', val: 6 }],
-    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
       <line x1="100" y1="18" x2="40" y2="112"/><line x1="100" y1="18" x2="160" y2="112"/>
       <line x1="100" y1="18" x2="112" y2="85" opacity="0.5"/><line x1="40" y1="112" x2="160" y2="112"/>
       <line x1="40" y1="112" x2="112" y2="85" stroke-dasharray="4 4" opacity="0.6"/>
       <line x1="160" y1="112" x2="112" y2="85" stroke-dasharray="4 4" opacity="0.6"/>
-      <line x1="100" y1="18" x2="104" y2="102" stroke="#0ea5e9" stroke-dasharray="3 3"/>
+      <line x1="100" y1="18" x2="104" y2="102" stroke="#5f819d" stroke-dasharray="3 3"/>
     </svg>`,
     calc: ({ a }) => [
       { n: '体高 h', v: a * Math.sqrt(6) / 3, f: `${fracHTML('√6', '3')}·a`, hi: true },
@@ -2266,12 +2354,12 @@ const SHAPES = [
   {
     id: 'tri_pyr', name: '正三棱锥',
     params: [{ k: 'a', label: '底边 a', val: 6 }, { k: 'h', label: '体高 h', val: 4 }],
-    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
       <line x1="100" y1="15" x2="40" y2="112"/><line x1="100" y1="15" x2="160" y2="112"/>
       <line x1="40" y1="112" x2="160" y2="112"/>
       <line x1="40" y1="112" x2="115" y2="85" stroke-dasharray="4 4" opacity="0.6"/>
       <line x1="160" y1="112" x2="115" y2="85" stroke-dasharray="4 4" opacity="0.6"/>
-      <line x1="100" y1="15" x2="105" y2="102" stroke="#0ea5e9" stroke-dasharray="3 3"/>
+      <line x1="100" y1="15" x2="105" y2="102" stroke="#5f819d" stroke-dasharray="3 3"/>
     </svg>`,
     calc: ({ a, h }) => {
       const rB = a * Math.sqrt(3) / 6, RB = a * Math.sqrt(3) / 3;
@@ -2290,12 +2378,12 @@ const SHAPES = [
   {
     id: 'sq_pyr', name: '正四棱锥',
     params: [{ k: 'a', label: '底边 a', val: 4 }, { k: 'h', label: '体高 h', val: 3 }],
-    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
       <line x1="100" y1="16" x2="40" y2="110"/><line x1="100" y1="16" x2="140" y2="118"/><line x1="100" y1="16" x2="165" y2="85"/>
       <line x1="40" y1="110" x2="140" y2="118"/><line x1="140" y1="118" x2="165" y2="85"/>
       <line x1="40" y1="110" x2="72" y2="80" stroke-dasharray="4 4" opacity="0.5"/>
       <line x1="72" y1="80" x2="165" y2="85" stroke-dasharray="4 4" opacity="0.5"/>
-      <line x1="100" y1="16" x2="104" y2="98" stroke="#0ea5e9" stroke-dasharray="3 3"/>
+      <line x1="100" y1="16" x2="104" y2="98" stroke="#5f819d" stroke-dasharray="3 3"/>
     </svg>`,
     calc: ({ a, h }) => {
       const RB = a * Math.SQRT2 / 2, slant = Math.hypot(h, a / 2), l = Math.hypot(h, RB);
@@ -2313,7 +2401,7 @@ const SHAPES = [
   {
     id: 'tri_prism', name: '正三棱柱',
     params: [{ k: 'a', label: '底边 a', val: 4 }, { k: 'h', label: '高 h', val: 6 }],
-    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
       <polygon points="50,40 150,40 105,18"/><line x1="50" y1="40" x2="50" y2="115"/><line x1="150" y1="40" x2="150" y2="115"/>
       <line x1="105" y1="18" x2="105" y2="93" stroke-dasharray="4 4" opacity="0.5"/>
       <line x1="50" y1="115" x2="150" y2="115"/>
@@ -2333,7 +2421,7 @@ const SHAPES = [
   {
     id: 'cylinder', name: '圆柱',
     params: [{ k: 'r', label: '半径 r', val: 3 }, { k: 'h', label: '高 h', val: 8 }],
-    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
       <ellipse cx="100" cy="30" rx="46" ry="14"/><line x1="54" y1="30" x2="54" y2="110"/><line x1="146" y1="30" x2="146" y2="110"/>
       <path d="M54,110 A46,14 0 0,0 146,110"/><path d="M54,110 A46,14 0 0,1 146,110" stroke-dasharray="4 4" opacity="0.5"/>
     </svg>`,
@@ -2347,10 +2435,10 @@ const SHAPES = [
   {
     id: 'cone', name: '圆锥',
     params: [{ k: 'r', label: '半径 r', val: 3 }, { k: 'h', label: '高 h', val: 4 }],
-    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
       <line x1="100" y1="18" x2="50" y2="110"/><line x1="100" y1="18" x2="150" y2="110"/>
       <path d="M50,110 A50,14 0 0,0 150,110"/><path d="M50,110 A50,14 0 0,1 150,110" stroke-dasharray="4 4" opacity="0.5"/>
-      <line x1="100" y1="18" x2="100" y2="110" stroke="#0ea5e9" stroke-dasharray="3 3"/>
+      <line x1="100" y1="18" x2="100" y2="110" stroke="#5f819d" stroke-dasharray="3 3"/>
     </svg>`,
     calc: ({ r, h }) => {
       const l = Math.hypot(r, h);
@@ -2367,7 +2455,7 @@ const SHAPES = [
   {
     id: 'frustum', name: '圆台',
     params: [{ k: 'r1', label: '上底 r', val: 2 }, { k: 'r2', label: '下底 R', val: 5 }, { k: 'h', label: '高 h', val: 4 }],
-    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
       <ellipse cx="100" cy="34" rx="28" ry="9"/><line x1="72" y1="34" x2="45" y2="112"/><line x1="128" y1="34" x2="155" y2="112"/>
       <path d="M45,112 A55,15 0 0,0 155,112"/><path d="M45,112 A55,15 0 0,1 155,112" stroke-dasharray="4 4" opacity="0.5"/>
     </svg>`,
@@ -2389,9 +2477,9 @@ const SHAPES = [
   {
     id: 'sphere', name: '球',
     params: [{ k: 'r', label: '半径 R', val: 3 }],
-    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#4a6b8a" stroke-width="2">
       <circle cx="100" cy="70" r="46"/><ellipse cx="100" cy="70" rx="46" ry="15" stroke-dasharray="4 4" opacity="0.6"/>
-      <line x1="100" y1="70" x2="146" y2="70" stroke="#0ea5e9"/>
+      <line x1="100" y1="70" x2="146" y2="70" stroke="#5f819d"/>
     </svg>`,
     calc: ({ r }) => [
       { n: '直径 D', v: 2 * r, f: '2R' },
@@ -2403,22 +2491,61 @@ const SHAPES = [
 ];
 
 let currentShape = SHAPES[0];
+let geoPreferExact = true;
 const shapeGrid = document.getElementById('shape-grid');
 const geoSvgWrap = document.getElementById('geo-svg-wrap');
+const geoFormulas = document.getElementById('geo-formulas');
 const geoInputs = document.getElementById('geo-inputs');
 const geoMetrics = document.getElementById('geo-metrics');
 const geoTitle = document.getElementById('geo-title');
 
+document.getElementById('geo-mode-exact').addEventListener('click', () => {
+  geoPreferExact = true;
+  document.getElementById('geo-mode-exact').classList.add('active');
+  document.getElementById('geo-mode-dec').classList.remove('active');
+  updateGeo();
+});
+document.getElementById('geo-mode-dec').addEventListener('click', () => {
+  geoPreferExact = false;
+  document.getElementById('geo-mode-dec').classList.add('active');
+  document.getElementById('geo-mode-exact').classList.remove('active');
+  updateGeo();
+});
+
 shapeGrid.innerHTML = SHAPES.map(s => `<button class="shape-btn" data-id="${s.id}">${s.name}</button>`).join('');
 shapeGrid.addEventListener('click', e => { const b = e.target.closest('.shape-btn'); if (b) selectShape(b.dataset.id); });
+
+function formatGeoVal(m) {
+  if (!geoPreferExact) {
+    return Number.isFinite(m.v) ? `<span>${m.v.toFixed(2)}</span>` : '<span>无定义</span>';
+  }
+  if (m.pi !== undefined) {
+    const fPi = toFraction(m.pi, 1000, 1e-7);
+    if (fPi) return fmtPiHTML(m.pi);
+    const radPi = simplifyRadical(m.pi);
+    if (radPi) return `${radPi}<span>π</span>`;
+    return `${fmtNum(m.pi)}π`;
+  }
+  const f = toFraction(m.v, 1000, 1e-8);
+  if (f) return f.d === 1 ? `<span>${f.n}</span>` : fracHTML(f.n, f.d);
+  const rad = simplifyRadical(m.v);
+  if (rad) return rad;
+  return `<span>${m.v.toFixed(2)}</span>`;
+}
 
 function selectShape(id) {
   currentShape = SHAPES.find(s => s.id === id) || SHAPES[0];
   shapeGrid.querySelectorAll('.shape-btn').forEach(b => b.classList.toggle('active', b.dataset.id === currentShape.id));
   geoTitle.textContent = `${currentShape.name} · 计算结果`;
   geoSvgWrap.innerHTML = currentShape.svg;
+  const sampleVals = {};
+  currentShape.params.forEach(p => { sampleVals[p.k] = p.val; });
+  const formulaRows = currentShape.calc(sampleVals).map(m =>
+    `<div class="geo-formula-row"><span class="geo-formula-name">${m.n}</span><span class="geo-formula-expr math">${m.f}</span></div>`
+  ).join('');
+  geoFormulas.innerHTML = `<div class="geo-formula-title">${currentShape.name} · 常用公式</div>${formulaRows}`;
   geoInputs.innerHTML = currentShape.params.map(p => `
-    <div class="field" style="margin-bottom:10px;">
+    <div class="field">
       <label for="geo-${p.k}">${p.label}</label>
       <input type="number" step="any" min="0" id="geo-${p.k}" value="${p.val}">
     </div>
@@ -2440,17 +2567,14 @@ function updateGeo() {
     return;
   }
   geoMetrics.innerHTML = currentShape.calc(vals).map(m => {
-    if (m.pi !== undefined) {
-      return `<div class="metric-card ${m.hi ? 'highlight' : ''}">
-        <div class="metric-name">${m.n}</div>
-        <div class="metric-val math">${fmtPiHTML(m.pi)}</div>
-        <div class="metric-approx">≈ ${fmtNum(m.v)}</div>
-        <div class="metric-formula math">${m.f}</div>
-      </div>`;
-    }
+    const valHTML = formatGeoVal(m);
+    const approxLine = geoPreferExact
+      ? `<div class="metric-approx">≈ ${m.v.toFixed(2)}</div>`
+      : '';
     return `<div class="metric-card ${m.hi ? 'highlight' : ''}">
       <div class="metric-name">${m.n}</div>
-      <div class="metric-val math">${fmtNum(m.v)}</div>
+      <div class="metric-val math">${valHTML}</div>
+      ${approxLine}
       <div class="metric-formula math">${m.f}</div>
     </div>`;
   }).join('');
@@ -2494,30 +2618,6 @@ if ("serviceWorker" in navigator) {
       input.value = "";
       input.focus();
     }
-  });
-})();
-</script>
-<script>
-(() => {
-  const THEME_KEY = "math_calc_theme";
-  const btn = document.getElementById("theme-toggle");
-  if (!btn) return;
-  const apply = (mode) => {
-    if (mode === "dark" || mode === "light") {
-      document.documentElement.setAttribute("data-theme", mode);
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-    }
-    const isDark = mode === "dark" || (!mode && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    btn.textContent = isDark ? "☀" : "☾";
-  };
-  apply(localStorage.getItem(THEME_KEY));
-  btn.addEventListener("click", () => {
-    const cur = document.documentElement.getAttribute("data-theme");
-    const isDark = cur === "dark" || (!cur && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    const next = isDark ? "light" : "dark";
-    localStorage.setItem(THEME_KEY, next);
-    apply(next);
   });
 })();
 </script>
