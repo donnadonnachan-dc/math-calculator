@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="全能数学计算器">
@@ -124,14 +124,14 @@
     transform: translateY(0.42em); margin-left: 0.5px; margin-right: 1.5px;
   }
   .sqrt {
-    display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 1px;
+    display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 2px;
   }
-  .sqrt-sym {
-    font-size: 1.05em; line-height: 1; display: inline-flex;
-    align-items: flex-end; padding-right: 1px; user-select: none;
+  .sqrt-svg {
+    width: 0.62em; height: auto; flex-shrink: 0; align-self: stretch;
+    margin-right: -0.5px; display: block;
   }
   .sqrt-body {
-    border-top: 1.5px solid currentColor; padding: 1px 3px 0 2px; line-height: 1.15;
+    border-top: 1.5px solid currentColor; padding: 3px 4px 1px 2px; line-height: 1.25;
     display: inline-flex; align-items: center;
   }
   .frac {
@@ -157,21 +157,24 @@
   }
   .calc-toolbar {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 10px; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 10px; gap: 4px; flex-wrap: nowrap;
+    overflow-x: auto; scrollbar-width: none;
   }
+  .calc-toolbar::-webkit-scrollbar { display: none; }
   .pill-toggle {
     display: inline-flex; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 9px; padding: 2px; gap: 2px;
+    border-radius: 9px; padding: 2px; gap: 2px; flex-shrink: 0;
   }
   .pill-btn {
     border: none; background: transparent; color: var(--text-muted);
-    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 7px; cursor: pointer;
-    transition: all 0.15s ease;
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 7px; cursor: pointer;
+    transition: all 0.15s ease; white-space: nowrap;
   }
   .pill-btn.active { background: var(--primary); color: #fff; }
   .kbd-toggle {
     border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
-    font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 8px; cursor: pointer;
+    font-size: 11px; font-weight: 600; padding: 4px 7px; border-radius: 8px; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0;
   }
   .kbd-toggle.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
 
@@ -595,30 +598,28 @@
           <div class="calc-display">
             <div class="calc-toolbar">
               <div class="pill-toggle">
-                <button class="pill-btn active" id="mode-deg">角度 DEG</button>
-                <button class="pill-btn" id="mode-rad">弧度 RAD</button>
+                <button class="pill-btn active" id="mode-deg">角度</button>
+                <button class="pill-btn" id="mode-rad">弧度</button>
               </div>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:11px;color:var(--text-muted);font-weight:500;">默认保留3位小数</span>
-                <button class="kbd-toggle" id="kbd-toggle" title="切换系统键盘">⌨ 键盘</button>
-                <button class="kbd-toggle" id="calc-ac-top" style="color:var(--danger);font-weight:700;">AC</button>
-              </div>
+              <span style="font-size:10.5px;color:var(--text-muted);font-weight:500;white-space:nowrap;flex-shrink:0;">默认3位小数</span>
+              <button class="kbd-toggle" id="kbd-toggle" title="切换系统键盘">⌨ 键盘</button>
+              <button class="kbd-toggle" id="calc-ac-top" style="color:var(--danger);font-weight:700;">AC</button>
             </div>
             <div class="calc-pretty" id="calc-pretty" style="font-size:26px;color:var(--text);border-top:none;padding-top:4px;min-height:40px;"><span class="caret"></span></div>
             <input type="text" class="calc-input raw-edit-input" id="calc-input" inputmode="none" placeholder="使用下方按键或展开复杂计算输入" autocomplete="off" style="font-size:15px;color:var(--text-muted);">
             <div class="calc-preview" id="calc-preview"></div>
           </div>
 
-          <!-- 可折叠：指数/对数/根号/分数 自然数学小框框模板 -->
+          <!-- 可折叠：分数/根式/指数/对数 自然数学小框框模板 -->
           <details class="collapsible" id="calc-tpl-details">
-            <summary>复杂计算（log<sub>a</sub> / e<sup>x</sup> / a<sup>b</sup> / k·<sup>n</sup>√x / 分数）</summary>
+            <summary>复杂计算（分数 / k·<sup>n</sup>√x / a<sup>b</sup> / e<sup>x</sup> / log<sub>a</sub>）</summary>
             <div class="helper-box">
               <div class="helper-tabs" id="calc-helper-tabs">
-                <button class="helper-tab active" data-h="log">log<sub>a</sub>(b)</button>
+                <button class="helper-tab active" data-h="frac">分数 a/b</button>
+                <button class="helper-tab" data-h="nroot">根式 k·<sup>n</sup>√x</button>
+                <button class="helper-tab" data-h="pow">指数 a<sup>b</sup></button>
                 <button class="helper-tab" data-h="exp">e<sup>x</sup></button>
-                <button class="helper-tab" data-h="pow">a<sup>b</sup></button>
-                <button class="helper-tab" data-h="nroot">k·<sup>n</sup>√x</button>
-                <button class="helper-tab" data-h="frac">分数 a/b</button>
+                <button class="helper-tab" data-h="log">对数 log<sub>a</sub>(b)</button>
               </div>
               <div class="helper-form" id="calc-helper-form"></div>
               <div id="calc-sub-builder"></div>
@@ -714,14 +715,15 @@
 
         <!-- 可折叠：微积分自然数学小框框模板 -->
         <details class="collapsible" id="fx-tpl-details">
-          <summary>复杂计算（分数 / log<sub>a</sub> / a<sup>x</sup> / e<sup>框</sup> / x<sup>n</sup>）</summary>
+          <summary>复杂计算（分数 / 根式 / a<sup>x</sup> / e<sup>框</sup> / x<sup>n</sup> / log<sub>a</sub>）</summary>
           <div class="helper-box">
             <div class="helper-tabs" id="fx-helper-tabs">
               <button class="helper-tab active" data-h="frac">分数</button>
-              <button class="helper-tab" data-h="log">log<sub>a</sub>(x)</button>
+              <button class="helper-tab" data-h="nroot">根式 k·<sup>n</sup>√x</button>
               <button class="helper-tab" data-h="exp">a<sup>x</sup></button>
               <button class="helper-tab" data-h="ex">e<sup>框</sup></button>
               <button class="helper-tab" data-h="pow">x<sup>n</sup></button>
+              <button class="helper-tab" data-h="log">log<sub>a</sub>(x)</button>
             </div>
             <div class="helper-form" id="fx-helper-form"></div>
             <div id="fx-sub-builder"></div>
@@ -906,7 +908,7 @@ function fmtDec3(n) {
 }
 
 function sqrtHTML(inner) {
-  return `<span class="sqrt"><span class="sqrt-sym">√</span><span class="sqrt-body">${inner}</span></span>`;
+  return `<span class="sqrt"><svg class="sqrt-svg" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1 14 L4 12 L7.5 22 L11.5 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="sqrt-body">${inner}</span></span>`;
 }
 
 function fracHTML(n, d) {
@@ -1030,7 +1032,7 @@ document.getElementById('calc-ac-top').addEventListener('click', () => {
 });
 
 // 常规计算：自然数学小框框模板（支持底数/真数/分子/分母嵌套根式与分数）
-let calcHelper = 'log';
+let calcHelper = 'frac';
 let activeTplInput = null;
 
 function openSubBuilder(type, targetInput, containerId) {
@@ -1513,6 +1515,29 @@ function formatExactEPower(num) {
   return null;
 }
 
+// 识别高考常见的混合精确形式：如 1 + √2、2 − √3、1/2 + √3/2、1 + π
+function formatMixedExact(num) {
+  if (!Number.isFinite(num) || Math.abs(num) > 1e6) return null;
+  const bases = [0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
+  for (const k of bases) {
+    const rem = num - k;
+    if (Math.abs(rem) < 1e-8) continue;
+    const rad = simplifyRadical(Math.abs(rem));
+    if (rad) {
+      const kHTML = Number.isInteger(k) ? `<span>${k}</span>` : fracHTML(Math.round(k * 2), 2);
+      const op = rem > 0 ? ' + ' : ' − ';
+      return `${kHTML}<span>${op}</span>${rad}`;
+    }
+    const fPi = toFraction(rem / Math.PI, 24, 1e-7);
+    if (fPi && fPi.n !== 0 && Math.abs(fPi.n) <= 12 && fPi.d <= 12) {
+      const kHTML = Number.isInteger(k) ? `<span>${k}</span>` : fracHTML(Math.round(k * 2), 2);
+      const op = rem > 0 ? ' + ' : ' − ';
+      return `${kHTML}<span>${op}</span>${fmtPiHTML(Math.abs(rem) / Math.PI)}`;
+    }
+  }
+  return null;
+}
+
 function renderResultHTML(num, rawExpr = '') {
   if (!Number.isFinite(num)) return '<span>无定义</span>';
   const approx = `<span style="font-size:13px;color:var(--text-muted);font-weight:500;">(≈ ${fmtDec3(num)})</span>`;
@@ -1536,6 +1561,10 @@ function renderResultHTML(num, rawExpr = '') {
     const rad = simplifyRadical(num);
     if (rad) {
       return `<span class="math">${rad}</span>${approx}`;
+    }
+    const mixed = formatMixedExact(num);
+    if (mixed) {
+      return `<span class="math">${mixed}</span>${approx}`;
     }
   }
   return `<span class="math">${fmtDec3(num)}</span>`;
@@ -1697,6 +1726,14 @@ function renderFxHelper() {
       document.getElementById('fh-den').value = '';
       document.getElementById('fh-num').focus();
     });
+  } else if (fxHelper === 'nroot') {
+    box.innerHTML = `<div class="tpl-wrap">
+      <input class="tpl-input sm" id="fh-k" value="1" placeholder="系数" style="width:42px;">
+      <span>·</span>
+      <input class="tpl-input sm tpl-sup" id="fh-rn" value="2" placeholder="次" style="width:36px;">
+      <span>√</span>
+      <input class="tpl-input" id="fh-rx" value="x" placeholder="被开方" style="width:68px;">
+    </div>${qBtns}<button class="helper-insert" id="fh-go">插入到 f(x)</button>`;
   } else if (fxHelper === 'log') {
     box.innerHTML = `<div class="tpl-wrap">
       <span>log</span>
@@ -1726,6 +1763,12 @@ function renderFxHelper() {
       const num = (document.getElementById('fh-num').value || '1').trim();
       const den = (document.getElementById('fh-den').value || 'x').trim();
       ins = `(${num})÷(${den})`;
+    } else if (fxHelper === 'nroot') {
+      const k = (document.getElementById('fh-k').value || '1').trim();
+      const rn = (document.getElementById('fh-rn').value || '2').trim();
+      const rx = (document.getElementById('fh-rx').value || 'x').trim();
+      const core = rn === '2' ? `√(${rx})` : `root(${rn},${rx})`;
+      ins = k === '1' ? core : `${k}${core}`;
     } else if (fxHelper === 'log') ins = `log_${(document.getElementById('fh-a').value || '10').trim()}(x)`;
     else if (fxHelper === 'exp') ins = `(${(document.getElementById('fh-a').value || '2').trim()})^x`;
     else if (fxHelper === 'ex') ins = `e^(${(document.getElementById('fh-e').value || 'x').trim()})`;
