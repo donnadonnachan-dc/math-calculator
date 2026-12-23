@@ -1,4 +1,4 @@
-const CACHE_NAME = 'math-calc-v7';
+const CACHE_NAME = 'math-calc-v8';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
@@ -17,8 +17,17 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
+// 网络优先策略：有网时永远拉取最新页面并更新缓存，断网时自动回退到离线缓存
 self.addEventListener('fetch', event => {
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request))
+    fetch(event.request)
+      .then(response => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
