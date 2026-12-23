@@ -1218,9 +1218,36 @@ function simplifyRadical(num) {
   return `<span>${sign}</span><span class="frac"><span class="num">${top}</span><span class="den">${den}</span></span>`;
 }
 
-function renderResultHTML(num) {
+function getExactTrigResult(rawExpr) {
+  if (!rawExpr) return null;
+  const trimmed = rawExpr.trim();
+  const mSum = trimmed.match(/^(sin|cos|tan)\(\s*([^+\-−()]+?)\s*([+\-−])\s*([^+\-−()]+?)\s*\)$/);
+  if (mSum) {
+    const [, fn, rawA, op, rawB] = mSum;
+    const plus = op === '+';
+    const aDeg = Math.round(parseAngleToDeg(rawA) * 100) / 100;
+    const bDeg = Math.round(parseAngleToDeg(rawB) * 100) / 100;
+    const sumDeg = ((plus ? aDeg + bDeg : aDeg - bDeg) % 360 + 360) % 360;
+    if (EXACT_SUM_RESULTS[`${fn}:${sumDeg}`]) return EXACT_SUM_RESULTS[`${fn}:${sumDeg}`];
+    if (EXACT_TRIG_DEG[sumDeg]) return EXACT_TRIG_DEG[sumDeg][fn];
+  }
+  const mSingle = trimmed.match(/^(sin|cos|tan)\(\s*([^()]+?)\s*\)$/);
+  if (mSingle) {
+    const [, fn, rawA] = mSingle;
+    const aDeg = Math.round(((parseAngleToDeg(rawA) % 360) + 360) % 360 * 100) / 100;
+    if (EXACT_SUM_RESULTS[`${fn}:${aDeg}`]) return EXACT_SUM_RESULTS[`${fn}:${aDeg}`];
+    if (EXACT_TRIG_DEG[aDeg]) return EXACT_TRIG_DEG[aDeg][fn];
+  }
+  return null;
+}
+
+function renderResultHTML(num, rawExpr = '') {
   if (!Number.isFinite(num)) return '<span>无定义</span>';
   if (preferFrac) {
+    const exactTrig = getExactTrigResult(rawExpr);
+    if (exactTrig && exactTrig !== '∞') {
+      return `<span class="math">${exactTrig}</span><span style="font-size:13px;color:var(--text-muted);font-weight:500;">(≈ ${fmtNum(num)})</span>`;
+    }
     const f = toFraction(num, 10000, 1e-9);
     if (f && f.d !== 1) {
       return `<span class="math">${fracHTML(f.n, f.d)}</span><span style="font-size:13px;color:var(--text-muted);font-weight:500;">(≈ ${fmtNum(num)})</span>`;
@@ -1243,7 +1270,7 @@ function updatePreview() {
   try {
     const r = evalExpression(val);
     if (typeof r === 'number' && !Number.isNaN(r)) {
-      calcPreview.innerHTML = `= ${renderResultHTML(r)}`;
+      calcPreview.innerHTML = `= ${renderResultHTML(r, val)}`;
       calcPreview.classList.remove('error');
     } else calcPreview.innerHTML = '';
   } catch {
@@ -1393,7 +1420,7 @@ function renderFxHelper() {
       <input class="tpl-input sm tpl-sup" id="fh-n" value="3" placeholder="指数" style="width:52px;">
     </div>${qBtns}<button class="helper-insert" id="fh-go">插入到 f(x)</button>`;
   }
-  bindTplFocus(box, 'calc-sub-builder');
+  bindTplFocus(box, 'fx-sub-builder');
   document.getElementById('fh-go').addEventListener('click', () => {
     let ins = '';
     if (fxHelper === 'frac') {
