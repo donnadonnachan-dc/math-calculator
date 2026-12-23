@@ -486,10 +486,10 @@
     display: inline-flex; flex-direction: column; gap: 3px; text-align: left;
   }
   /* 建系法公式速查：每条公式独立成行且不从等号中间折断 */
-  .coord-formula-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .coord-formula-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .coord-formula-card {
-    background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px;
-    padding: 9px 11px; overflow-x: auto;
+    background: var(--surface-alt); border: none; border-left: 3px solid var(--primary);
+    border-radius: 6px; padding: 8px 10px; overflow-x: auto;
   }
   .coord-formula-line {
     white-space: nowrap; font-size: 13.5px; line-height: 1.6;
@@ -650,7 +650,7 @@
 
           <!-- 可折叠：分数/根式/指数/对数 自然数学小框框模板 -->
           <details class="collapsible" id="calc-tpl-details">
-            <summary>复杂计算（分数 / k·<sup>n</sup>√x / a<sup>b</sup> / e<sup>x</sup> / log<sub>a</sub>）</summary>
+            <summary>复杂计算<br><span style="font-size:11.5px;color:var(--text-muted);font-weight:400;">（分数 / k·<sup>n</sup>√x / a<sup>b</sup> / e<sup>x</sup> / log<sub>a</sub>）</span></summary>
             <div class="helper-box">
               <div class="helper-tabs" id="calc-helper-tabs">
                 <button class="helper-tab active" data-h="frac">分数 a/b</button>
@@ -687,7 +687,7 @@
             <button class="key fn" data-ins="^2">x²</button>
             <button class="key fn" data-ins="^3">x³</button>
             <button class="key fn" data-ins="%">%</button>
-            <button class="key fn" data-ins="×10^">×10ˣ</button>
+            <button class="key fn" data-act="sci">×10ˣ</button>
 
             <button class="key" data-ins="7">7</button>
             <button class="key" data-ins="8">8</button>
@@ -753,7 +753,7 @@
 
         <!-- 可折叠：微积分自然数学小框框模板 -->
         <details class="collapsible" id="fx-tpl-details">
-          <summary>复杂计算（分数 / 根式 / a<sup>x</sup> / e<sup>框</sup> / x<sup>n</sup> / log<sub>a</sub>）</summary>
+          <summary>复杂计算<br><span style="font-size:11.5px;color:var(--text-muted);font-weight:400;">（分数 / 根式 / a<sup>x</sup> / e<sup>框</sup> / x<sup>n</sup> / log<sub>a</sub>）</span></summary>
           <div class="helper-box">
             <div class="helper-tabs" id="fx-helper-tabs">
               <button class="helper-tab active" data-h="frac">分数</button>
@@ -911,7 +911,7 @@
           <div class="shape-row">
             <button type="button" class="shape-btn" data-coord="dist-pl">点线距</button>
             <button type="button" class="shape-btn" data-coord="dist-ll">线线距</button>
-            <button type="button" class="shape-btn" data-coord="dist-lp">线面距（点面/面面）</button>
+            <button type="button" class="shape-btn" data-coord="dist-lp">点面距(线面/面面)</button>
           </div>
           <div class="shape-row">
             <button type="button" class="shape-btn" data-coord="ang-ll">线线角</button>
@@ -922,7 +922,7 @@
         <div class="geo-layout">
           <div class="card">
             <div class="section-title" style="margin-bottom:8px;">
-              <span id="coord-input-title">输入参数（支持小数/负数/分数）</span>
+              <span id="coord-input-title">输入参数（支持小数/负数/分数/整数/根式/三角函数）</span>
             </div>
             <div id="coord-inputs"></div>
             <button type="button" class="primary-btn" id="run-coord" style="margin-top:10px;">立即计算</button>
@@ -943,24 +943,24 @@
               <div class="coord-formula-line math">
                 <b>平面法向量</b>：
                 <span class="sys-brace"><span class="brace-char">{</span><span class="brace-body">
-                  <span><span class="vec">n</span>·<span class="vec">a</span> = <i>x</i><sub>0</sub><i>a</i><sub>1</sub> + <i>y</i><sub>0</sub><i>a</i><sub>2</sub> + <i>z</i><sub>0</sub><i>a</i><sub>3</sub> = 0</span>
-                  <span><span class="vec">n</span>·<span class="vec">b</span> = <i>x</i><sub>0</sub><i>b</i><sub>1</sub> + <i>y</i><sub>0</sub><i>b</i><sub>2</sub> + <i>z</i><sub>0</sub><i>b</i><sub>3</sub> = 0</span>
+                  <span><span class="vec">n</span>·<span class="vec">a</span> = <i>x</i><i>x</i><sub>1</sub> + <i>y</i><i>y</i><sub>1</sub> + <i>z</i><i>z</i><sub>1</sub> = 0</span>
+                  <span><span class="vec">n</span>·<span class="vec">b</span> = <i>x</i><i>x</i><sub>2</sub> + <i>y</i><i>y</i><sub>2</sub> + <i>z</i><i>z</i><sub>2</sub> = 0</span>
                 </span></span>
               </div>
-              <div class="coord-formula-line math" style="margin-top:4px;">可取叉乘：<span class="vec">n</span> = <span class="vec">a</span>×<span class="vec">b</span> = (<i>a</i><sub>2</sub><i>b</i><sub>3</sub>−<i>a</i><sub>3</sub><i>b</i><sub>2</sub>, <i>a</i><sub>3</sub><i>b</i><sub>1</sub>−<i>a</i><sub>1</sub><i>b</i><sub>3</sub>, <i>a</i><sub>1</sub><i>b</i><sub>2</sub>−<i>a</i><sub>2</sub><i>b</i><sub>1</sub>)</div>
-              <div class="coord-formula-note">参数说明：<span class="vec">a</span>=(a₁,a₂,a₃)、<span class="vec">b</span>=(b₁,b₂,b₃) 为平面内两个不共线向量；<span class="vec">n</span>=(x₀,y₀,z₀) 为所求法向量。</div>
+              <div class="coord-formula-line math" style="margin-top:4px;">可取叉乘：<span class="vec">n</span> = <span class="vec">a</span>×<span class="vec">b</span> = (<i>y</i><sub>1</sub><i>z</i><sub>2</sub>−<i>z</i><sub>1</sub><i>y</i><sub>2</sub>, <i>z</i><sub>1</sub><i>x</i><sub>2</sub>−<i>x</i><sub>1</sub><i>z</i><sub>2</sub>, <i>x</i><sub>1</sub><i>y</i><sub>2</sub>−<i>y</i><sub>1</sub><i>x</i><sub>2</sub>)</div>
+              <div class="coord-formula-note">参数说明：<span class="vec">a</span>=(x₁,y₁,z₁)、<span class="vec">b</span>=(x₂,y₂,z₂) 为平面内两个不共线向量；<span class="vec">n</span>=(x,y,z) 为所求法向量。</div>
             </div>
             <div class="coord-formula-card">
               <div class="coord-formula-line math">
-                <b>向量夹角</b>：cos⟨<span class="vec">a</span>,<span class="vec">b</span>⟩ = <span class="frac"><span class="num"><span class="vec">a</span>·<span class="vec">b</span></span><span class="den">|<span class="vec">a</span>||<span class="vec">b</span>|</span></span> = <span class="frac"><span class="num"><i>a</i><sub>1</sub><i>b</i><sub>1</sub> + <i>a</i><sub>2</sub><i>b</i><sub>2</sub> + <i>a</i><sub>3</sub><i>b</i><sub>3</sub></span><span class="den">√(<i>a</i><sub>1</sub><sup>2</sup>+<i>a</i><sub>2</sub><sup>2</sup>+<i>a</i><sub>3</sub><sup>2</sup>)·√(<i>b</i><sub>1</sub><sup>2</sup>+<i>b</i><sub>2</sub><sup>2</sup>+<i>b</i><sub>3</sub><sup>2</sup>)</span></span>
+                <b>向量夹角</b>：cos⟨<span class="vec">a</span>,<span class="vec">b</span>⟩ = <span class="frac"><span class="num"><span class="vec">a</span>·<span class="vec">b</span></span><span class="den">|<span class="vec">a</span>||<span class="vec">b</span>|</span></span> = <span class="frac"><span class="num"><i>x</i><sub>1</sub><i>x</i><sub>2</sub> + <i>y</i><sub>1</sub><i>y</i><sub>2</sub> + <i>z</i><sub>1</sub><i>z</i><sub>2</sub></span><span class="den">√(<i>x</i><sub>1</sub><sup>2</sup>+<i>y</i><sub>1</sub><sup>2</sup>+<i>z</i><sub>1</sub><sup>2</sup>)·√(<i>x</i><sub>2</sub><sup>2</sup>+<i>y</i><sub>2</sub><sup>2</sup>+<i>z</i><sub>2</sub><sup>2</sup>)</span></span>
               </div>
-              <div class="coord-formula-note">参数说明：<span class="vec">a</span>、<span class="vec">b</span> 为任意两个非零向量（可为法向量 <span class="vec">n</span><sub>1</sub>、<span class="vec">n</span><sub>2</sub>），夹角范围 [0, π]。</div>
+              <div class="coord-formula-note">参数说明：<span class="vec">a</span>=(x₁,y₁,z₁)、<span class="vec">b</span>=(x₂,y₂,z₂) 为任意非零向量（可为法向量 <span class="vec">n</span><sub>1</sub>、<span class="vec">n</span><sub>2</sub>），夹角范围 [0, π]。</div>
             </div>
             <div class="coord-formula-card">
               <div class="coord-formula-line math">
                 <b>点线距</b>：<i>d</i> = <span class="frac"><span class="num">|<span class="vec">AP</span>×<span class="vec">u</span>|</span><span class="den">|<span class="vec">u</span>|</span></span> = √(|<span class="vec">AP</span>|<sup>2</sup> − <span class="frac"><span class="num">(<span class="vec">AP</span>·<span class="vec">u</span>)<sup>2</sup></span><span class="den">|<span class="vec">u</span>|<sup>2</sup></span></span>)
               </div>
-              <div class="coord-formula-note">参数说明：P 为直线外一点，A 为直线上任意一点，<span class="vec">u</span>=(u₁,u₂,u₃) 为直线的方向向量。</div>
+              <div class="coord-formula-note">参数说明：P 为直线外一点，A 为直线上任意一点，<span class="vec">u</span>=(x,y,z) 为直线的方向向量。</div>
             </div>
             <div class="coord-formula-card">
               <div class="coord-formula-line math">
@@ -970,9 +970,9 @@
             </div>
             <div class="coord-formula-card">
               <div class="coord-formula-line math">
-                <b>点面 / 线面 / 面面距</b>：<i>d</i> = <span class="frac"><span class="num">|<span class="vec">PA</span>·<span class="vec">n</span>|</span><span class="den">|<span class="vec">n</span>|</span></span> = <span class="frac"><span class="num">|(<i>x<sub>A</sub></i>−<i>x<sub>P</sub></i>)<i>n</i><sub>1</sub> + (<i>y<sub>A</sub></i>−<i>y<sub>P</sub></i>)<i>n</i><sub>2</sub> + (<i>z<sub>A</sub></i>−<i>z<sub>P</sub></i>)<i>n</i><sub>3</sub>|</span><span class="den">√(<i>n</i><sub>1</sub><sup>2</sup>+<i>n</i><sub>2</sub><sup>2</sup>+<i>n</i><sub>3</sub><sup>2</sup>)</span></span>
+                <b>点面 / 线面 / 面面距</b>：<i>d</i> = <span class="frac"><span class="num">|<span class="vec">PA</span>·<span class="vec">n</span>|</span><span class="den">|<span class="vec">n</span>|</span></span> = <span class="frac"><span class="num">|(<i>x<sub>A</sub></i>−<i>x<sub>P</sub></i>)<i>x</i> + (<i>y<sub>A</sub></i>−<i>y<sub>P</sub></i>)<i>y</i> + (<i>z<sub>A</sub></i>−<i>z<sub>P</sub></i>)<i>z</i>|</span><span class="den">√(<i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>+<i>z</i><sup>2</sup>)</span></span>
               </div>
-              <div class="coord-formula-note">统一逻辑：点面距、线面距（l∥α）、平行面面距（α∥β）均取平面 α 上一点 P 与法向量 <span class="vec">n</span>，以及另一几何体上一点 A 代入上式即可。</div>
+              <div class="coord-formula-note">统一逻辑：点面距、线面距（l∥α）、平行面面距（α∥β）均取平面 α 上一点 P 与法向量 <span class="vec">n</span>=(x,y,z)，以及另一几何体上一点 A 代入上式即可。</div>
             </div>
             <div class="coord-formula-card">
               <div class="coord-formula-line math">
@@ -988,9 +988,9 @@
             </div>
             <div class="coord-formula-card">
               <div class="coord-formula-line math">
-                <b>面面角（二面角）</b>：cosθ = <span class="frac"><span class="num">|<span class="vec">n</span><sub>1</sub>·<span class="vec">n</span><sub>2</sub>|</span><span class="den">|<span class="vec">n</span><sub>1</sub>||<span class="vec">n</span><sub>2</sub>|</span></span>（θ∈[0, <span class="frac"><span class="num">π</span><span class="den">2</span></span>]）
+                <b>面面角</b>：cosθ = <span class="frac"><span class="num">|<span class="vec">n</span><sub>1</sub>·<span class="vec">n</span><sub>2</sub>|</span><span class="den">|<span class="vec">n</span><sub>1</sub>||<span class="vec">n</span><sub>2</sub>|</span></span>（0°–90°）
               </div>
-              <div class="coord-formula-note">参数说明：<span class="vec">n</span><sub>1</sub>、<span class="vec">n</span><sub>2</sub> 为两平面的法向量，计算得出为锐角二面角，钝角二面角为其补角 π−θ。</div>
+              <div class="coord-formula-note">参数说明：<span class="vec">n</span><sub>1</sub>、<span class="vec">n</span><sub>2</sub> 为两平面的法向量。<b>面面角取值范围 0°–90°</b>（[0, π/2]）；<b>二面角取值范围 0°–180°</b>（[0, π]），需结合图形判断取锐角 θ 或钝角 π−θ。</div>
             </div>
           </div>
         </details>
@@ -1985,6 +1985,23 @@ document.getElementById('keypad').addEventListener('click', e => {
   if (!btn) return;
   if (btn.dataset.ins !== undefined) { insertAtCursor(calcInput, btn.dataset.ins); updatePreview(); }
   else if (btn.dataset.act === 'ac') { calcInput.value = ''; updatePreview(); calcInput.focus(); }
+  else if (btn.dataset.act === 'sci') {
+    const val = calcInput.value.trim();
+    const m = val.match(/^(.*?)(-?\d+(?:\.\d+)?)$/);
+    if (m) {
+      const num = parseFloat(m[2]);
+      if (Number.isFinite(num) && num !== 0) {
+        const exp = Math.floor(Math.log10(Math.abs(num)));
+        const mant = parseFloat((num / Math.pow(10, exp)).toPrecision(10));
+        const expStr = exp < 0 ? `(${exp})` : `${exp}`;
+        calcInput.value = `${m[1]}${mant}×10^${expStr}`;
+        updatePreview();
+        calcInput.focus();
+      }
+    } else {
+      insertAtCursor(calcInput, '×10^');
+    }
+  }
   else if (btn.dataset.act === 'eq') submitCalc();
 });
 bindRepeatDelete(document.querySelector('#keypad [data-act="del"]'), delCalcChar);
@@ -2533,7 +2550,7 @@ function toMathHTML(n) {
       return `<span class="frac"><span class="num">${toMathHTML(n.l)}</span><span class="den">${toMathHTML(n.r)}</span></span>`;
     }
     if (n.op === '^') {
-      const base = prec(n.l) < 4 ? `(${toMathHTML(n.l)})` : toMathHTML(n.l);
+      const base = (prec(n.l) < 4 || n.l.t === 'fn') ? `(${toMathHTML(n.l)})` : toMathHTML(n.l);
       return `<span>${base}<sup>${toMathHTML(n.r)}</sup></span>`;
     }
     if (n.op === '*' && n.l.t === 'num' && n.l.v === -1) {
@@ -2993,7 +3010,7 @@ document.getElementById('geo-mode-dec').addEventListener('click', () => {
 });
 
 const SHAPE_ROWS = [
-  ['长方体', '正方体', '三棱柱'],
+  ['长方体', '正方体', '正三棱柱'],
   ['正四面体', '正三棱锥', '正四棱锥'],
   ['圆柱', '圆锥', '圆台', '球']
 ];
@@ -3275,6 +3292,10 @@ if ("serviceWorker" in navigator) {
 
   function fmtRadWithDeg(rad) {
     const deg = rad * 180 / Math.PI;
+    const fPi = toFraction(rad / Math.PI, 36, 1e-5);
+    if (fPi && fPi.n !== 0) {
+      return `${fmtPiHTML(rad / Math.PI)} (${fmtDec3(deg)}°)`;
+    }
     return `${fmtDec3(rad)} rad (${fmtDec3(deg)}°)`;
   }
 
