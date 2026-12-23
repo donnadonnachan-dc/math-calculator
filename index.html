@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="全能数学计算器">
+<meta name="theme-color" content="#2563eb">
+<title>全能数学计算器</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #0ea5e9;
+    --danger: #ef4444;
+    --success: #10b981;
+    --key-bg: #f8fafc;
+    --key-hover: #e2e8f0;
+    --key-op: #eff6ff;
+    --key-op-text: #1d4ed8;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --radius: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: #1e3a8a33;
+      --key-bg: #0f172a;
+      --key-hover: #334155;
+      --key-op: #1e3a8a44;
+      --key-op-text: #93c5fd;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100%;
+    overflow-x: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 4px 10px;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  }
+
+  .brand h1 {
+    font-size: 18px;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .nav-tabs {
+    display: flex;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    gap: 4px;
+  }
+
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .nav-tab.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  main {
+    flex: 1;
+    padding-bottom: 24px;
+  }
+
+  .panel {
+    display: none;
+    animation: fadeIn 0.18s ease;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Calculator Panel */
+  .calc-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 760px) {
+    .calc-layout {
+      grid-template-columns: 1.5fr 1fr;
+    }
+  }
+
+  .calc-display {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .calc-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .pill-toggle {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .pill-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .pill-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .calc-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 26px;
+    font-weight: 600;
+    text-align: right;
+    outline: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .calc-preview {
+    text-align: right;
+    font-size: 16px;
+    color: var(--text-muted);
+    min-height: 22px;
+    margin-top: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .calc-preview.error {
+    color: var(--danger);
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .key {
+    border: 1px solid var(--border);
+    background: var(--key-bg);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 13px 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.1s, transform 0.06s;
+    user-select: none;
+  }
+
+  .key:active {
+    transform: scale(0.96);
+  }
+
+  .key:hover {
+    background: var(--key-hover);
+  }
+
+  .key.op {
+    background: var(--key-op);
+    color: var(--key-op-text);
+    border-color: transparent;
+  }
+
+  .key.fn {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .key.eq {
+    background: var(--primary);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .key.eq:hover {
+    background: var(--primary-hover);
+  }
+
+  .key.danger {
+    color: var(--danger);
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 410px;
+    overflow-y: auto;
+  }
+
+  .history-item {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .history-item:hover {
+    border-color: var(--primary);
+  }
+
+  .history-expr {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: ui-monospace, monospace;
+  }
+
+  .history-res {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: right;
+    font-family: ui-monospace, monospace;
+  }
+
+  /* Calculus Panel */
+  .seg-control {
+    display: flex;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    gap: 4px;
+  }
+
+  .seg-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 9px 10px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    outline: none;
+  }
+
+  .field input:focus {
+    border-color: var(--primary);
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-family: ui-monospace, monospace;
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .primary-btn {
+    width: 100%;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .primary-btn:hover {
+    background: var(--primary-hover);
+  }
+
+  .result-box {
+    margin-top: 14px;
+    background: var(--primary-soft);
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .result-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+
+  .result-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    word-break: break-all;
+  }
+
+  .result-sub {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* Geometry Panel */
+  .shape-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .shape-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .shape-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .geo-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 720px) {
+    .geo-layout {
+      grid-template-columns: 300px 1fr;
+      align-items: start;
+    }
+  }
+
+  .geo-svg-wrap {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+  }
+
+  .geo-svg-wrap svg {
+    width: 100%;
+    max-width: 220px;
+    height: 150px;
+  }
+
+  .geo-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 10px;
+  }
+
+  .metric-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .metric-card.highlight {
+    background: var(--primary-soft);
+    border-color: rgba(37, 99, 235, 0.3);
+  }
+
+  .metric-name {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .metric-val {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 4px 0 2px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--text);
+  }
+
+  .metric-formula {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: ui-monospace, monospace;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin: 0 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .clear-btn {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (max-width: 600px) {
+    header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .nav-tabs {
+      justify-content: space-between;
+    }
+    .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px 6px;
+    }
+    .key {
+      padding: 14px 4px;
+      font-size: 14px;
+    }
+  }
+</style>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">∫Δ</div>
+      <h1>全能数学计算器</h1>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="calc">常规计算</button>
+      <button class="nav-tab" data-tab="calculus">求导·积分</button>
+      <button class="nav-tab" data-tab="geometry">立体几何</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. 常规计算 -->
+    <section id="tab-calc" class="panel active">
+      <div class="calc-layout">
+        <div class="card">
+          <div class="calc-display">
+            <div class="calc-toolbar">
+              <div class="pill-toggle">
+                <button class="pill-btn active" id="mode-deg">DEG</button>
+                <button class="pill-btn" id="mode-rad">RAD</button>
+              </div>
+              <span style="font-size:12px;color:var(--text-muted);" id="ans-label">Ans = 0</span>
+            </div>
+            <input type="text" class="calc-input" id="calc-input" placeholder="输入表达式，如 2^3 + ln(e^2)" autocomplete="off">
+            <div class="calc-preview" id="calc-preview"></div>
+          </div>
+
+          <div class="keypad" id="keypad">
+            <button class="key fn" data-ins="sin(">sin</button>
+            <button class="key fn" data-ins="cos(">cos</button>
+            <button class="key fn" data-ins="tan(">tan</button>
+            <button class="key fn" data-ins="ln(">ln</button>
+            <button class="key fn" data-ins="log(">log₁₀</button>
+
+            <button class="key fn" data-ins="asin(">asin</button>
+            <button class="key fn" data-ins="acos(">acos</button>
+            <button class="key fn" data-ins="atan(">atan</button>
+            <button class="key fn" data-ins="e^">eˣ</button>
+            <button class="key fn" data-ins="10^">10ˣ</button>
+
+            <button class="key fn" data-ins="^">xʸ</button>
+            <button class="key fn" data-ins="sqrt(">√</button>
+            <button class="key fn" data-ins="(">(</button>
+            <button class="key fn" data-ins=")">)</button>
+            <button class="key danger" data-act="ac">AC</button>
+
+            <button class="key" data-ins="7">7</button>
+            <button class="key" data-ins="8">8</button>
+            <button class="key" data-ins="9">9</button>
+            <button class="key op" data-ins="/">÷</button>
+            <button class="key danger" data-act="del">⌫</button>
+
+            <button class="key" data-ins="4">4</button>
+            <button class="key" data-ins="5">5</button>
+            <button class="key" data-ins="6">6</button>
+            <button class="key op" data-ins="*">×</button>
+            <button class="key fn" data-ins="pi">π</button>
+
+            <button class="key" data-ins="1">1</button>
+            <button class="key" data-ins="2">2</button>
+            <button class="key" data-ins="3">3</button>
+            <button class="key op" data-ins="-">−</button>
+            <button class="key fn" data-ins="e">e</button>
+
+            <button class="key" data-ins="0">0</button>
+            <button class="key" data-ins=".">.</button>
+            <button class="key fn" data-ins="Ans">Ans</button>
+            <button class="key op" data-ins="+">+</button>
+            <button class="key eq" data-act="eq">=</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>计算历史</span>
+            <button class="clear-btn" id="clear-history">清空</button>
+          </div>
+          <div class="history-list" id="history-list">
+            <div style="font-size:13px;color:var(--text-muted);text-align:center;padding:24px 0;">暂无记录</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 求导与积分 -->
+    <section id="tab-calculus" class="panel">
+      <div class="card">
+        <div class="seg-control">
+          <button class="seg-btn active" data-calcmode="deriv">求导 d/dx</button>
+          <button class="seg-btn" data-calcmode="indef">不定积分 ∫f(x)dx</button>
+          <button class="seg-btn" data-calcmode="def">定积分 ∫ₐᵇf(x)dx</button>
+        </div>
+
+        <div class="form-row">
+          <div class="field" style="grid-column: span 2;">
+            <label for="fx-input">函数表达式 f(x)（支持 + - * / ^ sin cos tan ln exp sqrt）</label>
+            <input type="text" id="fx-input" value="x^3 + 2*sin(x) + e^x" placeholder="例如 x^2 + 3*x + sin(x)">
+          </div>
+        </div>
+
+        <div class="form-row" id="deriv-point-row">
+          <div class="field">
+            <label for="x0-input">可选：代入求值 x₀</label>
+            <input type="text" id="x0-input" placeholder="例如 0 或 pi/2">
+          </div>
+        </div>
+
+        <div class="form-row" id="def-bounds-row" style="display:none;">
+          <div class="field">
+            <label for="bound-a">下限 a</label>
+            <input type="text" id="bound-a" value="0">
+          </div>
+          <div class="field">
+            <label for="bound-b">上限 b</label>
+            <input type="text" id="bound-b" value="1">
+          </div>
+        </div>
+
+        <div class="chip-row" id="fx-chips">
+          <button class="chip" data-fx="x">x</button>
+          <button class="chip" data-fx="x^2">x^2</button>
+          <button class="chip" data-fx="x^3">x^3</button>
+          <button class="chip" data-fx="1/x">1/x</button>
+          <button class="chip" data-fx="sqrt(x)">sqrt(x)</button>
+          <button class="chip" data-fx="sin(x)">sin(x)</button>
+          <button class="chip" data-fx="cos(x)">cos(x)</button>
+          <button class="chip" data-fx="tan(x)">tan(x)</button>
+          <button class="chip" data-fx="e^x">e^x</button>
+          <button class="chip" data-fx="ln(x)">ln(x)</button>
+        </div>
+
+        <button class="primary-btn" id="run-calculus">立即计算</button>
+
+        <div class="result-box" id="calculus-result">
+          <div class="result-label">计算结果</div>
+          <div class="result-value" id="calculus-value">—</div>
+          <div class="result-sub" id="calculus-sub"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 立体几何 -->
+    <section id="tab-geometry" class="panel">
+      <div class="shape-grid" id="shape-grid"></div>
+      <div class="geo-layout">
+        <div class="card">
+          <div class="geo-svg-wrap" id="geo-svg-wrap"></div>
+          <div id="geo-inputs"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">
+            <span id="geo-title">计算结果</span>
+            <span style="font-size:11px;font-weight:500;">默认保留 4 位小数</span>
+          </div>
+          <div class="geo-metrics" id="geo-metrics"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ========== 导航切换 ==========
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ========== 1. 常规科学计算器 ==========
+let angleMode = 'DEG';
+let lastAns = 0;
+let history = [];
+try {
+  history = JSON.parse(localStorage.getItem('math_calc_hist') || '[]');
+} catch {
+  history = [];
+}
+
+const calcInput = document.getElementById('calc-input');
+const calcPreview = document.getElementById('calc-preview');
+const ansLabel = document.getElementById('ans-label');
+const historyList = document.getElementById('history-list');
+
+document.getElementById('mode-deg').addEventListener('click', () => setAngleMode('DEG'));
+document.getElementById('mode-rad').addEventListener('click', () => setAngleMode('RAD'));
+
+function setAngleMode(mode) {
+  angleMode = mode;
+  document.getElementById('mode-deg').classList.toggle('active', mode === 'DEG');
+  document.getElementById('mode-rad').classList.toggle('active', mode === 'RAD');
+  updatePreview();
+}
+
+function fmtNum(n) {
+  if (!Number.isFinite(n)) return '无定义 / ∞';
+  if (Math.abs(n) < 1e-12) return '0';
+  if (Math.abs(n) >= 1e12 || (Math.abs(n) < 1e-6 && n !== 0)) {
+    return n.toExponential(6).replace(/\.?0+e/, 'e');
+  }
+  return parseFloat(n.toPrecision(10)).toString();
+}
+
+function evalExpression(expr, extraVars = {}) {
+  let s = expr.trim()
+    .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
+    .replace(/π/g, 'pi').replace(/√\(/g, 'sqrt(');
+
+  if (!s) return NaN;
+
+  const toRad = x => angleMode === 'DEG' ? (x * Math.PI / 180) : x;
+  const fromRad = x => angleMode === 'DEG' ? (x * 180 / Math.PI) : x;
+
+  const scope = {
+    pi: Math.PI,
+    e: Math.E,
+    Ans: lastAns,
+    sin: x => Math.sin(toRad(x)),
+    cos: x => Math.cos(toRad(x)),
+    tan: x => Math.tan(toRad(x)),
+    asin: x => fromRad(Math.asin(x)),
+    acos: x => fromRad(Math.acos(x)),
+    atan: x => fromRad(Math.atan(x)),
+    ln: x => Math.log(x),
+    log: x => Math.log10(x),
+    exp: x => Math.exp(x),
+    sqrt: x => Math.sqrt(x),
+    abs: x => Math.abs(x),
+    ...extraVars
+  };
+
+  // Replace ^ with ** safely (handle unary minus before ^ by leaving JS precedence intact for basic expressions)
+  s = s.replace(/\^/g, '**');
+  // Implicit multiplication: 2x, 2(, )x, )(, 2pi
+  s = s.replace(/(\d)(?=[a-zA-Z(])/g, '$1*')
+       .replace(/(\))(?=[a-zA-Z0-9(])/g, '$1*');
+
+  const keys = Object.keys(scope);
+  const vals = Object.values(scope);
+  const fn = new Function(...keys, `"use strict"; return (${s});`);
+  return fn(...vals);
+}
+
+function updatePreview() {
+  const val = calcInput.value.trim();
+  if (!val) {
+    calcPreview.textContent = '';
+    calcPreview.classList.remove('error');
+    return;
+  }
+  try {
+    const r = evalExpression(val);
+    if (typeof r === 'number' && !Number.isNaN(r)) {
+      calcPreview.textContent = '= ' + fmtNum(r);
+      calcPreview.classList.remove('error');
+    } else {
+      calcPreview.textContent = '';
+    }
+  } catch {
+    calcPreview.textContent = '表达式不完整或有误';
+    calcPreview.classList.add('error');
+  }
+}
+
+function renderHistory() {
+  if (!history.length) {
+    historyList.innerHTML = '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:24px 0;">暂无记录</div>';
+    return;
+  }
+  historyList.innerHTML = history.map((h, i) => `
+    <div class="history-item" data-idx="${i}">
+      <div class="history-expr">${h.expr}</div>
+      <div class="history-res">= ${h.res}</div>
+    </div>
+  `).join('');
+  historyList.querySelectorAll('.history-item').forEach(el => {
+    el.addEventListener('click', () => {
+      calcInput.value = history[el.dataset.idx].expr;
+      updatePreview();
+      calcInput.focus();
+    });
+  });
+}
+
+document.getElementById('keypad').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.ins !== undefined) {
+    const start = calcInput.selectionStart ?? calcInput.value.length;
+    const end = calcInput.selectionEnd ?? calcInput.value.length;
+    const ins = btn.dataset.ins;
+    calcInput.value = calcInput.value.slice(0, start) + ins + calcInput.value.slice(end);
+    calcInput.selectionStart = calcInput.selectionEnd = start + ins.length;
+    updatePreview();
+    calcInput.focus();
+  } else if (btn.dataset.act === 'ac') {
+    calcInput.value = '';
+    updatePreview();
+  } else if (btn.dataset.act === 'del') {
+    const start = calcInput.selectionStart ?? calcInput.value.length;
+    if (start > 0) {
+      calcInput.value = calcInput.value.slice(0, start - 1) + calcInput.value.slice(start);
+      calcInput.selectionStart = calcInput.selectionEnd = start - 1;
+      updatePreview();
+    }
+  } else if (btn.dataset.act === 'eq') {
+    submitCalc();
+  }
+});
+
+function submitCalc() {
+  const expr = calcInput.value.trim();
+  if (!expr) return;
+  try {
+    const r = evalExpression(expr);
+    if (typeof r === 'number' && Number.isFinite(r)) {
+      const formatted = fmtNum(r);
+      lastAns = r;
+      ansLabel.textContent = 'Ans = ' + formatted;
+      history.unshift({ expr, res: formatted });
+      if (history.length > 30) history.pop();
+      localStorage.setItem('math_calc_hist', JSON.stringify(history));
+      renderHistory();
+      calcPreview.textContent = '= ' + formatted;
+      calcPreview.classList.remove('error');
+    } else {
+      calcPreview.textContent = '结果无定义';
+      calcPreview.classList.add('error');
+    }
+  } catch {
+    calcPreview.textContent = '表达式错误';
+    calcPreview.classList.add('error');
+  }
+}
+
+calcInput.addEventListener('input', updatePreview);
+calcInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitCalc();
+});
+document.getElementById('clear-history').addEventListener('click', () => {
+  history = [];
+  localStorage.removeItem('math_calc_hist');
+  renderHistory();
+});
+renderHistory();
+
+// ========== 2. 符号求导与积分引擎 ==========
+let calcMode = 'deriv';
+
+document.querySelectorAll('.seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    calcMode = btn.dataset.calcmode;
+    document.getElementById('deriv-point-row').style.display = calcMode === 'deriv' ? 'grid' : 'none';
+    document.getElementById('def-bounds-row').style.display = calcMode === 'def' ? 'grid' : 'none';
+    runCalculus();
+  });
+});
+
+document.getElementById('fx-chips').addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  const input = document.getElementById('fx-input');
+  const pos = input.selectionStart ?? input.value.length;
+  input.value = input.value.slice(0, pos) + btn.dataset.fx + input.value.slice(pos);
+  input.focus();
+});
+
+// Simple AST tokenizer & parser for symbolic differentiation
+function tokenize(s) {
+  s = s.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  const tokens = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.]/.test(ch)) {
+      let num = '';
+      while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+      tokens.push({ type: 'num', val: parseFloat(num) });
+    } else if (/[a-zA-Z]/.test(ch)) {
+      let id = '';
+      while (i < s.length && /[a-zA-Z]/.test(s[i])) id += s[i++];
+      tokens.push({ type: 'id', val: id });
+    } else if ('+-*/^()'.includes(ch)) {
+      tokens.push({ type: 'op', val: ch });
+      i++;
+    } else {
+      throw new Error('未知字符: ' + ch);
+    }
+  }
+  // Insert implicit *
+  const out = [];
+  for (let j = 0; j < tokens.length; j++) {
+    const cur = tokens[j];
+    if (j > 0) {
+      const prev = tokens[j - 1];
+      const prevIsVal = prev.type === 'num' || (prev.type === 'id' && !isFunc(prev.val)) || (prev.type === 'op' && prev.val === ')');
+      const curIsStart = cur.type === 'id' || (cur.type === 'op' && cur.val === '(') || cur.type === 'num';
+      if (prevIsVal && curIsStart) out.push({ type: 'op', val: '*' });
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
+function isFunc(id) {
+  return ['sin', 'cos', 'tan', 'ln', 'log', 'exp', 'sqrt'].includes(id);
+}
+
+function parseAST(expr) {
+  const tokens = tokenize(expr);
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const eat = () => tokens[pos++];
+
+  function parseAdd() {
+    let left = parseMul();
+    while (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+      const op = eat().val;
+      left = { t: 'bin', op, l: left, r: parseMul() };
+    }
+    return left;
+  }
+  function parseMul() {
+    let left = parsePow();
+    while (peek() && peek().type === 'op' && (peek().val === '*' || peek().val === '/')) {
+      const op = eat().val;
+      left = { t: 'bin', op, l: left, r: parsePow() };
+    }
+    return left;
+  }
+  function parsePow() {
+    let left = parseUnary();
+    if (peek() && peek().type === 'op' && peek().val === '^') {
+      eat();
+      return { t: 'bin', op: '^', l: left, r: parsePow() };
+    }
+    return left;
+  }
+  function parseUnary() {
+    if (peek() && peek().type === 'op' && peek().val === '-') {
+      eat();
+      return { t: 'bin', op: '*', l: { t: 'num', v: -1 }, r: parseUnary() };
+    }
+    if (peek() && peek().type === 'op' && peek().val === '+') {
+      eat();
+      return parseUnary();
+    }
+    return parsePrimary();
+  }
+  function parsePrimary() {
+    const tok = peek();
+    if (!tok) throw new Error('表达式不完整');
+    if (tok.type === 'num') { eat(); return { t: 'num', v: tok.val }; }
+    if (tok.type === 'id') {
+      eat();
+      if (isFunc(tok.val) && peek() && peek().op === undefined && peek().val === '(') {
+        eat();
+        const arg = parseAdd();
+        if (!peek() || peek().val !== ')') throw new Error('缺少右括号');
+        eat();
+        return { t: 'fn', name: tok.val, arg };
+      }
+      if (tok.val === 'x') return { t: 'var', name: 'x' };
+      if (tok.val === 'e' || tok.val === 'pi') return { t: 'const', name: tok.val };
+      throw new Error('未知变量或函数: ' + tok.val);
+    }
+    if (tok.type === 'op' && tok.val === '(') {
+      eat();
+      const node = parseAdd();
+      if (!peek() || peek().val !== ')') throw new Error('缺少右括号');
+      eat();
+      return node;
+    }
+    throw new Error('语法错误');
+  }
+  const ast = parseAdd();
+  if (pos < tokens.length) throw new Error('多余符号');
+  return ast;
+}
+
+const N = v => ({ t: 'num', v });
+const B = (op, l, r) => ({ t: 'bin', op, l, r });
+const F = (name, arg) => ({ t: 'fn', name, arg });
+
+function hasVar(n) {
+  if (!n) return false;
+  if (n.t === 'var') return true;
+  if (n.t === 'bin') return hasVar(n.l) || hasVar(n.r);
+  if (n.t === 'fn') return hasVar(n.arg);
+  return false;
+}
+
+function diff(n) {
+  if (n.t === 'num' || n.t === 'const') return N(0);
+  if (n.t === 'var') return N(1);
+  if (n.t === 'bin') {
+    const { op, l, r } = n;
+    if (op === '+' || op === '-') return B(op, diff(l), diff(r));
+    if (op === '*') return B('+', B('*', diff(l), r), B('*', l, diff(r)));
+    if (op === '/') return B('/', B('-', B('*', diff(l), r), B('*', l, diff(r))), B('^', r, N(2)));
+    if (op === '^') {
+      if (!hasVar(r)) return B('*', B('*', r, B('^', l, B('-', r, N(1)))), diff(l));
+      if (!hasVar(l)) return B('*', B('*', n, F('ln', l)), diff(r));
+      return B('*', n, B('+', B('*', diff(r), F('ln', l)), B('*', r, B('/', diff(l), l))));
+    }
+  }
+  if (n.t === 'fn') {
+    const u = n.arg, du = diff(u);
+    switch (n.name) {
+      case 'sin': return B('*', F('cos', u), du);
+      case 'cos': return B('*', B('*', N(-1), F('sin', u)), du);
+      case 'tan': return B('*', B('/', N(1), B('^', F('cos', u), N(2))), du);
+      case 'ln': return B('/', du, u);
+      case 'exp': return B('*', F('exp', u), du);
+      case 'sqrt': return B('/', du, B('*', N(2), F('sqrt', u)));
+      case 'log': return B('/', du, B('*', u, F('ln', N(10))));
+    }
+  }
+  throw new Error('不支持的求导项');
+}
+
+function simplify(n) {
+  if (n.t === 'fn') {
+    const arg = simplify(n.arg);
+    if (n.name === 'ln' && arg.t === 'const' && arg.name === 'e') return N(1);
+    return F(n.name, arg);
+  }
+  if (n.t !== 'bin') return n;
+  const l = simplify(n.l), r = simplify(n.r);
+  const op = n.op;
+  if (l.t === 'num' && r.t === 'num') {
+    if (op === '+') return N(l.v + r.v);
+    if (op === '-') return N(l.v - r.v);
+    if (op === '*') return N(l.v * r.v);
+    if (op === '/' && r.v !== 0) return N(l.v / r.v);
+    if (op === '^') return N(Math.pow(l.v, r.v));
+  }
+  if (op === '+') {
+    if (l.t === 'num' && l.v === 0) return r;
+    if (r.t === 'num' && r.v === 0) return l;
+  }
+  if (op === '-') {
+    if (r.t === 'num' && r.v === 0) return l;
+    if (l.t === 'num' && l.v === 0) return B('*', N(-1), r);
+  }
+  if (op === '*') {
+    if ((l.t === 'num' && l.v === 0) || (r.t === 'num' && r.v === 0)) return N(0);
+    if (l.t === 'num' && l.v === 1) return r;
+    if (r.t === 'num' && r.v === 1) return l;
+  }
+  if (op === '/') {
+    if (l.t === 'num' && l.v === 0) return N(0);
+    if (r.t === 'num' && r.v === 1) return l;
+  }
+  if (op === '^') {
+    if (r.t === 'num' && r.v === 0) return N(1);
+    if (r.t === 'num' && r.v === 1) return l;
+    if (l.t === 'num' && l.v === 1) return N(1);
+  }
+  return B(op, l, r);
+}
+
+function prec(n) {
+  if (n.t !== 'bin') return 4;
+  if (n.op === '+' || n.op === '-') return 1;
+  if (n.op === '*' || n.op === '/') return 2;
+  if (n.op === '^') return 3;
+  return 4;
+}
+
+function toStr(n) {
+  if (n.t === 'num') return Number.isInteger(n.v) ? String(n.v) : fmtNum(n.v);
+  if (n.t === 'const' || n.t === 'var') return n.name;
+  if (n.t === 'fn') return `${n.name}(${toStr(n.arg)})`;
+  if (n.t === 'bin') {
+    if (n.op === '*' && n.l.t === 'num' && n.l.v === -1) {
+      return `-${prec(n.r) < 2 ? '(' + toStr(n.r) + ')' : toStr(n.r)}`;
+    }
+    const ls = prec(n.l) < prec(n) ? `(${toStr(n.l)})` : toStr(n.l);
+    const rs = (prec(n.r) < prec(n) || (n.op === '-' && prec(n.r) === 1) || (n.op === '/' && prec(n.r) === 2))
+      ? `(${toStr(n.r)})` : toStr(n.r);
+    if (n.op === '+') return `${ls} + ${rs}`;
+    if (n.op === '-') return `${ls} - ${rs}`;
+    if (n.op === '*') return `${ls} * ${rs}`;
+    if (n.op === '/') return `${ls} / ${rs}`;
+    if (n.op === '^') return `${ls}^${rs}`;
+  }
+  return '';
+}
+
+function evalAST(n, x) {
+  if (n.t === 'num') return n.v;
+  if (n.t === 'const') return n.name === 'pi' ? Math.PI : Math.E;
+  if (n.t === 'var') return x;
+  if (n.t === 'fn') {
+    const a = evalAST(n.arg, x);
+    if (n.name === 'sin') return Math.sin(a);
+    if (n.name === 'cos') return Math.cos(a);
+    if (n.name === 'tan') return Math.tan(a);
+    if (n.name === 'ln') return Math.log(a);
+    if (n.name === 'log') return Math.log10(a);
+    if (n.name === 'exp') return Math.exp(a);
+    if (n.name === 'sqrt') return Math.sqrt(a);
+  }
+  if (n.t === 'bin') {
+    const l = evalAST(n.l, x), r = evalAST(n.r, x);
+    if (n.op === '+') return l + r;
+    if (n.op === '-') return l - r;
+    if (n.op === '*') return l * r;
+    if (n.op === '/') return l / r;
+    if (n.op === '^') return Math.pow(l, r);
+  }
+  return NaN;
+}
+
+// Basic symbolic integration for common high-school terms
+function integrateAST(n) {
+  if (!hasVar(n)) return B('*', n, { t: 'var', name: 'x' });
+  if (n.t === 'var') return B('*', N(0.5), B('^', n, N(2)));
+  if (n.t === 'bin') {
+    if (n.op === '+' || n.op === '-') return B(n.op, integrateAST(n.l), integrateAST(n.r));
+    if (n.op === '*') {
+      if (!hasVar(n.l)) return B('*', n.l, integrateAST(n.r));
+      if (!hasVar(n.r)) return B('*', n.r, integrateAST(n.l));
+    }
+    if (n.op === '/' && n.r.t === 'var' && !hasVar(n.l)) {
+      return B('*', n.l, F('ln', { t: 'var', name: 'x' }));
+    }
+    if (n.op === '^' && n.l.t === 'var' && !hasVar(n.r)) {
+      if (n.r.t === 'num' && n.r.v === -1) return F('ln', { t: 'var', name: 'x' });
+      const np1 = simplify(B('+', n.r, N(1)));
+      return B('/', B('^', n.l, np1), np1);
+    }
+    if (n.op === '^' && n.l.t === 'const' && n.l.name === 'e' && n.r.t === 'var') return n;
+    if (n.op === '^' && !hasVar(n.l) && n.r.t === 'var') return B('/', n, F('ln', n.l));
+  }
+  if (n.t === 'fn' && n.arg.t === 'var') {
+    if (n.name === 'sin') return B('*', N(-1), F('cos', n.arg));
+    if (n.name === 'cos') return F('sin', n.arg);
+    if (n.name === 'exp') return n;
+    if (n.name === 'sqrt') return B('*', N(2 / 3), B('^', n.arg, N(1.5)));
+  }
+  return null;
+}
+
+// Composite Simpson's rule for definite integrals
+function simpson(ast, a, b, n = 1000) {
+  const h = (b - a) / n;
+  let sum = evalAST(ast, a) + evalAST(ast, b);
+  for (let i = 1; i < n; i++) {
+    sum += (i % 2 === 0 ? 2 : 4) * evalAST(ast, a + i * h);
+  }
+  return sum * h / 3;
+}
+
+function runCalculus() {
+  const expr = document.getElementById('fx-input').value.trim();
+  const outVal = document.getElementById('calculus-value');
+  const outSub = document.getElementById('calculus-sub');
+  if (!expr) { outVal.textContent = '请输入函数表达式'; outSub.textContent = ''; return; }
+  try {
+    const ast = parseAST(expr);
+    if (calcMode === 'deriv') {
+      const d = simplify(diff(ast));
+      outVal.textContent = "f'(x) = " + toStr(d);
+      const x0Raw = document.getElementById('x0-input').value.trim();
+      if (x0Raw) {
+        const x0 = evalExpression(x0Raw);
+        const y0 = evalAST(d, x0);
+        outSub.textContent = `在 x₀ = ${fmtNum(x0)} 处：f'(x₀) = ${fmtNum(y0)}（三角函数按弧度 RAD 计算）`;
+      } else {
+        outSub.textContent = '提示：可填写 x₀ 计算该点的导数值（微积分中三角函数默认使用弧度）。';
+      }
+    } else if (calcMode === 'indef') {
+      const anti = integrateAST(ast);
+      if (anti) {
+        outVal.textContent = '∫f(x)dx = ' + toStr(simplify(anti)) + ' + C';
+        outSub.textContent = '支持常见多项式、幂函数、1/x、eˣ、aˣ、sin(x)、cos(x)、√x 的线性组合。';
+      } else {
+        outVal.textContent = '暂不支持该复杂形式的符号原函数';
+        outSub.textContent = '可以切换到「定积分」标签，直接进行高精度数值积分。';
+      }
+    } else {
+      const a = evalExpression(document.getElementById('bound-a').value);
+      const b = evalExpression(document.getElementById('bound-b').value);
+      if (!Number.isFinite(a) || !Number.isFinite(b)) throw new Error('积分上下限无效');
+      const val = simpson(ast, a, b, 1000);
+      outVal.textContent = `∫(${fmtNum(a)} → ${fmtNum(b)}) f(x)dx ≈ ${fmtNum(val)}`;
+      outSub.textContent = '使用 1000 等分复化辛普森法则计算（弧度制 RAD）。';
+    }
+  } catch (err) {
+    outVal.textContent = '解析失败：' + err.message;
+    outSub.textContent = '请检查括号和乘号，例如写成 2*x*sin(x)。';
+  }
+}
+
+document.getElementById('run-calculus').addEventListener('click', runCalculus);
+runCalculus();
+
+// ========== 3. 高中立体几何专项计算 ==========
+const SHAPES = [
+  {
+    id: 'cube', name: '正方体',
+    params: [{ k: 'a', label: '棱长 a', val: 2 }],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="55,45 125,45 125,115 55,115" stroke="#2563eb"/>
+      <polygon points="85,20 155,20 155,90 85,90" stroke="#2563eb" opacity="0.6"/>
+      <line x1="55" y1="45" x2="85" y2="20" stroke="#2563eb"/>
+      <line x1="125" y1="45" x2="155" y2="20" stroke="#2563eb"/>
+      <line x1="125" y1="115" x2="155" y2="90" stroke="#2563eb"/>
+      <line x1="55" y1="115" x2="85" y2="90" stroke="#2563eb" stroke-dasharray="4 4" opacity="0.6"/>
+      <text x="86" y="132" fill="#2563eb" stroke="none" font-size="13" font-weight="bold">a</text>
+    </svg>`,
+    calc: ({ a }) => [
+      { n: '面对角线', v: a * Math.SQRT2, f: '√2 · a' },
+      { n: '体对角线', v: a * Math.sqrt(3), f: '√3 · a' },
+      { n: '外接球半径 R', v: a * Math.sqrt(3) / 2, f: '(√3/2) · a', hi: true },
+      { n: '内切球半径 r', v: a / 2, f: 'a / 2', hi: true },
+      { n: '棱切球半径', v: a * Math.SQRT2 / 2, f: '(√2/2) · a' },
+      { n: '表面积 S', v: 6 * a * a, f: '6a²' },
+      { n: '体积 V', v: a ** 3, f: 'a³' },
+    ]
+  },
+  {
+    id: 'cuboid', name: '长方体',
+    params: [
+      { k: 'a', label: '长 a', val: 3 },
+      { k: 'b', label: '宽 b', val: 4 },
+      { k: 'c', label: '高 c', val: 12 },
+    ],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+      <polygon points="35,55 125,55 125,115 35,115"/>
+      <polygon points="75,25 165,25 165,85 75,85" opacity="0.55"/>
+      <line x1="35" y1="55" x2="75" y2="25"/>
+      <line x1="125" y1="55" x2="165" y2="25"/>
+      <line x1="125" y1="115" x2="165" y2="85"/>
+      <line x1="35" y1="115" x2="75" y2="85" stroke-dasharray="4 4" opacity="0.55"/>
+      <text x="76" y="132" fill="#2563eb" stroke="none" font-size="12" font-weight="bold">a</text>
+      <text x="150" y="106" fill="#2563eb" stroke="none" font-size="12" font-weight="bold">b</text>
+      <text x="20" y="90" fill="#2563eb" stroke="none" font-size="12" font-weight="bold">c</text>
+    </svg>`,
+    calc: ({ a, b, c }) => {
+      const d = Math.hypot(a, b, c);
+      return [
+        { n: '体对角线 d', v: d, f: '√(a² + b² + c²)' },
+        { n: '外接球半径 R', v: d / 2, f: '√(a² + b² + c²) / 2', hi: true },
+        { n: '总棱长', v: 4 * (a + b + c), f: '4(a + b + c)' },
+        { n: '表面积 S', v: 2 * (a * b + b * c + a * c), f: '2(ab + bc + ac)' },
+        { n: '体积 V', v: a * b * c, f: 'abc' },
+      ];
+    }
+  },
+  {
+    id: 'tetra', name: '正四面体',
+    params: [{ k: 'a', label: '棱长 a', val: 6 }],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+      <line x1="100" y1="18" x2="40" y2="112"/>
+      <line x1="100" y1="18" x2="160" y2="112"/>
+      <line x1="100" y1="18" x2="112" y2="85" opacity="0.5"/>
+      <line x1="40" y1="112" x2="160" y2="112"/>
+      <line x1="40" y1="112" x2="112" y2="85" stroke-dasharray="4 4" opacity="0.6"/>
+      <line x1="160" y1="112" x2="112" y2="85" stroke-dasharray="4 4" opacity="0.6"/>
+      <line x1="100" y1="18" x2="104" y2="102" stroke="#0ea5e9" stroke-dasharray="3 3"/>
+      <text x="108" y="65" fill="#0ea5e9" stroke="none" font-size="12" font-weight="bold">h</text>
+      <text x="95" y="129" fill="#2563eb" stroke="none" font-size="12" font-weight="bold">a</text>
+    </svg>`,
+    calc: ({ a }) => [
+      { n: '体高 h', v: a * Math.sqrt(6) / 3, f: '(√6/3) · a', hi: true },
+      { n: '斜高 h′', v: a * Math.sqrt(3) / 2, f: '(√3/2) · a' },
+      { n: '外接球半径 R', v: a * Math.sqrt(6) / 4, f: '(√6/4) · a', hi: true },
+      { n: '内切球半径 r', v: a * Math.sqrt(6) / 12, f: '(√6/12) · a', hi: true },
+      { n: '表面积 S', v: Math.sqrt(3) * a * a, f: '√3 · a²' },
+      { n: '体积 V', v: Math.SQRT2 / 12 * a ** 3, f: '(√2/12) · a³' },
+    ]
+  },
+  {
+    id: 'tri_pyr', name: '正三棱锥',
+    params: [
+      { k: 'a', label: '底面边长 a', val: 6 },
+      { k: 'h', label: '体高 h', val: 4 },
+    ],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+      <line x1="100" y1="15" x2="40" y2="112"/>
+      <line x1="100" y1="15" x2="160" y2="112"/>
+      <line x1="40" y1="112" x2="160" y2="112"/>
+      <line x1="40" y1="112" x2="115" y2="85" stroke-dasharray="4 4" opacity="0.6"/>
+      <line x1="160" y1="112" x2="115" y2="85" stroke-dasharray="4 4" opacity="0.6"/>
+      <line x1="100" y1="15" x2="105" y2="102" stroke="#0ea5e9" stroke-dasharray="3 3"/>
+      <text x="109" y="65" fill="#0ea5e9" stroke="none" font-size="12" font-weight="bold">h</text>
+      <text x="95" y="129" fill="#2563eb" stroke="none" font-size="12" font-weight="bold">a</text>
+    </svg>`,
+    calc: ({ a, h }) => {
+      const rBase = a * Math.sqrt(3) / 6;
+      const RBase = a * Math.sqrt(3) / 3;
+      const slant = Math.hypot(h, rBase);
+      const l = Math.hypot(h, RBase);
+      const sBase = Math.sqrt(3) / 4 * a * a;
+      const sLat = 1.5 * a * slant;
+      const S = sBase + sLat;
+      const V = sBase * h / 3;
+      const R = (h * h + RBase * RBase) / (2 * h);
+      const r = 3 * V / S;
+      return [
+        { n: '侧棱长 l', v: l, f: '√(h² + (√3/3·a)²)' },
+        { n: '斜高 h′', v: slant, f: '√(h² + (√3/6·a)²)' },
+        { n: '外接球半径 R', v: R, f: '(h² + R底²) / (2h)', hi: true },
+        { n: '内切球半径 r', v: r, f: '3V / S总', hi: true },
+        { n: '表面积 S', v: S, f: 'S底 + S侧' },
+        { n: '体积 V', v: V, f: '(1/3) · S底 · h' },
+      ];
+    }
+  },
+  {
+    id: 'sq_pyr', name: '正四棱锥',
+    params: [
+      { k: 'a', label: '底面边长 a', val: 4 },
+      { k: 'h', label: '体高 h', val: 3 },
+    ],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+      <line x1="100" y1="16" x2="40" y2="110"/>
+      <line x1="100" y1="16" x2="140" y2="118"/>
+      <line x1="100" y1="16" x2="165" y2="85"/>
+      <line x1="100" y1="16" x2="72" y2="80" stroke-dasharray="4 4" opacity="0.5"/>
+      <line x1="40" y1="110" x2="140" y2="118"/>
+      <line x1="140" y1="118" x2="165" y2="85"/>
+      <line x1="40" y1="110" x2="72" y2="80" stroke-dasharray="4 4" opacity="0.5"/>
+      <line x1="72" y1="80" x2="165" y2="85" stroke-dasharray="4 4" opacity="0.5"/>
+      <line x1="100" y1="16" x2="104" y2="98" stroke="#0ea5e9" stroke-dasharray="3 3"/>
+      <text x="108" y="65" fill="#0ea5e9" stroke="none" font-size="12" font-weight="bold">h</text>
+    </svg>`,
+    calc: ({ a, h }) => {
+      const rBase = a / 2;
+      const RBase = a * Math.SQRT2 / 2;
+      const slant = Math.hypot(h, rBase);
+      const l = Math.hypot(h, RBase);
+      const S = a * a + 2 * a * slant;
+      const V = a * a * h / 3;
+      const R = (h * h + RBase * RBase) / (2 * h);
+      const r = 3 * V / S;
+      return [
+        { n: '侧棱长 l', v: l, f: '√(h² + a²/2)' },
+        { n: '斜高 h′', v: slant, f: '√(h² + (a/2)²)' },
+        { n: '外接球半径 R', v: R, f: '(h² + a²/2) / (2h)', hi: true },
+        { n: '内切球半径 r', v: r, f: '3V / S总', hi: true },
+        { n: '表面积 S', v: S, f: 'a² + 2ah′' },
+        { n: '体积 V', v: V, f: '(1/3) · a²h' },
+      ];
+    }
+  },
+  {
+    id: 'tri_prism', name: '正三棱柱',
+    params: [
+      { k: 'a', label: '底面边长 a', val: 4 },
+      { k: 'h', label: '侧棱长/高 h', val: 6 },
+    ],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+      <polygon points="50,40 150,40 105,18"/>
+      <line x1="50" y1="40" x2="50" y2="115"/>
+      <line x1="150" y1="40" x2="150" y2="115"/>
+      <line x1="105" y1="18" x2="105" y2="93" stroke-dasharray="4 4" opacity="0.5"/>
+      <line x1="50" y1="115" x2="150" y2="115"/>
+      <line x1="50" y1="115" x2="105" y2="93" stroke-dasharray="4 4" opacity="0.5"/>
+      <line x1="150" y1="115" x2="105" y2="93" stroke-dasharray="4 4" opacity="0.5"/>
+    </svg>`,
+    calc: ({ a, h }) => {
+      const RBase = a * Math.sqrt(3) / 3;
+      const sBase = Math.sqrt(3) / 4 * a * a;
+      const R = Math.hypot(RBase, h / 2);
+      return [
+        { n: '底面外接圆半径', v: RBase, f: '(√3/3) · a' },
+        { n: '外接球半径 R', v: R, f: '√(a²/3 + h²/4)', hi: true },
+        { n: '表面积 S', v: 2 * sBase + 3 * a * h, f: '2S底 + 3ah' },
+        { n: '体积 V', v: sBase * h, f: '(√3/4) · a²h' },
+      ];
+    }
+  },
+  {
+    id: 'cylinder', name: '圆柱',
+    params: [
+      { k: 'r', label: '底面半径 r', val: 3 },
+      { k: 'h', label: '高 h', val: 8 },
+    ],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+      <ellipse cx="100" cy="30" rx="46" ry="14"/>
+      <line x1="54" y1="30" x2="54" y2="110"/>
+      <line x1="146" y1="30" x2="146" y2="110"/>
+      <path d="M54,110 A46,14 0 0,0 146,110"/>
+      <path d="M54,110 A46,14 0 0,1 146,110" stroke-dasharray="4 4" opacity="0.5"/>
+      <line x1="100" y1="110" x2="146" y2="110" stroke="#0ea5e9"/>
+      <text x="120" y="106" fill="#0ea5e9" stroke="none" font-size="12" font-weight="bold">r</text>
+      <text x="152" y="74" fill="#2563eb" stroke="none" font-size="12" font-weight="bold">h</text>
+    </svg>`,
+    calc: ({ r, h }) => {
+      const R = Math.hypot(r, h / 2);
+      return [
+        { n: '外接球半径 R', v: R, f: '√(r² + (h/2)²)', hi: true },
+        { n: '侧面积 S侧', v: 2 * Math.PI * r * h, f: '2πrh' },
+        { n: '表面积 S总', v: 2 * Math.PI * r * (r + h), f: '2πr(r + h)' },
+        { n: '体积 V', v: Math.PI * r * r * h, f: 'πr²h' },
+      ];
+    }
+  },
+  {
+    id: 'cone', name: '圆锥',
+    params: [
+      { k: 'r', label: '底面半径 r', val: 3 },
+      { k: 'h', label: '高 h', val: 4 },
+    ],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+      <line x1="100" y1="18" x2="50" y2="110"/>
+      <line x1="100" y1="18" x2="150" y2="110"/>
+      <path d="M50,110 A50,14 0 0,0 150,110"/>
+      <path d="M50,110 A50,14 0 0,1 150,110" stroke-dasharray="4 4" opacity="0.5"/>
+      <line x1="100" y1="18" x2="100" y2="110" stroke="#0ea5e9" stroke-dasharray="3 3"/>
+      <line x1="100" y1="110" x2="150" y2="110" stroke="#0ea5e9"/>
+      <text x="104" y="72" fill="#0ea5e9" stroke="none" font-size="12" font-weight="bold">h</text>
+      <text x="122" y="106" fill="#0ea5e9" stroke="none" font-size="12" font-weight="bold">r</text>
+    </svg>`,
+    calc: ({ r, h }) => {
+      const l = Math.hypot(r, h);
+      const R = (r * r + h * h) / (2 * h);
+      const ri = r * h / (r + l);
+      return [
+        { n: '母线长 l', v: l, f: '√(r² + h²)' },
+        { n: '外接球半径 R', v: R, f: '(r² + h²) / (2h)', hi: true },
+        { n: '内切球半径 r内', v: ri, f: 'rh / (r + l)', hi: true },
+        { n: '侧面积 S侧', v: Math.PI * r * l, f: 'πrl' },
+        { n: '表面积 S总', v: Math.PI * r * (r + l), f: 'πr(r + l)' },
+        { n: '体积 V', v: Math.PI * r * r * h / 3, f: '(1/3) · πr²h' },
+      ];
+    }
+  },
+  {
+    id: 'frustum', name: '圆台',
+    params: [
+      { k: 'r1', label: '上底半径 r', val: 2 },
+      { k: 'r2', label: '下底半径 R', val: 5 },
+      { k: 'h', label: '高 h', val: 4 },
+    ],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+      <ellipse cx="100" cy="34" rx="28" ry="9"/>
+      <line x1="72" y1="34" x2="45" y2="112"/>
+      <line x1="128" y1="34" x2="155" y2="112"/>
+      <path d="M45,112 A55,15 0 0,0 155,112"/>
+      <path d="M45,112 A55,15 0 0,1 155,112" stroke-dasharray="4 4" opacity="0.5"/>
+      <line x1="100" y1="34" x2="100" y2="112" stroke="#0ea5e9" stroke-dasharray="3 3"/>
+    </svg>`,
+    calc: ({ r1, r2, h }) => {
+      const l = Math.hypot(h, r2 - r1);
+      const sLat = Math.PI * (r1 + r2) * l;
+      const S = sLat + Math.PI * (r1 * r1 + r2 * r2);
+      const V = Math.PI * h / 3 * (r1 * r1 + r1 * r2 + r2 * r2);
+      // Circumsphere radius (when r1 != r2 or r1 == r2)
+      let R = NaN;
+      if (h > 0) {
+        const y = (h * h + r2 * r2 - r1 * r1) / (2 * h);
+        R = Math.hypot(y, r1);
+      }
+      return [
+        { n: '母线长 l', v: l, f: '√(h² + (R - r)²)' },
+        { n: '外接球半径 R球', v: R, f: '过两底圆周的球半径', hi: true },
+        { n: '侧面积 S侧', v: sLat, f: 'π(r + R)l' },
+        { n: '表面积 S总', v: S, f: 'π(r² + R² + (r+R)l)' },
+        { n: '体积 V', v: V, f: '(1/3)πh(r² + rR + R²)' },
+      ];
+    }
+  },
+  {
+    id: 'sphere', name: '球',
+    params: [{ k: 'r', label: '半径 R', val: 3 }],
+    svg: `<svg viewBox="0 0 200 140" fill="none" stroke="#2563eb" stroke-width="2">
+      <circle cx="100" cy="70" r="46"/>
+      <ellipse cx="100" cy="70" rx="46" ry="15" stroke-dasharray="4 4" opacity="0.6"/>
+      <line x1="100" y1="70" x2="146" y2="70" stroke="#0ea5e9"/>
+      <text x="118" y="64" fill="#0ea5e9" stroke="none" font-size="13" font-weight="bold">R</text>
+    </svg>`,
+    calc: ({ r }) => [
+      { n: '直径 D', v: 2 * r, f: '2R' },
+      { n: '大圆面积', v: Math.PI * r * r, f: 'πR²' },
+      { n: '表面积 S', v: 4 * Math.PI * r * r, f: '4πR²', hi: true },
+      { n: '体积 V', v: 4 / 3 * Math.PI * r ** 3, f: '(4/3)πR³', hi: true },
+    ]
+  }
+];
+
+let currentShape = SHAPES[0];
+const shapeGrid = document.getElementById('shape-grid');
+const geoSvgWrap = document.getElementById('geo-svg-wrap');
+const geoInputs = document.getElementById('geo-inputs');
+const geoMetrics = document.getElementById('geo-metrics');
+const geoTitle = document.getElementById('geo-title');
+
+shapeGrid.innerHTML = SHAPES.map(s => `<button class="shape-btn" data-id="${s.id}">${s.name}</button>`).join('');
+shapeGrid.addEventListener('click', e => {
+  const btn = e.target.closest('.shape-btn');
+  if (!btn) return;
+  selectShape(btn.dataset.id);
+});
+
+function selectShape(id) {
+  currentShape = SHAPES.find(s => s.id === id) || SHAPES[0];
+  shapeGrid.querySelectorAll('.shape-btn').forEach(b => b.classList.toggle('active', b.dataset.id === currentShape.id));
+  geoTitle.textContent = `${currentShape.name} · 计算结果`;
+  geoSvgWrap.innerHTML = currentShape.svg;
+  geoInputs.innerHTML = currentShape.params.map(p => `
+    <div class="field" style="margin-bottom:10px;">
+      <label for="geo-${p.k}">${p.label}</label>
+      <input type="number" step="any" min="0" id="geo-${p.k}" value="${p.val}">
+    </div>
+  `).join('');
+  geoInputs.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateGeo));
+  updateGeo();
+}
+
+function updateGeo() {
+  const vals = {};
+  let valid = true;
+  currentShape.params.forEach(p => {
+    const v = parseFloat(document.getElementById('geo-' + p.k).value);
+    if (!Number.isFinite(v) || v <= 0) valid = false;
+    vals[p.k] = v;
+  });
+  if (!valid) {
+    geoMetrics.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:12px 0;">请输入大于 0 的有效数值。</div>';
+    return;
+  }
+  const metrics = currentShape.calc(vals);
+  geoMetrics.innerHTML = metrics.map(m => `
+    <div class="metric-card ${m.hi ? 'highlight' : ''}">
+      <div class="metric-name">${m.n}</div>
+      <div class="metric-val">${fmtNum(m.v)}</div>
+      <div class="metric-formula">${m.f}</div>
+    </div>
+  `).join('');
+}
+
+selectShape('tetra');
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

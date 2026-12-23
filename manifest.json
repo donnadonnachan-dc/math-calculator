@@ -1,0 +1,18 @@
+{
+  "name": "全能数学计算器",
+  "short_name": "数学计算器",
+  "description": "高中全能数学计算器：常规科学计算、求导积分、立体几何（外接球/内切球/体高/斜高）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
