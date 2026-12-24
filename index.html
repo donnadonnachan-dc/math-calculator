@@ -628,6 +628,7 @@
         <button class="nav-tab active" data-tab="calc">常规计算</button>
         <button class="nav-tab" data-tab="calculus">求导·积分</button>
         <button class="nav-tab" data-tab="geometry">立体几何</button>
+        <button class="nav-tab" data-tab="sequence">数列</button>
       </nav>
     </div>
   </header>
@@ -1017,6 +1018,129 @@
             </div>
           </div>
         </details>
+      </div>
+    </section>
+    <!-- 4. 数列 -->
+    <section id="tab-sequence" class="panel">
+      <div class="seg-control" style="margin-bottom:12px;">
+        <button type="button" class="seg-btn active" data-seqmode="calc">等差·等比计算</button>
+        <button type="button" class="seg-btn" data-seqmode="term">求通项方法</button>
+        <button type="button" class="seg-btn" data-seqmode="sum">求前n项和</button>
+      </div>
+
+      <!-- 子栏 1：等差 / 等比计算器 -->
+      <div id="seq-calc-panel">
+        <div class="geo-layout">
+          <div class="card">
+            <div class="section-title" style="margin-bottom:10px;">
+              <span>数列参数设置</span>
+              <div class="pill-toggle">
+                <button type="button" class="pill-btn active" data-seqtype="ap">等差数列</button>
+                <button type="button" class="pill-btn" data-seqtype="gp">等比数列</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;">
+              <div class="field">
+                <label for="seq-a1">首项 a₁</label>
+                <input type="text" id="seq-a1" value="1">
+              </div>
+              <div class="field">
+                <label for="seq-step" id="seq-step-label">公差 d</label>
+                <input type="text" id="seq-step" value="2">
+              </div>
+              <div class="field">
+                <label for="seq-n">项数 n</label>
+                <input type="number" id="seq-n" value="10" min="1" step="1">
+              </div>
+              <div class="field">
+                <label for="seq-m">片段起点 m</label>
+                <input type="number" id="seq-m" value="3" min="1" step="1">
+              </div>
+              <div class="field">
+                <label for="seq-k">片段终点 k</label>
+                <input type="number" id="seq-k" value="6" min="1" step="1">
+              </div>
+            </div>
+            <button type="button" class="primary-btn" id="run-seq" style="margin-top:12px;">立即计算</button>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <span id="seq-result-title">等差数列计算结果</span>
+            </div>
+            <div class="geo-metrics" id="seq-metrics"></div>
+            <div class="step-box" id="seq-props" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子栏 2：求通项公式方法总结 -->
+      <div id="seq-term-panel" style="display:none;">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:8px;"><span>求数列通项公式 · 高中主流方法</span></div>
+          <div class="coord-formula-list">
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>① 累加法</b>：<i>a</i><sub><i>n</i>+1</sub> − <i>a</i><sub><i>n</i></sub> = <i>f</i>(<i>n</i>)</div>
+              <div class="coord-formula-note">适用特征：相邻两项之差是关于 <i>n</i> 的可求和表达式。<br>公式：<i>a</i><sub><i>n</i></sub> = <i>a</i><sub>1</sub> + (<i>a</i><sub>2</sub>−<i>a</i><sub>1</sub>) + … + (<i>a</i><sub><i>n</i></sub>−<i>a</i><sub><i>n</i>−1</sub>) = <i>a</i><sub>1</sub> + ∑<i>f</i>(<i>k</i>)（<i>n</i>≥2，注意检验 <i>n</i>=1）。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>② 累乘法</b>：<span class="frac"><span class="num"><i>a</i><sub><i>n</i>+1</sub></span><span class="den"><i>a</i><sub><i>n</i></sub></span></span> = <i>f</i>(<i>n</i>)</div>
+              <div class="coord-formula-note">适用特征：相邻两项之比是关于 <i>n</i> 的可约分乘积。<br>公式：<i>a</i><sub><i>n</i></sub> = <i>a</i><sub>1</sub>·<span class="frac"><span class="num"><i>a</i><sub>2</sub></span><span class="den"><i>a</i><sub>1</sub></span></span>·…·<span class="frac"><span class="num"><i>a</i><sub><i>n</i></sub></span><span class="den"><i>a</i><sub><i>n</i>−1</sub></span></span> = <i>a</i><sub>1</sub>·∏<i>f</i>(<i>k</i>)（<i>n</i>≥2，注意检验 <i>n</i>=1）。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>③ 构造法 · 待定系数</b>：<i>a</i><sub><i>n</i>+1</sub> = <i>p</i><i>a</i><sub><i>n</i></sub> + <i>q</i>（<i>p</i>≠1, <i>q</i>≠0）</div>
+              <div class="coord-formula-note">构造：<i>a</i><sub><i>n</i>+1</sub> + <i>λ</i> = <i>p</i>(<i>a</i><sub><i>n</i></sub> + <i>λ</i>)，其中 <i>λ</i> = <span class="frac"><span class="num"><i>q</i></span><span class="den"><i>p</i>−1</span></span>，转化成公比为 <i>p</i> 的等比数列 {<i>a</i><sub><i>n</i></sub>+<i>λ</i>}。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>④ 构造法 · 取倒数 / 取对数</b></div>
+              <div class="coord-formula-note">分式递推 <i>a</i><sub><i>n</i>+1</sub> = <span class="frac"><span class="num"><i>A</i><i>a</i><sub><i>n</i></sub></span><span class="den"><i>B</i><i>a</i><sub><i>n</i></sub> + <i>C</i></span></span>：两边取倒数化为 {<span class="frac"><span class="num">1</span><span class="den"><i>a</i><sub><i>n</i></sub></span></span>} 的线性递推。<br>幂指数递推 <i>a</i><sub><i>n</i>+1</sub> = <i>k</i>·<i>a</i><sub><i>n</i></sub><sup><i>p</i></sup>：两边取对数 ln<i>a</i><sub><i>n</i>+1</sub> = <i>p</i>ln<i>a</i><sub><i>n</i></sub> + ln<i>k</i>，转化为等比/线性递推。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>⑤ S<sub>n</sub> − a<sub>n</sub> 转换</b>：<i>a</i><sub><i>n</i></sub> = <span class="sys-brace"><span class="brace-char">{</span><span class="brace-body"><span><i>S</i><sub>1</sub>（<i>n</i> = 1）</span><span><i>S</i><sub><i>n</i></sub> − <i>S</i><sub><i>n</i>−1</sub>（<i>n</i> ≥ 2）</span></span></span></div>
+              <div class="coord-formula-note">高频易错点：求出 <i>n</i>≥2 时的表达式后，<b>必须检验 <i>n</i>=1 是否符合</b>；若符合则合并写成一个式子，否则写成分段形式。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>⑥ 周期数列 / 奇偶项分类</b></div>
+              <div class="coord-formula-note">若 <i>a</i><sub><i>n</i>+<i>T</i></sub> = <i>a</i><sub><i>n</i></sub>，按 <i>n</i> 除以 <i>T</i> 的余数分类求解；若递推含 (−1)<sup><i>n</i></sup>，通常分 <i>n</i> 为奇数、偶数两段讨论。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子栏 3：求前 n 项和方法总结 -->
+      <div id="seq-sum-panel" style="display:none;">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:8px;"><span>求数列前 n 项和 · 高中主流方法</span></div>
+          <div class="coord-formula-list">
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>① 裂项相消法</b>（高频必考）</div>
+              <div class="coord-formula-note">
+                常见裂项模板：<br>
+                • <span class="frac"><span class="num">1</span><span class="den"><i>n</i>(<i>n</i>+<i>k</i>)</span></span> = <span class="frac"><span class="num">1</span><span class="den"><i>k</i></span></span>(<span class="frac"><span class="num">1</span><span class="den"><i>n</i></span></span> − <span class="frac"><span class="num">1</span><span class="den"><i>n</i>+<i>k</i></span></span>)<br>
+                • <span class="frac"><span class="num">1</span><span class="den">(2<i>n</i>−1)(2<i>n</i>+1)</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">1</span><span class="den">2<i>n</i>−1</span></span> − <span class="frac"><span class="num">1</span><span class="den">2<i>n</i>+1</span></span>)<br>
+                • <span class="frac"><span class="num">1</span><span class="den">√<i>n</i> + √(<i>n</i>+1)</span></span> = √(<i>n</i>+1) − √<i>n</i><br>
+                • <span class="frac"><span class="num">1</span><span class="den"><i>n</i>(<i>n</i>+1)(<i>n</i>+2)</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">1</span><span class="den"><i>n</i>(<i>n</i>+1)</span></span> − <span class="frac"><span class="num">1</span><span class="den">(<i>n</i>+1)(<i>n</i>+2)</span></span>)<br>
+                技巧：注意相消后前后各剩几项（如间隔为 <i>k</i> 则首尾各剩 <i>k</i> 项）。
+              </div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>② 错位相减法</b>（等差 × 等比）</div>
+              <div class="coord-formula-note">适用：<i>c</i><sub><i>n</i></sub> = <i>a</i><sub><i>n</i></sub>·<i>b</i><sub><i>n</i></sub>（{<i>a</i><sub><i>n</i></sub>} 等差，{<i>b</i><sub><i>n</i></sub>} 等比，公比 <i>q</i>≠1）。<br>四步法：① 写出 <i>S</i><sub><i>n</i></sub>；② 两边同乘公比 <i>q</i> 得 <i>qS</i><sub><i>n</i></sub>（错一位对齐）；③ 两式相减得 (1−<i>q</i>)<i>S</i><sub><i>n</i></sub>（中间为等比数列求和）；④ 同除以 (1−<i>q</i>) 并化简。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>③ 倒序相加法</b></div>
+              <div class="coord-formula-note">适用：首尾对称相加为定值（<i>a</i><sub>1</sub>+<i>a</i><sub><i>n</i></sub> = <i>a</i><sub>2</sub>+<i>a</i><sub><i>n</i>−1</sub> = …）。<br>将 <i>S</i><sub><i>n</i></sub> 正序、倒序各写一遍再相加：2<i>S</i><sub><i>n</i></sub> = <i>n</i>(<i>a</i><sub>1</sub>+<i>a</i><sub><i>n</i></sub>) ⇒ <i>S</i><sub><i>n</i></sub> = <span class="frac"><span class="num"><i>n</i>(<i>a</i><sub>1</sub>+<i>a</i><sub><i>n</i></sub>)</span><span class="den">2</span></span>。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>④ 分组求和法</b></div>
+              <div class="coord-formula-note">适用：<i>c</i><sub><i>n</i></sub> = <i>a</i><sub><i>n</i></sub> + <i>b</i><sub><i>n</i></sub>（如等差 + 等比）。拆成 ∑<i>a</i><sub><i>k</i></sub> 与 ∑<i>b</i><sub><i>k</i></sub> 各自套用求和公式后再相加。</div>
+            </div>
+            <div class="coord-formula-card">
+              <div class="coord-formula-line math"><b>⑤ 并项求和法</b></div>
+              <div class="coord-formula-note">适用：通项含 (−1)<sup><i>n</i></sup> 正负交替，相邻两项合并后呈简单规律。注意分 <i>n</i> 为偶数、奇数讨论。</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -3537,6 +3661,117 @@ if ("serviceWorker" in navigator) {
 
   document.getElementById('run-coord').addEventListener('click', runCoordCalc);
   renderCoordInputs();
+})();
+// ========== 4. 数列：等差 / 等比计算与性质 ==========
+(function initSequence() {
+  const modeBtns = document.querySelectorAll('[data-seqmode]');
+  const panels = {
+    calc: document.getElementById('seq-calc-panel'),
+    term: document.getElementById('seq-term-panel'),
+    sum: document.getElementById('seq-sum-panel')
+  };
+  if (!modeBtns.length || !panels.calc) return;
+
+  modeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      Object.entries(panels).forEach(([k, el]) => {
+        el.style.display = k === btn.dataset.seqmode ? '' : 'none';
+      });
+    });
+  });
+
+  let seqType = 'ap';
+  const typeBtns = document.querySelectorAll('[data-seqtype]');
+  const stepLabel = document.getElementById('seq-step-label');
+  const resTitle = document.getElementById('seq-result-title');
+  const metricsEl = document.getElementById('seq-metrics');
+  const propsEl = document.getElementById('seq-props');
+
+  typeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      typeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      seqType = btn.dataset.seqtype;
+      stepLabel.textContent = seqType === 'ap' ? '公差 d' : '公比 q';
+      resTitle.textContent = seqType === 'ap' ? '等差数列计算结果' : '等比数列计算结果';
+      runSeq();
+    });
+  });
+
+  function fmtVal(x) {
+    if (!Number.isFinite(x)) return '无定义';
+    if (Math.abs(x) < 1e-12) return '0';
+    const f = toFraction(x, 1000, 1e-9);
+    if (f) {
+      if (f.d === 1) return `${f.n}`;
+      return fracHTML(f.n, f.d);
+    }
+    return fmtDec3(x);
+  }
+
+  function card(label, valHTML, sub = '') {
+    return `<div class="metric-card"><div class="metric-label">${label}</div><div class="metric-val math">${valHTML}</div>${sub ? `<div class="metric-approx">${sub}</div>` : ''}</div>`;
+  }
+
+  function runSeq() {
+    const a1 = evalExpression(document.getElementById('seq-a1').value || '0');
+    const step = evalExpression(document.getElementById('seq-step').value || '0');
+    const n = Math.max(1, Math.round(parseFloat(document.getElementById('seq-n').value) || 1));
+    const m = Math.max(1, Math.round(parseFloat(document.getElementById('seq-m').value) || 1));
+    const k = Math.max(m, Math.round(parseFloat(document.getElementById('seq-k').value) || m));
+
+    if (!Number.isFinite(a1) || !Number.isFinite(step)) {
+      metricsEl.innerHTML = card('错误', '请输入有效数字/分数/根式');
+      propsEl.innerHTML = '';
+      return;
+    }
+
+    if (seqType === 'ap') {
+      const an = a1 + (n - 1) * step;
+      const Sn = n * (a1 + an) / 2;
+      const am = a1 + (m - 1) * step;
+      const ak = a1 + (k - 1) * step;
+      const segLen = k - m + 1;
+      const segSum = segLen * (am + ak) / 2;
+      const mean = (am + ak) / 2;
+      const c0 = a1 - step;
+      const termStr = `${fmtVal(step)}<i>n</i>${c0 === 0 ? '' : (c0 > 0 ? ' + ' + fmtVal(c0) : ' − ' + fmtVal(-c0))}`;
+      metricsEl.innerHTML =
+        card('通项公式 a<sub>n</sub>', termStr) +
+        card(`第 ${n} 项 a<sub>${n}</sub>`, fmtVal(an)) +
+        card(`前 ${n} 项和 S<sub>${n}</sub>`, fmtVal(Sn)) +
+        card(`片段和 S<sub>${m}~${k}</sub>`, fmtVal(segSum), `共 ${segLen} 项`) +
+        card(`a<sub>${m}</sub> 与 a<sub>${k}</sub> 等差中项`, fmtVal(mean));
+      propsEl.innerHTML = `
+        <div class="step-line math">• <b>通项公式</b>：<i>a</i><sub><i>n</i></sub> = <i>a</i><sub>1</sub> + (<i>n</i>−1)<i>d</i></div>
+        <div class="step-line math">• <b>前 n 项和</b>：<i>S</i><sub><i>n</i></sub> = <i>na</i><sub>1</sub> + <span class="frac"><span class="num"><i>n</i>(<i>n</i>−1)</span><span class="den">2</span></span><i>d</i> = <span class="frac"><span class="num"><i>n</i>(<i>a</i><sub>1</sub>+<i>a</i><sub><i>n</i></sub>)</span><span class="den">2</span></span></div>
+        <div class="step-line math">• <b>常用性质</b>：若 <i>m</i>+<i>n</i> = <i>p</i>+<i>q</i>，则 <i>a</i><sub><i>m</i></sub>+<i>a</i><sub><i>n</i></sub> = <i>a</i><sub><i>p</i></sub>+<i>a</i><sub><i>q</i></sub>；片段和 <i>S</i><sub><i>k</i></sub>, <i>S</i><sub>2<i>k</i></sub>−<i>S</i><sub><i>k</i></sub>, <i>S</i><sub>3<i>k</i></sub>−<i>S</i><sub>2<i>k</i></sub> 仍成等差数列（公差 <i>k</i><sup>2</sup><i>d</i>）。</div>`;
+    } else {
+      const an = a1 * Math.pow(step, n - 1);
+      const Sn = Math.abs(step - 1) < 1e-12 ? n * a1 : a1 * (1 - Math.pow(step, n)) / (1 - step);
+      const am = a1 * Math.pow(step, m - 1);
+      const ak = a1 * Math.pow(step, k - 1);
+      const segLen = k - m + 1;
+      const segSum = Math.abs(step - 1) < 1e-12 ? segLen * am : am * (1 - Math.pow(step, segLen)) / (1 - step);
+      const prod = am * ak;
+      const meanHTML = prod >= 0 ? `±${fmtVal(Math.sqrt(prod))}` : '无实数等比中项';
+      metricsEl.innerHTML =
+        card('通项公式 a<sub>n</sub>', `${fmtVal(a1)}·(${fmtVal(step)})<sup><i>n</i>−1</sup>`) +
+        card(`第 ${n} 项 a<sub>${n}</sub>`, fmtVal(an)) +
+        card(`前 ${n} 项和 S<sub>${n}</sub>`, fmtVal(Sn)) +
+        card(`片段和 S<sub>${m}~${k}</sub>`, fmtVal(segSum), `共 ${segLen} 项`) +
+        card(`a<sub>${m}</sub> 与 a<sub>${k}</sub> 等比中项`, meanHTML);
+      propsEl.innerHTML = `
+        <div class="step-line math">• <b>通项公式</b>：<i>a</i><sub><i>n</i></sub> = <i>a</i><sub>1</sub>·<i>q</i><sup><i>n</i>−1</sup></div>
+        <div class="step-line math">• <b>前 n 项和</b>：<i>q</i>=1 时 <i>S</i><sub><i>n</i></sub>=<i>na</i><sub>1</sub>；<i>q</i>≠1 时 <i>S</i><sub><i>n</i></sub> = <span class="frac"><span class="num"><i>a</i><sub>1</sub>(1−<i>q</i><sup><i>n</i></sup>)</span><span class="den">1−<i>q</i></span></span></div>
+        <div class="step-line math">• <b>常用性质</b>：若 <i>m</i>+<i>n</i> = <i>p</i>+<i>q</i>，则 <i>a</i><sub><i>m</i></sub><i>a</i><sub><i>n</i></sub> = <i>a</i><sub><i>p</i></sub><i>a</i><sub><i>q</i></sub>；片段和 <i>S</i><sub><i>k</i></sub>, <i>S</i><sub>2<i>k</i></sub>−<i>S</i><sub><i>k</i></sub>, <i>S</i><sub>3<i>k</i></sub>−<i>S</i><sub>2<i>k</i></sub>（非零时）仍成等比数列（公比 <i>q</i><sup><i>k</i></sup>）。</div>`;
+    }
+  }
+
+  document.getElementById('run-seq').addEventListener('click', runSeq);
+  runSeq();
 })();
 </script>
 </body>
