@@ -5224,6 +5224,14 @@ if ("serviceWorker" in navigator) {
       return { num: NaN, sym: s };
     };
     const isNum = o => o && Number.isFinite(o.num);
+    const fmtSqObj = (o, fallback) => {
+      if (isNum(o)) return { num: o.num * o.num, html: null };
+      return { num: NaN, html: `<i>${o?.sym || fallback}</i><sup>2</sup>` };
+    };
+    const fmtValObj = (o, fallback) => {
+      if (isNum(o)) return { num: o.num, html: null };
+      return { num: NaN, html: `<i>${o?.sym || fallback}</i>` };
+    };
     const fmtSqSym = (o, fallback) => {
       if (isNum(o)) return fmtExact(o.num * o.num);
       return `<i>${o?.sym || fallback}</i><sup>2</sup>`;
@@ -5232,18 +5240,65 @@ if ("serviceWorker" in navigator) {
       if (isNum(o)) return fmtExact(o.num);
       return `<i>${o?.sym || fallback}</i>`;
     };
+    const mulMono = (items) => {
+      let c = 1;
+      const syms = [];
+      for (const it of items) {
+        if (typeof it === 'number') { c *= it; }
+        else if (isNum(it)) { c *= it.num; }
+        else if (it && it.html) { syms.push(it.html); }
+        else if (it && it.sym) { syms.push(`<i>${it.sym}</i>`); }
+      }
+      if (Math.abs(c) < 1e-12) return '0';
+      if (syms.length === 0) return fmtExact(c);
+      const body = syms.join('');
+      if (Math.abs(c - 1) < 1e-12) return body;
+      if (Math.abs(c + 1) < 1e-12) return `−${body}`;
+      return `${fmtExact(c)}${body}`;
+    };
+    const colorizeParens = (html) => {
+      // Only colorize when there is at least 2 levels of nesting
+      let depth = 0, maxD = 0;
+      for (let i = 0; i < html.length; i++) {
+        if (html[i] === '<') { while (i < html.length && html[i] !== '>') i++; continue; }
+        if (html[i] === '(') { depth++; if (depth > maxD) maxD = depth; }
+        else if (html[i] === ')') { depth = Math.max(0, depth - 1); }
+      }
+      if (maxD < 2) return html;
+      const colors = ['#2563eb', '#d97706', '#059669', '#dc2626'];
+      let out = '', d = 0;
+      for (let i = 0; i < html.length; i++) {
+        if (html[i] === '<') {
+          const end = html.indexOf('>', i);
+          if (end !== -1) { out += html.slice(i, end + 1); i = end; continue; }
+        }
+        const ch = html[i];
+        if (ch === '(') {
+          const col = colors[d % colors.length];
+          out += `<span style="color:${col};font-weight:700;">(</span>`;
+          d++;
+        } else if (ch === ')') {
+          d = Math.max(0, d - 1);
+          const col = colors[d % colors.length];
+          out += `<span style="color:${col};font-weight:700;">)</span>`;
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    };
 
     const getLineMObj = () => {
       if (lcForm === 'general') return readOpt('lc-m', 'm');
       const k = readOpt('lc-k', 'k'), x0 = readOpt('lc-x0', 'x₀'), y0 = readOpt('lc-y0', 'y₀');
       if (isNum(k) && isNum(x0) && isNum(y0)) return { num: y0.num - k.num * x0.num, sym: null };
-      return { num: NaN, sym: `(${fmtValSym(y0,'y₀')}−${fmtValSym(k,'k')}·${fmtValSym(x0,'x₀')})` };
+      return { num: NaN, html: `(${fmtValSym(y0,'y₀')}−${mulMono([k, x0])})` };
     };
     const getLineTObj = () => {
       if (lcForm === 'general') return readOpt('lc-t', 't');
       const m = readOpt('lc-m', 'm'), x0 = readOpt('lc-x0', 'x₀'), y0 = readOpt('lc-y0', 'y₀');
       if (isNum(m) && isNum(x0) && isNum(y0)) return { num: x0.num - m.num * y0.num, sym: null };
-      return { num: NaN, sym: `(${fmtValSym(x0,'x₀')}−${fmtValSym(m,'m')}·${fmtValSym(y0,'y₀')})` };
+      return { num: NaN, html: `(${fmtValSym(x0,'x₀')}−${mulMono([m, y0])})` };
     };
 
     let A, B, C, slopeVal = 0;
@@ -5263,12 +5318,14 @@ if ("serviceWorker" in navigator) {
         } else {
           hasSym = true;
           const k2 = fmtSqSym(kO, 'k'), m2 = fmtSqSym(mO, 'm');
-          const bStr = (isNum(kO) && isNum(mO)) ? `${fmtExact(2*kO.num*mO.num)}−${fmtExact(2*pO.num)}` : `(2${fmtValSym(kO,'k')}${fmtValSym(mO,'m')}−${isNum(pO)?fmtExact(2*pO.num):'2<i>p</i>'})`;
-          sEq = `${k2}<i>x</i><sup>2</sup> + ${bStr}<i>x</i> + ${m2} = 0`;
-          const p4 = isNum(pO) ? fmtExact(4*pO.num) : '4<i>p</i>';
+          const twoKM = mulMono([2, kO, mO]);
+          const twoP = mulMono([2, pO]);
+          const bStr = twoKM === '0' ? `−${twoP}` : `(${twoKM}−${twoP})`;
+          sEq = `${k2 === '1' ? '' : k2}<i>x</i><sup>2</sup> ${bStr.startsWith('−') ? '− ' + bStr.slice(1) : '+ ' + bStr}<i>x</i>${m2 === '0' ? '' : ` + ${m2}`} = 0`;
+          const p4 = mulMono([4, pO]);
           const pStr = fmtValSym(pO, 'p');
-          sDelta = `${p4}(${pStr}−${(isNum(kO)&&isNum(mO))?fmtExact(2*kO.num*mO.num):`2${fmtValSym(kO,'k')}${fmtValSym(mO,'m')}`})`;
-          sSum = fracHTML(`${isNum(pO)?fmtExact(2*pO.num):'2<i>p</i>'}−${(isNum(kO)&&isNum(mO))?fmtExact(2*kO.num*mO.num):`2${fmtValSym(kO,'k')}${fmtValSym(mO,'m')}`}`, k2);
+          sDelta = `${p4}(${pStr}${twoKM === '0' ? '' : `−${twoKM}`})`;
+          sSum = fracHTML(`${twoP}${twoKM === '0' ? '' : `−${twoKM}`}`, k2);
           sProd = fracHTML(m2, k2);
         }
       } else {
@@ -5277,13 +5334,15 @@ if ("serviceWorker" in navigator) {
           A = 1; B = -2 * pO.num * mO.num; C = -2 * pO.num * tO.num; slopeVal = mO.num;
         } else {
           hasSym = true;
-          const pStr = fmtValSym(pO, 'p'), mStr = fmtValSym(mO, 'm'), tStr = fmtValSym(tO, 't');
-          const bVal = (isNum(pO) && isNum(mO)) ? fmtExact(2*pO.num*mO.num) : `2${pStr}${mStr}`;
-          const cVal = (isNum(pO) && isNum(tO)) ? fmtExact(2*pO.num*tO.num) : `2${pStr}${tStr}`;
-          sEq = `<i>y</i><sup>2</sup> − ${bVal}<i>y</i> − ${cVal} = 0`;
-          sDelta = `${isNum(pO)?fmtExact(4*pO.num):'4<i>p</i>'}(${pStr}${fmtSqSym(mO,'m')}+${isNum(tO)?fmtExact(2*tO.num):`2${tStr}`})`;
+          const pStr = fmtValSym(pO, 'p'), tStr = fmtValSym(tO, 't');
+          const bVal = mulMono([2, pO, mO]);
+          const cVal = mulMono([2, pO, tO]);
+          sEq = `<i>y</i><sup>2</sup>${bVal === '0' ? '' : ` − ${bVal}<i>y</i>`}${cVal === '0' ? '' : ` − ${cVal}`} = 0`;
+          const pm2 = mulMono([pO, fmtSqObj(mO, 'm')]);
+          const twoT = mulMono([2, tO]);
+          sDelta = `${mulMono([4, pO])}(${pm2}${twoT === '0' ? '' : `+${twoT}`})`;
           sSum = bVal;
-          sProd = `−${cVal}`;
+          sProd = cVal === '0' ? '0' : `−${cVal}`;
         }
       }
     } else {
@@ -5292,8 +5351,9 @@ if ("serviceWorker" in navigator) {
         lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 a、b（须 &gt; 0）</span>');
         lcSteps.innerHTML = ''; return;
       }
+      const a2O = fmtSqObj(aO, 'a'), b2O = fmtSqObj(bO, 'b');
       const a2s = fmtSqSym(aO, 'a'), b2s = fmtSqSym(bO, 'b');
-      const a2b2 = (isNum(aO) && isNum(bO)) ? fmtExact(4*aO.num*aO.num*bO.num*bO.num) : `4${a2s}${b2s}`;
+      const a2b2 = mulMono([4, a2O, b2O]);
       if (lcLine === 'ykxm') {
         const kO = readOpt('lc-k', 'k'), mO = getLineMObj();
         if (isNum(aO) && isNum(bO) && isNum(kO) && isNum(mO)) {
@@ -5302,23 +5362,22 @@ if ("serviceWorker" in navigator) {
           else { A = bO.num*bO.num - aO.num*aO.num*kO.num*kO.num; B = -2*aO.num*aO.num*kO.num*mO.num; C = -aO.num*aO.num*(mO.num*mO.num + bO.num*bO.num); }
         } else {
           hasSym = true;
-          const k2s = fmtSqSym(kO, 'k'), m2s = fmtSqSym(mO, 'm');
-          const kS = fmtValSym(kO, 'k'), mS = fmtValSym(mO, 'm');
-          const ak2 = (isNum(aO) && isNum(kO)) ? fmtExact(aO.num*aO.num*kO.num*kO.num) : `${a2s}${k2s}`;
-          const twoA2 = isNum(aO) ? fmtExact(2*aO.num*aO.num) : `2${a2s}`;
-          const a2km = (isNum(aO) && isNum(kO) && isNum(mO)) ? fmtExact(2*aO.num*aO.num*kO.num*mO.num) : `${twoA2}${kS}${mS}`;
+          const k2O = fmtSqObj(kO, 'k'), m2s = fmtSqSym(mO, 'm');
+          const ak2 = mulMono([a2O, k2O]);
+          const a2km = mulMono([2, a2O, kO, mO]);
+          const a2Coef = a2s === '1' ? '' : a2s;
           if (lcCurve === 'ellipse') {
-            const A_s = `(${b2s}+${ak2})`;
-            sEq = `${A_s}<i>x</i><sup>2</sup> + ${a2km}<i>x</i> + ${a2s}(${m2s}−${b2s}) = 0`;
-            sDelta = `${a2b2}(${ak2}+${b2s}−${m2s})`;
-            sSum = fracHTML(`−${a2km}`, A_s);
-            sProd = fracHTML(`${a2s}(${m2s}−${b2s})`, A_s);
+            const A_s = ak2 === '0' ? b2s : `(${b2s}+${ak2})`;
+            sEq = `${A_s === '1' ? '' : A_s}<i>x</i><sup>2</sup>${a2km === '0' ? '' : ` + ${a2km}<i>x</i>`} + ${a2Coef}(${m2s}−${b2s}) = 0`;
+            sDelta = `${a2b2}(${ak2 === '0' ? '' : `${ak2}+`}${b2s}${m2s === '0' ? '' : `−${m2s}`})`;
+            sSum = a2km === '0' ? '0' : fracHTML(`−${a2km}`, A_s);
+            sProd = fracHTML(`${a2Coef}(${m2s}−${b2s})`, A_s);
           } else {
-            const A_s = `(${b2s}−${ak2})`;
-            sEq = `${A_s}<i>x</i><sup>2</sup> − ${a2km}<i>x</i> − ${a2s}(${m2s}+${b2s}) = 0`;
-            sDelta = `${a2b2}(${m2s}+${b2s}−${ak2})`;
-            sSum = fracHTML(a2km, A_s);
-            sProd = fracHTML(`−${a2s}(${m2s}+${b2s})`, A_s);
+            const A_s = ak2 === '0' ? b2s : `(${b2s}−${ak2})`;
+            sEq = `${A_s === '1' ? '' : A_s}<i>x</i><sup>2</sup>${a2km === '0' ? '' : ` − ${a2km}<i>x</i>`} − ${a2Coef}(${m2s}+${b2s}) = 0`;
+            sDelta = `${a2b2}(${m2s === '0' ? '' : `${m2s}+`}${b2s}${ak2 === '0' ? '' : `−${ak2}`})`;
+            sSum = a2km === '0' ? '0' : fracHTML(a2km, A_s);
+            sProd = fracHTML(`−${a2Coef}(${m2s}+${b2s})`, A_s);
           }
         }
       } else {
@@ -5329,23 +5388,22 @@ if ("serviceWorker" in navigator) {
           else { A = bO.num*bO.num*mO.num*mO.num - aO.num*aO.num; B = 2*bO.num*bO.num*mO.num*tO.num; C = bO.num*bO.num*(tO.num*tO.num - aO.num*aO.num); }
         } else {
           hasSym = true;
-          const m2s = fmtSqSym(mO, 'm'), t2s = fmtSqSym(tO, 't');
-          const mS = fmtValSym(mO, 'm'), tS = fmtValSym(tO, 't');
-          const bm2 = (isNum(bO) && isNum(mO)) ? fmtExact(bO.num*bO.num*mO.num*mO.num) : `${b2s}${m2s}`;
-          const twoB2 = isNum(bO) ? fmtExact(2*bO.num*bO.num) : `2${b2s}`;
-          const b2mt = (isNum(bO) && isNum(mO) && isNum(tO)) ? fmtExact(2*bO.num*bO.num*mO.num*tO.num) : `${twoB2}${mS}${tS}`;
+          const m2O = fmtSqObj(mO, 'm'), t2s = fmtSqSym(tO, 't');
+          const bm2 = mulMono([b2O, m2O]);
+          const b2mt = mulMono([2, b2O, mO, tO]);
+          const b2Coef = b2s === '1' ? '' : b2s;
           if (lcCurve === 'ellipse') {
-            const A_s = `(${a2s}+${bm2})`;
-            sEq = `${A_s}<i>y</i><sup>2</sup> + ${b2mt}<i>y</i> + ${b2s}(${t2s}−${a2s}) = 0`;
-            sDelta = `${a2b2}(${bm2}+${a2s}−${t2s})`;
-            sSum = fracHTML(`−${b2mt}`, A_s);
-            sProd = fracHTML(`${b2s}(${t2s}−${a2s})`, A_s);
+            const A_s = bm2 === '0' ? a2s : `(${a2s}+${bm2})`;
+            sEq = `${A_s === '1' ? '' : A_s}<i>y</i><sup>2</sup>${b2mt === '0' ? '' : ` + ${b2mt}<i>y</i>`} + ${b2Coef}(${t2s}−${a2s}) = 0`;
+            sDelta = `${a2b2}(${bm2 === '0' ? '' : `${bm2}+`}${a2s}${t2s === '0' ? '' : `−${t2s}`})`;
+            sSum = b2mt === '0' ? '0' : fracHTML(`−${b2mt}`, A_s);
+            sProd = fracHTML(`${b2Coef}(${t2s}−${a2s})`, A_s);
           } else {
-            const A_s = `(${bm2}−${a2s})`;
-            sEq = `${A_s}<i>y</i><sup>2</sup> + ${b2mt}<i>y</i> + ${b2s}(${t2s}−${a2s}) = 0`;
-            sDelta = `${a2b2}(${bm2}+${t2s}−${a2s})`;
-            sSum = fracHTML(`−${b2mt}`, A_s);
-            sProd = fracHTML(`${b2s}(${t2s}−${a2s})`, A_s);
+            const A_s = bm2 === '0' ? `−${a2s}` : `(${bm2}−${a2s})`;
+            sEq = `${A_s === '1' ? '' : A_s}<i>y</i><sup>2</sup>${b2mt === '0' ? '' : ` + ${b2mt}<i>y</i>`} + ${b2Coef}(${t2s}−${a2s}) = 0`;
+            sDelta = `${a2b2}(${bm2 === '0' ? '' : `${bm2}+`}${t2s === '0' ? '' : `${t2s}−`}${a2s})`;
+            sSum = b2mt === '0' ? '0' : fracHTML(`−${b2mt}`, A_s);
+            sProd = fracHTML(`${b2Coef}(${t2s}−${a2s})`, A_s);
           }
         }
       }
@@ -5353,12 +5411,12 @@ if ("serviceWorker" in navigator) {
 
     if (hasSym) {
       lcMetrics.innerHTML =
-        fullRow('整理方程（含参）', sEq) +
-        fullRow('判别式 Δ', sDelta) +
-        row(`韦达和 ${vName}₁+${vName}₂`, sSum) +
-        row(`韦达积 ${vName}₁${vName}₂`, sProd) +
+        fullRow('整理方程（含参）', colorizeParens(sEq)) +
+        fullRow('判别式 Δ', colorizeParens(sDelta)) +
+        row(`韦达和 ${vName}₁+${vName}₂`, colorizeParens(sSum)) +
+        row(`韦达积 ${vName}₁${vName}₂`, colorizeParens(sProd)) +
         row('弦长公式 |AB|', `${sqrtHTML(`1+<i>${slopeSym}</i><sup>2</sup>`)}·|<i>${vName}</i><sub>1</sub>−<i>${vName}</i><sub>2</sub>|`);
-      lcSteps.innerHTML = '<div class="step-line">已启用<b>半参数半数字计算</b>：已知数值已代入化简，未赋值参数默认 &gt; 0 保留符号形态。</div>';
+      lcSteps.innerHTML = '<div class="step-line">已启用<b>半参数半数字计算</b>：已按高考书写规范化简（数字在前、字母在后、隐去系数 1 与零项），多重括号已按层级着色。</div>';
       return;
     }
 
