@@ -1033,39 +1033,39 @@
         <div class="geo-layout">
           <div class="card">
             <div class="section-title" style="margin-bottom:8px;">
-              <span>数列参数设置</span>
+              <span>直接公式求解</span>
               <div class="pill-toggle">
                 <button type="button" class="pill-btn active" data-seqtype="ap">等差数列</button>
                 <button type="button" class="pill-btn" data-seqtype="gp">等比数列</button>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:6px;">
-              <div class="field">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;">
+              <div class="field" style="width:54px;flex:0 0 54px;">
                 <label for="seq-a1">首项 a₁</label>
-                <input type="text" id="seq-a1" value="1">
+                <input type="text" id="seq-a1" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;">
               </div>
-              <div class="field">
+              <div class="field" style="width:54px;flex:0 0 54px;">
                 <label for="seq-step" id="seq-step-label">公差 d</label>
-                <input type="text" id="seq-step" value="2">
+                <input type="text" id="seq-step" value="2" style="padding:4px 5px;font-size:12.5px;text-align:center;">
               </div>
-              <div class="field">
+              <div class="field" style="width:52px;flex:0 0 52px;">
                 <label for="seq-n">项数 n</label>
-                <input type="number" id="seq-n" value="10" min="1" step="1">
+                <input type="number" id="seq-n" value="10" min="1" step="1" style="padding:4px 5px;font-size:12.5px;text-align:center;">
               </div>
-              <div class="field">
+              <div class="field" style="width:60px;flex:0 0 60px;">
                 <label for="seq-m">片段起点 m</label>
-                <input type="number" id="seq-m" value="3" min="1" step="1">
+                <input type="number" id="seq-m" value="3" min="1" step="1" style="padding:4px 5px;font-size:12.5px;text-align:center;">
               </div>
-              <div class="field">
+              <div class="field" style="width:60px;flex:0 0 60px;">
                 <label for="seq-k">片段终点 k</label>
-                <input type="number" id="seq-k" value="6" min="1" step="1">
+                <input type="number" id="seq-k" value="6" min="1" step="1" style="padding:4px 5px;font-size:12.5px;text-align:center;">
               </div>
             </div>
             <button type="button" class="primary-btn" id="run-seq" style="margin-top:10px;">立即计算</button>
 
-            <!-- 合并在同一卡片：两个条件反算 -->
+            <!-- 合并在同一卡片：间接公式求解 -->
             <details class="collapsible" style="margin-top:10px;">
-              <summary>两个条件反算<br><span style="font-size:11px;color:var(--text-muted);font-weight:400;">（如 S₅、a₁+a₂ 或 S₅、S₇，支持等差数列）</span></summary>
+              <summary>间接公式求解</summary>
               <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
                 <div style="display:flex;flex-direction:column;gap:6px;padding:7px 9px;background:var(--surface-alt);border-radius:8px;">
                   <div style="display:flex;gap:6px;align-items:center;">
@@ -1107,7 +1107,7 @@
             <div class="section-title">
               <span id="seq-result-title">等差数列计算结果</span>
             </div>
-            <div class="geo-metrics" id="seq-metrics" style="grid-template-columns:repeat(2,1fr);"></div>
+            <div id="seq-metrics" style="display:flex;flex-direction:column;"></div>
             <div class="step-box" id="seq-props" style="margin-top:10px;"></div>
           </div>
 
@@ -3862,8 +3862,39 @@ if ("serviceWorker" in navigator) {
     return fmtDec3(x);
   }
 
+  function formatCoeffPow(coeff, base, expOffset = -1) {
+    if (Math.abs(coeff) < 1e-12) return '0';
+    if (Math.abs(base - 1) < 1e-12) return fmtVal(coeff);
+    if (Math.abs(base) < 1e-12) return '0';
+    const sign = coeff < 0 ? '−' : '';
+    const absC = Math.abs(coeff);
+    const absB = Math.abs(base);
+    // Check if |coeff| = |base|^m for small integer m (same-base power merging, e.g. 2*2^(n-1) -> 2^n)
+    if (absB > 1e-9 && Math.abs(absB - 1) > 1e-9) {
+      for (let m = -6; m <= 6; m++) {
+        if (Math.abs(absC - Math.pow(absB, m)) < 1e-7) {
+          const offset = expOffset + m;
+          const expHTML = offset === 0 ? '<i>n</i>' : (offset > 0 ? `<i>n</i>+${offset}` : `<i>n</i>−${-offset}`);
+          const baseHTML = base < 0 ? `(${fmtVal(base)})` : (Number.isInteger(base) ? `${base}` : `(${fmtVal(base)})`);
+          const negFix = base < 0 && m % 2 !== 0 ? (sign ? '' : '−') : sign;
+          return `${negFix}${baseHTML}<sup>${expHTML}</sup>`;
+        }
+      }
+    }
+    const expHTML = expOffset === 0 ? '<i>n</i>' : (expOffset > 0 ? `<i>n</i>+${expOffset}` : `<i>n</i>−${-expOffset}`);
+    const baseHTML = Number.isInteger(base) && base > 0 ? `${base}` : `(${fmtVal(base)})`;
+    if (Math.abs(absC - 1) < 1e-9) return `${sign}${baseHTML}<sup>${expHTML}</sup>`;
+    return `${fmtVal(coeff)}·${baseHTML}<sup>${expHTML}</sup>`;
+  }
+
   function card(label, valHTML, sub = '') {
-    return `<div class="metric-card"><div class="metric-label">${label}</div><div class="metric-val math">${valHTML}</div>${sub ? `<div class="metric-approx">${sub}</div>` : ''}</div>`;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);">
+      <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;white-space:nowrap;">${label}</span>
+      <span style="text-align:right;overflow-x:auto;">
+        <span class="math" style="font-size:15px;font-weight:700;color:var(--text);">${valHTML}</span>
+        ${sub ? `<span style="font-size:11px;color:var(--text-muted);margin-left:5px;">(${sub})</span>` : ''}
+      </span>
+    </div>`;
   }
 
   function runSeq() {
@@ -3904,7 +3935,7 @@ if ("serviceWorker" in navigator) {
         card('求和公式 S<sub>n</sub>', sumFormula) +
         card(`第 ${n} 项 a<sub>${n}</sub>`, fmtVal(an)) +
         card(`前 ${n} 项和 S<sub>${n}</sub>`, fmtVal(Sn)) +
-        card(`a<sub>${m}</sub> 与 a<sub>${k}</sub> 等差中项`, fmtVal(mean)) +
+        card(`等差中项 (a<sub>${m}</sub>, a<sub>${k}</sub>)`, fmtVal(mean)) +
         card(`片段和 S<sub>${m}~${k}</sub>`, fmtVal(segSum), `共 ${segLen} 项`);
       propsEl.innerHTML = `
         <div class="step-line math">• <b>通项公式</b>：<i>a</i><sub><i>n</i></sub> = <i>a</i><sub>1</sub> + (<i>n</i>−1)<i>d</i></div>
@@ -3919,15 +3950,16 @@ if ("serviceWorker" in navigator) {
       const segSum = Math.abs(step - 1) < 1e-12 ? segLen * am : am * (1 - Math.pow(step, segLen)) / (1 - step);
       const prod = am * ak;
       const meanHTML = prod >= 0 ? `±${fmtVal(Math.sqrt(prod))}` : '无实数等比中项';
+      const qBase = Number.isInteger(step) && step > 0 ? `${step}` : `(${fmtVal(step)})`;
       const gpSumFormula = Math.abs(step - 1) < 1e-12
-        ? `${fmtVal(a1)}<i>n</i>`
-        : fracHTML(`${fmtVal(a1)}(1−(${fmtVal(step)})<sup><i>n</i></sup>)`, fmtVal(1 - step));
+        ? `${Math.abs(a1 - 1) < 1e-9 ? '' : (Math.abs(a1 + 1) < 1e-9 ? '−' : fmtVal(a1))}<i>n</i>`
+        : fracHTML(`${Math.abs(a1 - 1) < 1e-9 ? '' : (Math.abs(a1 + 1) < 1e-9 ? '−' : fmtVal(a1))}(1−${qBase}<sup><i>n</i></sup>)`, fmtVal(1 - step));
       metricsEl.innerHTML =
-        card('通项公式 a<sub>n</sub>', `${fmtVal(a1)}·(${fmtVal(step)})<sup><i>n</i>−1</sup>`) +
+        card('通项公式 a<sub>n</sub>', formatCoeffPow(a1, step, -1)) +
         card('求和公式 S<sub>n</sub>', gpSumFormula) +
         card(`第 ${n} 项 a<sub>${n}</sub>`, fmtVal(an)) +
         card(`前 ${n} 项和 S<sub>${n}</sub>`, fmtVal(Sn)) +
-        card(`a<sub>${m}</sub> 与 a<sub>${k}</sub> 等比中项`, meanHTML) +
+        card(`等比中项 (a<sub>${m}</sub>, a<sub>${k}</sub>)`, meanHTML) +
         card(`片段和 S<sub>${m}~${k}</sub>`, fmtVal(segSum), `共 ${segLen} 项`);
       propsEl.innerHTML = `
         <div class="step-line math">• <b>通项公式</b>：<i>a</i><sub><i>n</i></sub> = <i>a</i><sub>1</sub>·<i>q</i><sup><i>n</i>−1</sup></div>
@@ -4133,7 +4165,7 @@ if ("serviceWorker" in navigator) {
     // constant ratio q -> a1 * q^(n-1)
     const q = evalExpression(s);
     if (Number.isFinite(q) && !/n/i.test(s)) {
-      return `${Math.abs(a1 - 1) < 1e-9 ? '' : fmtVal(a1) + '·'}(${fmtVal(q)})<sup><i>n</i>−1</sup>`;
+      return formatCoeffPow(a1, q, -1);
     }
     // linear / polynomial fallback check via ratios
     const v1 = a1, v2 = v1 * evalWithN(s, 1), v3 = v2 * evalWithN(s, 2), v4 = v3 * evalWithN(s, 3);
@@ -4189,7 +4221,7 @@ if ("serviceWorker" in navigator) {
         const lam = q / (p - 1);
         const c = a1 + lam;
         const tail = Math.abs(lam) < 1e-9 ? '' : (lam > 0 ? ` − ${fmtVal(lam)}` : ` + ${fmtVal(-lam)}`);
-        tmOut.innerHTML = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${fmtVal(c)}·(${fmtVal(p)})<sup><i>n</i>−1</sup>${tail}</b></div><i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b>`;
+        tmOut.innerHTML = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${formatCoeffPow(c, p, -1)}${tail}</b></div><i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b>`;
       }
     } else if (curTermMethod === 'recip') {
       const a1 = evalExpression(document.getElementById('tm-a1').value || '1');
@@ -4462,7 +4494,10 @@ if ("serviceWorker" in navigator) {
         sum += 1 / (d1 * d2);
       }
       if (k === 1) {
-        formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${fracHTML('<i>n</i>', `(${fmtVal(a + b)})(${formatPolyN(0, a, a + b)})`)}`;
+        const ab = a + b;
+        const inner = formatPolyN(0, a, a + b);
+        const den = Math.abs(ab - 1) < 1e-9 ? inner : (Math.abs(ab + 1) < 1e-9 ? `−(${inner})` : `${fmtVal(ab)}(${inner})`);
+        formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${fracHTML('<i>n</i>', den)}`;
       } else {
         formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${fracHTML('1', fmtVal(k * a))}·[首 ${k} 项正项 − 尾 ${k} 项负项]`;
       }
@@ -4494,7 +4529,9 @@ if ("serviceWorker" in navigator) {
       for (let i = 1; i <= n; i++) { s1 += a * i + b; s2 += c * Math.pow(q, i - 1); }
       sum = s1 + s2;
       const apF = formatPolyN(a / 2, a / 2 + b, 0);
-      const gpF = Math.abs(q - 1) < 1e-12 ? `${fmtVal(c)}<i>n</i>` : fracHTML(`${fmtVal(c)}(1−(${fmtVal(q)})<sup><i>n</i></sup>)`, fmtVal(1 - q));
+      const cPre = Math.abs(c - 1) < 1e-9 ? '' : (Math.abs(c + 1) < 1e-9 ? '−' : fmtVal(c));
+      const qBase = Number.isInteger(q) && q > 0 ? `${q}` : `(${fmtVal(q)})`;
+      const gpF = Math.abs(q - 1) < 1e-12 ? `${cPre}<i>n</i>` : fracHTML(`${cPre}(1−${qBase}<sup><i>n</i></sup>)`, fmtVal(1 - q));
       formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${apF} + ${gpF}`;
       extra = `<div style="font-size:12px;color:var(--text-muted);margin-top:3px;">分组：等差和 ${fmtVal(s1)} + 等比和 ${fmtVal(s2)}</div>`;
     } else if (curSumMethod === 'pair') {
