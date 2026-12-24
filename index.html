@@ -149,10 +149,10 @@
   }
   .frac {
     display: inline-flex; flex-direction: column; align-items: center;
-    vertical-align: middle; margin: 0 2px; font-size: 0.88em; line-height: 1.1;
+    vertical-align: middle; margin: 0 2px; font-size: 0.88em; line-height: 1.25;
   }
-  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; }
-  .frac .den { padding: 1px 4px 0; }
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0.34em 5px 2px; }
+  .frac .den { padding: 0.36em 5px 0.14em; }
 
   /* 常规计算 */
   .calc-layout { display: grid; grid-template-columns: 1fr; gap: 14px; min-width: 0; }
@@ -509,7 +509,7 @@
     border-radius: 6px; padding: 10px 12px; overflow-x: auto;
   }
   .coord-formula-line {
-    white-space: nowrap; font-size: 13.5px; line-height: 2.05;
+    white-space: nowrap; font-size: 13.5px; line-height: 2.25; padding: 4px 0;
   }
   .coord-formula-note {
     font-size: 11.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.75;
@@ -1455,7 +1455,8 @@
           <div id="cos-inputs" class="geo-inputs-compact" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;"></div>
           <div id="cos-result" style="display:flex;flex-direction:column;"></div>
           <div class="coord-formula-card" style="margin-top:12px;">
-            <div class="coord-formula-line math"><i>a</i><sup>2</sup> = <i>b</i><sup>2</sup> + <i>c</i><sup>2</sup> − 2<i>bc</i>cos<i>A</i>　；　<span class="frac"><span class="num"><i>a</i></span><span class="den">sin<i>A</i></span></span> = <span class="frac"><span class="num"><i>b</i></span><span class="den">sin<i>B</i></span></span> = <span class="frac"><span class="num"><i>c</i></span><span class="den">sin<i>C</i></span></span> = 2<i>R</i>　；　<i>S</i> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>bc</i>sin<i>A</i></div>
+            <div class="coord-formula-line math"><i>a</i><sup>2</sup> = <i>b</i><sup>2</sup> + <i>c</i><sup>2</sup> − 2<i>bc</i>cos<i>A</i>　；　<i>S</i> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>bc</i>sin<i>A</i></div>
+            <div class="coord-formula-line math"><span class="frac"><span class="num"><i>a</i></span><span class="den">sin<i>A</i></span></span> = <span class="frac"><span class="num"><i>b</i></span><span class="den">sin<i>B</i></span></span> = <span class="frac"><span class="num"><i>c</i></span><span class="den">sin<i>C</i></span></span> = 2<i>R</i></div>
           </div>
         </div>
       </div>
@@ -4846,9 +4847,9 @@ if ("serviceWorker" in navigator) {
   });
 
   function row(label, valHTML, sub = '') {
-    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);line-height:1.9;">
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--border);line-height:2.1;">
       <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;white-space:nowrap;">${label}</span>
-      <span style="text-align:right;overflow-x:auto;">
+      <span style="text-align:right;overflow-x:auto;padding:4px 0;">
         <span class="math" style="font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;">${valHTML}</span>
         ${sub ? `<span style="font-size:11px;color:var(--text-muted);margin-left:5px;">(${sub})</span>` : ''}
       </span>
@@ -4856,9 +4857,9 @@ if ("serviceWorker" in navigator) {
   }
 
   function fullRow(label, valHTML) {
-    return `<div style="padding:8px 2px;border-bottom:1px solid var(--border);">
+    return `<div style="padding:10px 2px;border-bottom:1px solid var(--border);">
       <div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:4px;">${label}</div>
-      <div class="math" style="font-size:14px;font-weight:700;color:var(--text);line-height:2.0;overflow-x:auto;white-space:nowrap;">${valHTML}</div>
+      <div class="math" style="font-size:14px;font-weight:700;color:var(--text);line-height:2.25;padding:5px 0;overflow-x:auto;white-space:nowrap;">${valHTML}</div>
     </div>`;
   }
 
@@ -5606,9 +5607,9 @@ if ("serviceWorker" in navigator) {
       </span>
     </div>`;
   const fullRow = (label, val) =>
-    `<div style="padding:8px 2px;border-bottom:1px solid var(--border);">
+    `<div style="padding:10px 2px;border-bottom:1px solid var(--border);">
       <div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:4px;">${label}</div>
-      <div class="math" style="font-size:14px;font-weight:700;color:var(--text);line-height:2.0;overflow-x:auto;white-space:nowrap;">${val}</div>
+      <div class="math" style="font-size:14px;font-weight:700;color:var(--text);line-height:2.25;padding:4px 0;overflow-x:auto;white-space:nowrap;">${val}</div>
     </div>`;
   const parseNum = (id, def = 0) => {
     const el = document.getElementById(id);
@@ -5621,7 +5622,23 @@ if ("serviceWorker" in navigator) {
   const fmtN = (x) => {
     if (!Number.isFinite(x)) return '—';
     if (Math.abs(x) < 1e-12) return '0';
-    return typeof fmtExact === 'function' ? fmtExact(x) : Number(x.toFixed(4)).toString();
+    if (typeof toFraction === 'function') {
+      const f = toFraction(x, 1000, 1e-9);
+      if (f) return f.d === 1 ? `${f.n}` : fracHTML(f.n, f.d);
+    }
+    if (typeof simplifyRadical === 'function') {
+      const rad = simplifyRadical(x);
+      if (rad && rad.html) return rad.html;
+    }
+    if (typeof formatExactEPower === 'function') {
+      const ep = formatExactEPower(x);
+      if (ep && ep.html) return ep.html;
+    }
+    if (typeof formatExactLog === 'function') {
+      const lg = formatExactLog(x);
+      if (lg && lg.html) return lg.html;
+    }
+    return Number(x.toFixed(4)).toString();
   };
   const signedTerm = (v, suffix = '') => {
     if (Math.abs(v) < 1e-12) return '';
@@ -5722,10 +5739,10 @@ if ("serviceWorker" in navigator) {
     return `${rad.toFixed(3)} rad`;
   };
   const triRow = (label, midHTML, rightHTML = '') =>
-    `<div style="display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);line-height:1.9;">
+    `<div style="display:grid;grid-template-columns:44px auto 1fr;align-items:center;gap:14px;padding:10px 2px;border-bottom:1px solid var(--border);line-height:2.1;overflow-x:auto;">
       <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;white-space:nowrap;">${label}</span>
-      <span class="math" style="justify-self:center;font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;">${midHTML}</span>
-      <span class="math" style="justify-self:end;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;">${rightHTML}</span>
+      <span class="math" style="justify-self:start;font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;padding:3px 0;">${midHTML}</span>
+      <span class="math" style="justify-self:start;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;padding:3px 0;">${rightHTML}</span>
     </div>`;
   const renderTriBlock = (a, b, c, A, B, C, title = '') => {
     const deg = r => `${(r * 180 / Math.PI).toFixed(2)}°`;
