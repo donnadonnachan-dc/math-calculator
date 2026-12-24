@@ -631,6 +631,7 @@
         <button class="nav-tab" data-tab="geometry">立体几何</button>
         <button class="nav-tab" data-tab="sequence">数列</button>
         <button class="nav-tab" data-tab="conic">圆锥曲线</button>
+        <button class="nav-tab" data-tab="tools">常规工具</button>
       </nav>
     </div>
   </header>
@@ -1401,6 +1402,75 @@
           </div>
         </div>
       </details>
+    </section>
+
+    <!-- 6. 常规工具 -->
+    <section id="tab-tools" class="panel">
+      <div class="seg" id="tools-mode-seg" style="margin-bottom:12px;">
+        <button type="button" class="seg-btn active" data-tmode="quad">二次函数</button>
+        <button type="button" class="seg-btn" data-tmode="cos">余弦定理</button>
+        <button type="button" class="seg-btn" data-tmode="comb">排列组合</button>
+        <button type="button" class="seg-btn" data-tmode="binom">二项式定理</button>
+      </div>
+
+      <!-- 子栏 1：二次函数 -->
+      <div id="tools-quad-pane">
+        <div class="card">
+          <div class="seg" id="quad-form-seg" style="margin-bottom:12px;">
+            <button type="button" class="seg-btn active" data-qform="general">一般式 ax²+bx+c</button>
+            <button type="button" class="seg-btn" data-qform="vertex">顶点式 a(x−h)²+k</button>
+            <button type="button" class="seg-btn" data-qform="factor">交点式 a(x−x₁)(x−x₂)</button>
+          </div>
+          <div id="quad-inputs" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;"></div>
+          <div id="quad-result" class="geo-results"></div>
+        </div>
+      </div>
+
+      <!-- 子栏 2：余弦定理 -->
+      <div id="tools-cos-pane" style="display:none;">
+        <div class="card">
+          <div class="seg" id="cos-mode-seg" style="margin-bottom:12px;">
+            <button type="button" class="seg-btn active" data-cmode="sss">已知三边求角 (SSS)</button>
+            <button type="button" class="seg-btn" data-cmode="sas">已知两边及夹角 (SAS)</button>
+          </div>
+          <div id="cos-inputs" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;"></div>
+          <div id="cos-result" class="geo-results"></div>
+          <div class="step-line math" style="margin-top:10px;color:var(--muted);font-size:13px;">
+            公式：<i>a</i><sup>2</sup> = <i>b</i><sup>2</sup> + <i>c</i><sup>2</sup> − 2<i>bc</i>cos<i>A</i>　；　cos<i>A</i> = <span class="frac"><span class="num"><i>b</i><sup>2</sup>+<i>c</i><sup>2</sup>−<i>a</i><sup>2</sup></span><span class="den">2<i>bc</i></span></span>　；　<i>S</i> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>bc</i>sin<i>A</i>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子栏 3：排列组合 -->
+      <div id="tools-comb-pane" style="display:none;">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:14px;"><i>n</i> = <input id="comb-n" type="number" min="0" max="170" value="5" style="width:76px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:14px;"><i>m</i> = <input id="comb-m" type="number" min="0" max="170" value="2" style="width:76px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
+          </div>
+          <div id="comb-result" class="geo-results"></div>
+          <div class="step-line math" style="margin-top:10px;color:var(--muted);font-size:13px;">
+            公式：<i>A</i><sub><i>n</i></sub><sup><i>m</i></sup> = <span class="frac"><span class="num"><i>n</i>!</span><span class="den">(<i>n</i>−<i>m</i>)!</span></span>　；　<i>C</i><sub><i>n</i></sub><sup><i>m</i></sup> = <span class="frac"><span class="num"><i>n</i>!</span><span class="den"><i>m</i>!(<i>n</i>−<i>m</i>)!</span></span>　；　<i>C</i><sub><i>n</i></sub><sup><i>m</i></sup> = <i>C</i><sub><i>n</i></sub><sup><i>n−m</i></sup>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子栏 4：二项式定理 -->
+      <div id="tools-binom-pane" style="display:none;">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+            <span class="math" style="font-size:15px;font-weight:600;">(<i>ax</i> + <i>b</i>)<sup><i>n</i></sup></span>
+            <label style="display:flex;align-items:center;gap:4px;font-size:14px;"><i>a</i> = <input id="binom-a" type="text" value="1" style="width:64px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:14px;"><i>b</i> = <input id="binom-b" type="text" value="2" style="width:64px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:14px;"><i>n</i> = <input id="binom-n" type="number" min="0" max="15" value="4" style="width:64px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:14px;">指定 <i>k</i> = <input id="binom-k" type="number" min="0" max="15" value="2" style="width:64px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
+          </div>
+          <div id="binom-result" class="geo-results"></div>
+          <div class="step-line math" style="margin-top:10px;color:var(--muted);font-size:13px;">
+            通项公式：<i>T</i><sub><i>k</i>+1</sub> = <i>C</i><sub><i>n</i></sub><sup><i>k</i></sup>(<i>ax</i>)<sup><i>n−k</i></sup><i>b</i><sup><i>k</i></sup>（<i>k</i> = 0, 1, …, <i>n</i>）
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 </div>
@@ -5481,6 +5551,225 @@ if ("serviceWorker" in navigator) {
   document.getElementById('run-lc').addEventListener('click', runLineConic);
   renderLcUI();
   runLineConic();
+})();
+
+// ========== 6. 常规工具 ==========
+(() => {
+  const row = (label, val, sub = '') =>
+    `<div class="geo-row"><span class="geo-label">${label}</span><span class="geo-val math">${val}</span>${sub ? `<span class="geo-sub">${sub}</span>` : ''}</div>`;
+  const fullRow = (label, val) =>
+    `<div class="geo-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><span class="geo-label">${label}</span><span class="geo-val math" style="width:100%;word-break:break-word;">${val}</span></div>`;
+  const parseNum = (id, def = 0) => {
+    const el = document.getElementById(id);
+    const s = (el ? el.value : '').trim();
+    if (!s) return def;
+    try { const v = evalExpression(s); if (Number.isFinite(v)) return v; } catch {}
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  };
+  const fmtN = (x) => {
+    if (!Number.isFinite(x)) return '—';
+    if (Math.abs(x) < 1e-12) return '0';
+    return typeof fmtExact === 'function' ? fmtExact(x) : Number(x.toFixed(4)).toString();
+  };
+  const signedTerm = (v, suffix = '') => {
+    if (Math.abs(v) < 1e-12) return '';
+    const abs = Math.abs(v);
+    const c = (suffix && Math.abs(abs - 1) < 1e-12) ? '' : fmtN(abs);
+    return ` ${v >= 0 ? '+' : '−'} ${c}${suffix}`;
+  };
+
+  // Sub-tab switch
+  const panes = {
+    quad: document.getElementById('tools-quad-pane'),
+    cos: document.getElementById('tools-cos-pane'),
+    comb: document.getElementById('tools-comb-pane'),
+    binom: document.getElementById('tools-binom-pane'),
+  };
+  document.querySelectorAll('#tools-mode-seg [data-tmode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#tools-mode-seg [data-tmode]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const m = btn.dataset.tmode;
+      Object.keys(panes).forEach(k => { panes[k].style.display = k === m ? '' : 'none'; });
+    });
+  });
+
+  // 1. 二次函数
+  let qForm = 'general';
+  const qInputs = document.getElementById('quad-inputs');
+  const qResult = document.getElementById('quad-result');
+  const inp = (id, label, val) =>
+    `<label style="display:flex;align-items:center;gap:4px;font-size:14px;">${label} = <input id="${id}" type="text" value="${val}" style="width:72px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>`;
+  const renderQuadUI = () => {
+    if (qForm === 'general') qInputs.innerHTML = inp('qf-a','<i>a</i>','1') + inp('qf-b','<i>b</i>','−2') + inp('qf-c','<i>c</i>','−3');
+    else if (qForm === 'vertex') qInputs.innerHTML = inp('qf-a','<i>a</i>','1') + inp('qf-h','<i>h</i>','1') + inp('qf-k','<i>k</i>','−4');
+    else qInputs.innerHTML = inp('qf-a','<i>a</i>','1') + inp('qf-x1','<i>x</i>₁','−1') + inp('qf-x2','<i>x</i>₂','3');
+    qInputs.querySelectorAll('input').forEach(el => el.addEventListener('input', runQuad));
+    runQuad();
+  };
+  const runQuad = () => {
+    const a = parseNum('qf-a', NaN);
+    if (!Number.isFinite(a) || Math.abs(a) < 1e-12) {
+      qResult.innerHTML = row('输入错误', '<span style="color:var(--danger);">a 不能为 0</span>');
+      return;
+    }
+    let b, c;
+    if (qForm === 'general') { b = parseNum('qf-b', 0); c = parseNum('qf-c', 0); }
+    else if (qForm === 'vertex') { const h = parseNum('qf-h', 0), k = parseNum('qf-k', 0); b = -2*a*h; c = a*h*h + k; }
+    else { const x1 = parseNum('qf-x1', 0), x2 = parseNum('qf-x2', 0); b = -a*(x1+x2); c = a*x1*x2; }
+    if (!Number.isFinite(b) || !Number.isFinite(c)) {
+      qResult.innerHTML = row('输入错误', '<span style="color:var(--danger);">请输入有效数值</span>');
+      return;
+    }
+    const h = -b / (2*a), k = c - b*b/(4*a), D = b*b - 4*a*c;
+    const aLead = Math.abs(a-1)<1e-12 ? '' : (Math.abs(a+1)<1e-12 ? '−' : fmtN(a));
+    const genStr = `<i>y</i> = ${aLead}<i>x</i><sup>2</sup>${signedTerm(b,'<i>x</i>')}${signedTerm(c,'')}`;
+    const hPart = Math.abs(h)<1e-12 ? '<i>x</i><sup>2</sup>' : `(<i>x</i> ${h>0?'−':'+'} ${fmtN(Math.abs(h))})<sup>2</sup>`;
+    const verStr = `<i>y</i> = ${aLead}${hPart}${signedTerm(k,'')}`;
+    let facStr = '无实根（实数范围内无法分解）';
+    let rootStr = '无实根';
+    if (D >= -1e-12) {
+      const sd = Math.sqrt(Math.max(0, D));
+      const r1 = (-b - sd) / (2*a), r2 = (-b + sd) / (2*a);
+      const rr = (r) => Math.abs(r)<1e-12 ? '<i>x</i>' : `(<i>x</i> ${r>0?'−':'+'} ${fmtN(Math.abs(r))})`;
+      facStr = Math.abs(D)<1e-12 ? `<i>y</i> = ${aLead}${rr(r1)}<sup>2</sup>` : `<i>y</i> = ${aLead}${rr(r1)}${rr(r2)}`;
+      rootStr = Math.abs(D)<1e-12 ? `<i>x</i>₁ = <i>x</i>₂ = ${fmtN(r1)}` : `<i>x</i>₁ = ${fmtN(r1)}，<i>x</i>₂ = ${fmtN(r2)}`;
+    }
+    qResult.innerHTML =
+      fullRow('一般式', genStr) +
+      fullRow('顶点式', verStr) +
+      fullRow('交点式', facStr) +
+      row('顶点坐标 / 对称轴', `(${fmtN(h)}, ${fmtN(k)})`, `x = ${fmtN(h)}`) +
+      row('开口方向 / 最值', a > 0 ? `向上，最小值 ${fmtN(k)}` : `向下，最大值 ${fmtN(k)}`) +
+      row('判别式 Δ / 零点', `Δ = ${fmtN(D)}`, rootStr);
+  };
+  document.querySelectorAll('#quad-form-seg [data-qform]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#quad-form-seg [data-qform]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      qForm = btn.dataset.qform;
+      renderQuadUI();
+    });
+  });
+  renderQuadUI();
+
+  // 2. 余弦定理
+  let cMode = 'sss';
+  const cInputs = document.getElementById('cos-inputs');
+  const cResult = document.getElementById('cos-result');
+  const renderCosUI = () => {
+    if (cMode === 'sss') cInputs.innerHTML = inp('cs-a','<i>a</i>','3') + inp('cs-b','<i>b</i>','4') + inp('cs-c','<i>c</i>','5');
+    else cInputs.innerHTML = inp('cs-b','<i>b</i>','3') + inp('cs-c','<i>c</i>','4') + inp('cs-A','∠<i>A</i> (°)','60');
+    cInputs.querySelectorAll('input').forEach(el => el.addEventListener('input', runCos));
+    runCos();
+  };
+  const runCos = () => {
+    const deg = r => `${(r*180/Math.PI).toFixed(2)}°`;
+    if (cMode === 'sss') {
+      const a = parseNum('cs-a', NaN), b = parseNum('cs-b', NaN), c = parseNum('cs-c', NaN);
+      if (!(a>0 && b>0 && c>0 && a+b>c && a+c>b && b+c>a)) {
+        cResult.innerHTML = row('输入错误', '<span style="color:var(--danger);">三边须为正数且满足两边之和大于第三边</span>');
+        return;
+      }
+      const cosA = (b*b+c*c-a*a)/(2*b*c), cosB = (a*a+c*c-b*b)/(2*a*c), cosC = (a*a+b*b-c*c)/(2*a*b);
+      const A = Math.acos(Math.max(-1,Math.min(1,cosA))), B = Math.acos(Math.max(-1,Math.min(1,cosB))), C = Math.acos(Math.max(-1,Math.min(1,cosC)));
+      const S = 0.5*b*c*Math.sin(A);
+      cResult.innerHTML =
+        row('∠A', `${deg(A)}`, `cosA = ${fmtN(cosA)}`) +
+        row('∠B', `${deg(B)}`, `cosB = ${fmtN(cosB)}`) +
+        row('∠C', `${deg(C)}`, `cosC = ${fmtN(cosC)}`) +
+        row('三角形面积 S', fmtN(S));
+    } else {
+      const b = parseNum('cs-b', NaN), c = parseNum('cs-c', NaN), Adeg = parseNum('cs-A', NaN);
+      if (!(b>0 && c>0 && Adeg>0 && Adeg<180)) {
+        cResult.innerHTML = row('输入错误', '<span style="color:var(--danger);">b、c 须 &gt; 0，∠A 须在 (0°, 180°)</span>');
+        return;
+      }
+      const A = Adeg * Math.PI / 180;
+      const a = Math.sqrt(Math.max(0, b*b + c*c - 2*b*c*Math.cos(A)));
+      const B = Math.acos(Math.max(-1,Math.min(1,(a*a+c*c-b*b)/(2*a*c))));
+      const C = Math.PI - A - B;
+      const S = 0.5*b*c*Math.sin(A);
+      cResult.innerHTML =
+        row('第三边 a', fmtN(a)) +
+        row('∠B / ∠C', `${deg(B)} / ${deg(C)}`) +
+        row('三角形面积 S', fmtN(S));
+    }
+  };
+  document.querySelectorAll('#cos-mode-seg [data-cmode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#cos-mode-seg [data-cmode]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      cMode = btn.dataset.cmode;
+      renderCosUI();
+    });
+  });
+  renderCosUI();
+
+  // 3. 排列组合
+  const bigFact = (n) => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+  const combRes = document.getElementById('comb-result');
+  const runComb = () => {
+    const n = parseInt(document.getElementById('comb-n').value, 10);
+    const m = parseInt(document.getElementById('comb-m').value, 10);
+    if (!Number.isInteger(n) || !Number.isInteger(m) || n < 0 || m < 0 || m > n || n > 170) {
+      combRes.innerHTML = row('输入错误', '<span style="color:var(--danger);">须满足 0 ≤ m ≤ n ≤ 170（整数）</span>');
+      return;
+    }
+    const fn = bigFact(n), fm = bigFact(m), fnm = bigFact(n - m);
+    const A = fn / fnm, C = A / fm;
+    const fmtBig = (b) => {
+      const s = b.toString();
+      return s.length > 24 ? `${s[0]}.${s.slice(1,6)}×10<sup>${s.length-1}</sup>` : s;
+    };
+    combRes.innerHTML =
+      row(`排列数 A(${n}, ${m})`, fmtBig(A)) +
+      row(`组合数 C(${n}, ${m})`, fmtBig(C)) +
+      row(`阶乘 ${n}! / ${m}!`, `${fmtBig(fn)} / ${fmtBig(fm)}`);
+  };
+  document.getElementById('comb-n').addEventListener('input', runComb);
+  document.getElementById('comb-m').addEventListener('input', runComb);
+  runComb();
+
+  // 4. 二项式定理
+  const binomRes = document.getElementById('binom-result');
+  const runBinom = () => {
+    const a = parseNum('binom-a', NaN), b = parseNum('binom-b', NaN);
+    const n = parseInt(document.getElementById('binom-n').value, 10);
+    const k = parseInt(document.getElementById('binom-k').value, 10);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isInteger(n) || n < 0 || n > 15) {
+      binomRes.innerHTML = row('输入错误', '<span style="color:var(--danger);">a、b 须为数值，n 为 0~15 的整数</span>');
+      return;
+    }
+    const fn = Number(bigFact(n));
+    const Cnk = (nn, kk) => Number(bigFact(nn) / (bigFact(kk) * bigFact(nn - kk)));
+    const terms = [];
+    for (let i = 0; i <= n; i++) {
+      const coef = Cnk(n, i) * Math.pow(a, n - i) * Math.pow(b, i);
+      if (Math.abs(coef) < 1e-12) continue;
+      const pow = n - i;
+      const xPart = pow === 0 ? '' : (pow === 1 ? '<i>x</i>' : `<i>x</i><sup>${pow}</sup>`);
+      const absC = Math.abs(coef);
+      const cStr = (pow > 0 && Math.abs(absC - 1) < 1e-12) ? '' : fmtN(absC);
+      if (terms.length === 0) terms.push(`${coef < 0 ? '−' : ''}${cStr}${xPart}`);
+      else terms.push(` ${coef < 0 ? '−' : '+'} ${cStr}${xPart}`);
+    }
+    let tkStr = '—';
+    if (Number.isInteger(k) && k >= 0 && k <= n) {
+      const tc = Cnk(n, k) * Math.pow(a, n - k) * Math.pow(b, k);
+      const pow = n - k;
+      const xPart = pow === 0 ? '' : (pow === 1 ? '<i>x</i>' : `<i>x</i><sup>${pow}</sup>`);
+      tkStr = `<i>T</i><sub>${k+1}</sub> = ${fmtN(tc)}${xPart}（系数 ${fmtN(tc)}，二项式系数 ${Cnk(n, k)}）`;
+    }
+    binomRes.innerHTML =
+      fullRow('展开式', terms.length ? terms.join('') : '0') +
+      fullRow(`指定第 k+1 项`, tkStr) +
+      row('各项系数和 (a+b)ⁿ', fmtN(Math.pow(a + b, n))) +
+      row('二项式系数和 2ⁿ', fmtN(Math.pow(2, n)));
+  };
+  ['binom-a','binom-b','binom-n','binom-k'].forEach(id => document.getElementById(id).addEventListener('input', runBinom));
+  runBinom();
 })();
 </script>
 </body>
