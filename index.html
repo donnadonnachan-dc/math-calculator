@@ -4868,6 +4868,18 @@ if ("serviceWorker" in navigator) {
     if (Math.abs(x) < 1e-10) return '0';
     const f = toFraction(x, 1000, 1e-9);
     if (f) return f.d === 1 ? `${f.n}` : fracHTML(f.n, f.d);
+    const fPi = toFraction(x / Math.PI, 120, 1e-8);
+    if (fPi) {
+      const nStr = fPi.n === 1 ? 'π' : (fPi.n === -1 ? '−π' : `${fPi.n}π`);
+      return fPi.d === 1 ? nStr : fracHTML(nStr, fPi.d);
+    }
+    const sqPi = Math.sqrt(Math.PI);
+    const fSqPi = toFraction(x / sqPi, 120, 1e-8);
+    if (fSqPi) {
+      const sym = sqrtHTML('π');
+      const nStr = fSqPi.n === 1 ? sym : (fSqPi.n === -1 ? `−${sym}` : `${fSqPi.n}${sym}`);
+      return fSqPi.d === 1 ? nStr : fracHTML(nStr, fSqPi.d);
+    }
     const rad = simplifyRadical(x);
     if (rad) return rad;
     return fmtDec3(x);
