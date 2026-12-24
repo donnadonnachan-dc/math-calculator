@@ -655,7 +655,7 @@
 
           <!-- 可折叠：分数/根式/指数/对数 自然数学小框框模板 -->
           <details class="collapsible" id="calc-tpl-details">
-            <summary>复杂计算<br><span style="font-size:11.5px;color:var(--text-muted);font-weight:400;">（分数 / k·<sup>n</sup>√x / a<sup>b</sup> / e<sup>x</sup> / log<sub>a</sub>）</span></summary>
+            <summary>复杂计算</summary>
             <div class="helper-box">
               <div class="helper-tabs" id="calc-helper-tabs">
                 <button class="helper-tab active" data-h="frac">分数 a/b</button>
@@ -758,7 +758,7 @@
 
         <!-- 可折叠：微积分自然数学小框框模板 -->
         <details class="collapsible" id="fx-tpl-details">
-          <summary>复杂计算<br><span style="font-size:11.5px;color:var(--text-muted);font-weight:400;">（分数 / 根式 / a<sup>x</sup> / e<sup>框</sup> / x<sup>n</sup> / log<sub>a</sub>）</span></summary>
+          <summary>复杂计算</summary>
           <div class="helper-box">
             <div class="helper-tabs" id="fx-helper-tabs">
               <button class="helper-tab active" data-h="frac">分数</button>
@@ -930,7 +930,7 @@
         <div class="geo-layout">
           <div class="card">
             <div class="section-title" style="margin-bottom:8px;">
-              <span id="coord-input-title">输入参数（支持小数/负数/分数/整数/根式/三角函数）</span>
+              <span id="coord-input-title">输入参数</span>
             </div>
             <div id="coord-inputs"></div>
             <details class="collapsible" id="coord-kbd-details" style="margin-top:8px;">
@@ -1130,25 +1130,25 @@
 
       <!-- 子栏 2：求通项公式方法总结 -->
       <div id="seq-term-panel" style="display:none;">
-        <!-- 智能特征识别 -->
-        <div class="card" style="margin-bottom:10px;">
-          <div class="section-title" style="margin-bottom:6px;">
-            <span>特征识别（点击示例直接填入或手动输入）</span>
+        <!-- 智能特征识别（伸缩模式） -->
+        <details class="collapsible" style="margin-bottom:10px;background:var(--surface);box-shadow:var(--shadow);">
+          <summary>特征识别</summary>
+          <div style="margin-top:8px;">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;" id="seq-detect-chips">
+              <button type="button" class="kbd-toggle" data-sample="a(n+1)-a(n)=2n+1" style="font-size:11.5px;">aₙ₊₁−aₙ=2n+1</button>
+              <button type="button" class="kbd-toggle" data-sample="a(n+1)/a(n)=(n+1)/n" style="font-size:11.5px;">aₙ₊₁/aₙ=(n+1)/n</button>
+              <button type="button" class="kbd-toggle" data-sample="a(n+1)=2a(n)+3" style="font-size:11.5px;">aₙ₊₁=2aₙ+3</button>
+              <button type="button" class="kbd-toggle" data-sample="a(n+1)=a(n)/(2a(n)+1)" style="font-size:11.5px;">分式递推</button>
+              <button type="button" class="kbd-toggle" data-sample="a(n+1)=a(n)^2" style="font-size:11.5px;">幂指数递推</button>
+              <button type="button" class="kbd-toggle" data-sample="Sn=n^2+2n" style="font-size:11.5px;">Sₙ=n²+2n</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="seq-detect-input" placeholder="输入格式：a(n+1)-a(n)=... / Sn=..." style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;">
+              <button type="button" class="kbd-toggle" id="run-seq-detect" style="font-weight:700;color:var(--primary);white-space:nowrap;">识别</button>
+            </div>
+            <div id="seq-detect-out" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
           </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;" id="seq-detect-chips">
-            <button type="button" class="kbd-toggle" data-sample="a(n+1)-a(n)=2n+1" style="font-size:11.5px;">aₙ₊₁−aₙ=2n+1</button>
-            <button type="button" class="kbd-toggle" data-sample="a(n+1)/a(n)=(n+1)/n" style="font-size:11.5px;">aₙ₊₁/aₙ=(n+1)/n</button>
-            <button type="button" class="kbd-toggle" data-sample="a(n+1)=2a(n)+3" style="font-size:11.5px;">aₙ₊₁=2aₙ+3</button>
-            <button type="button" class="kbd-toggle" data-sample="a(n+1)=a(n)/(2a(n)+1)" style="font-size:11.5px;">分式递推</button>
-            <button type="button" class="kbd-toggle" data-sample="a(n+1)=a(n)^2" style="font-size:11.5px;">幂指数递推</button>
-            <button type="button" class="kbd-toggle" data-sample="Sn=n^2+2n" style="font-size:11.5px;">Sₙ=n²+2n</button>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <input type="text" id="seq-detect-input" placeholder="输入格式：a(n+1)-a(n)=... / Sn=..." style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;">
-            <button type="button" class="kbd-toggle" id="run-seq-detect" style="font-weight:700;color:var(--primary);white-space:nowrap;">识别</button>
-          </div>
-          <div id="seq-detect-out" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
-        </div>
+        </details>
 
         <!-- 多方法点选切换 + 参数求解 -->
         <div class="card" style="margin-bottom:10px;">
@@ -1165,7 +1165,7 @@
             </div>
           </div>
           <div id="term-method-desc" class="math" style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;"></div>
-          <div id="term-method-inputs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;"></div>
+          <div id="term-method-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
           <button type="button" class="primary-btn" id="run-term-method" style="margin-top:10px;">求通项与第 n 项</button>
           <div id="term-method-out" class="math" style="margin-top:10px;font-size:14px;"></div>
         </div>
@@ -1204,25 +1204,25 @@
 
       <!-- 子栏 3：求前 n 项和方法总结 -->
       <div id="seq-sum-panel" style="display:none;">
-        <!-- 求和特征识别 -->
-        <div class="card" style="margin-bottom:10px;">
-          <div class="section-title" style="margin-bottom:6px;">
-            <span>特征识别（点击示例填入，可自行修改）</span>
+        <!-- 求和特征识别（伸缩模式） -->
+        <details class="collapsible" style="margin-bottom:10px;background:var(--surface);box-shadow:var(--shadow);">
+          <summary>特征识别</summary>
+          <div style="margin-top:8px;">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;" id="sum-detect-chips">
+              <button type="button" class="kbd-toggle" data-ssample="1/(n*(n+1))" style="font-size:11.5px;">1/[n(n+1)]</button>
+              <button type="button" class="kbd-toggle" data-ssample="1/((2n-1)*(2n+1))" style="font-size:11.5px;">1/[(2n−1)(2n+1)]</button>
+              <button type="button" class="kbd-toggle" data-ssample="1/(sqrt(n)+sqrt(n+1))" style="font-size:11.5px;">1/(√n+√(n+1))</button>
+              <button type="button" class="kbd-toggle" data-ssample="(2n-1)*2^(n-1)" style="font-size:11.5px;">(2n−1)·2ⁿ⁻¹</button>
+              <button type="button" class="kbd-toggle" data-ssample="2n-1+2^(n-1)" style="font-size:11.5px;">2n−1+2ⁿ⁻¹</button>
+              <button type="button" class="kbd-toggle" data-ssample="(-1)^n*n" style="font-size:11.5px;">(−1)ⁿ·n</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="sum-detect-input" placeholder="输入通项特征，如 1/(n*(n+1)) 或 (2n-1)*2^(n-1)" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;">
+              <button type="button" class="kbd-toggle" id="run-sum-detect" style="font-weight:700;color:var(--primary);white-space:nowrap;">识别</button>
+            </div>
+            <div id="sum-detect-out" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
           </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;" id="sum-detect-chips">
-            <button type="button" class="kbd-toggle" data-ssample="1/(n*(n+1))" style="font-size:11.5px;">1/[n(n+1)]</button>
-            <button type="button" class="kbd-toggle" data-ssample="1/((2n-1)*(2n+1))" style="font-size:11.5px;">1/[(2n−1)(2n+1)]</button>
-            <button type="button" class="kbd-toggle" data-ssample="1/(sqrt(n)+sqrt(n+1))" style="font-size:11.5px;">1/(√n+√(n+1))</button>
-            <button type="button" class="kbd-toggle" data-ssample="(2n-1)*2^(n-1)" style="font-size:11.5px;">(2n−1)·2ⁿ⁻¹</button>
-            <button type="button" class="kbd-toggle" data-ssample="2n-1+2^(n-1)" style="font-size:11.5px;">2n−1+2ⁿ⁻¹</button>
-            <button type="button" class="kbd-toggle" data-ssample="(-1)^n*n" style="font-size:11.5px;">(−1)ⁿ·n</button>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <input type="text" id="sum-detect-input" placeholder="输入通项特征，如 1/(n*(n+1)) 或 (2n-1)*2^(n-1)" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;">
-            <button type="button" class="kbd-toggle" id="run-sum-detect" style="font-weight:700;color:var(--primary);white-space:nowrap;">识别</button>
-          </div>
-          <div id="sum-detect-out" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
-        </div>
+        </details>
 
         <div class="card" style="margin-bottom:10px;">
           <div class="shape-rows" id="sum-method-grid" style="margin-bottom:10px;">
@@ -1238,7 +1238,7 @@
             </div>
           </div>
           <div id="sum-method-desc" class="math" style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;"></div>
-          <div id="sum-method-inputs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;"></div>
+          <div id="sum-method-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
           <div id="sum-method-preview" class="math" style="margin-top:8px;padding:7px 10px;background:var(--surface-alt);border-radius:8px;font-size:13.5px;color:var(--text);overflow-x:auto;white-space:nowrap;"></div>
           <button type="button" class="primary-btn" id="run-sum-method" style="margin-top:10px;">求 Sₙ 通项与前 n 项和</button>
           <div id="sum-method-out" class="math" style="margin-top:10px;font-size:14.5px;"></div>
@@ -3590,17 +3590,33 @@ if ("serviceWorker" in navigator) {
     return Number.isFinite(v) ? v : 0;
   }
 
+  function updateCoordEcho(vecId) {
+    const echo = inputsEl.querySelector(`[data-vececho="${vecId}"]`);
+    if (!echo) return;
+    const parts = [0, 1, 2].map(i => {
+      const inp = inputsEl.querySelector(`input[data-vec="${vecId}"][data-idx="${i}"]`);
+      const v = (inp ? inp.value.trim() : '') || '0';
+      return prettyExprHTML(v);
+    });
+    echo.innerHTML = `(${parts.join(', ')})`;
+  }
+
   function renderCoordInputs() {
     const cfg = COORD_CONFIGS[curCoord];
     resTitleEl.textContent = cfg.title;
     inputsEl.innerHTML = cfg.vectors.map(vec => `
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
-        <span style="min-width:74px;font-size:12.5px;font-weight:600;color:var(--text-muted);">${vec.label}</span>
-        <input type="text" data-vec="${vec.id}" data-idx="0" value="${vec.def[0]}" placeholder="x" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-align:center;font-size:13px;">
-        <input type="text" data-vec="${vec.id}" data-idx="1" value="${vec.def[1]}" placeholder="y" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-align:center;font-size:13px;">
-        <input type="text" data-vec="${vec.id}" data-idx="2" value="${vec.def[2]}" placeholder="z" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-align:center;font-size:13px;">
+      <div style="display:flex;align-items:center;gap:4px;margin-bottom:7px;flex-wrap:nowrap;overflow-x:auto;">
+        <span style="min-width:60px;font-size:12px;font-weight:600;color:var(--text-muted);flex-shrink:0;">${vec.label}</span>
+        <input type="text" data-vec="${vec.id}" data-idx="0" value="${vec.def[0]}" placeholder="x" style="width:44px;flex-shrink:0;padding:4px 5px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-align:center;font-size:12.5px;">
+        <input type="text" data-vec="${vec.id}" data-idx="1" value="${vec.def[1]}" placeholder="y" style="width:44px;flex-shrink:0;padding:4px 5px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-align:center;font-size:12.5px;">
+        <input type="text" data-vec="${vec.id}" data-idx="2" value="${vec.def[2]}" placeholder="z" style="width:44px;flex-shrink:0;padding:4px 5px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-align:center;font-size:12.5px;">
+        <span class="math" data-vececho="${vec.id}" style="margin-left:auto;padding-left:6px;font-size:12px;color:var(--primary);white-space:nowrap;flex-shrink:0;"></span>
       </div>
     `).join('');
+    cfg.vectors.forEach(vec => updateCoordEcho(vec.id));
+    inputsEl.querySelectorAll('input[data-vec]').forEach(inp => {
+      inp.addEventListener('input', () => updateCoordEcho(inp.dataset.vec));
+    });
   }
 
   function getVec(id) {
@@ -3790,6 +3806,7 @@ if ("serviceWorker" in navigator) {
         }
         target.focus();
       }
+      if (target.dataset.vec) updateCoordEcho(target.dataset.vec);
     });
   }
 
@@ -4051,12 +4068,15 @@ if ("serviceWorker" in navigator) {
     tmBtns.forEach(b => b.classList.toggle('active', b.dataset.tmethod === key));
     const cfg = TERM_METHODS[key];
     tmDesc.innerHTML = cfg.desc;
-    tmInputs.innerHTML = cfg.fields.map(f => `
-      <div class="field">
+    tmInputs.innerHTML = cfg.fields.map(f => {
+      const isExpr = f.id === 'tm-fn' || f.id === 'tm-sn';
+      const wrapStyle = isExpr ? 'flex:1;min-width:130px;' : 'width:54px;flex:0 0 54px;';
+      return `
+      <div class="field" style="${wrapStyle}">
         <label for="${f.id}">${f.label}</label>
-        <input type="${f.type}" id="${f.id}" value="${clearFields ? '' : f.val}" placeholder="${f.val}" ${f.type === 'number' ? 'min="1" step="1"' : ''}>
-      </div>
-    `).join('');
+        <input type="${f.type}" id="${f.id}" value="${clearFields ? '' : f.val}" placeholder="${f.val}" style="padding:5px 6px;font-size:12.5px;" ${f.type === 'number' ? 'min="1" step="1"' : ''}>
+      </div>`;
+    }).join('');
     tmOut.innerHTML = '';
   }
 
@@ -4376,12 +4396,15 @@ if ("serviceWorker" in navigator) {
     smBtns.forEach(b => b.classList.toggle('active', b.dataset.smethod === key));
     const cfg = SUM_METHODS[key];
     smDesc.innerHTML = cfg.desc;
-    smInputs.innerHTML = cfg.fields.map(f => `
-      <div class="field">
+    smInputs.innerHTML = cfg.fields.map(f => {
+      const isExpr = f.id === 'sm-fn';
+      const wrapStyle = isExpr ? 'flex:1;min-width:140px;' : 'width:52px;flex:0 0 52px;';
+      return `
+      <div class="field" style="${wrapStyle}">
         <label for="${f.id}">${f.label}</label>
-        <input type="${f.type}" id="${f.id}" value="${clearFields ? '' : f.val}" placeholder="${f.val}" ${f.type === 'number' ? 'min="1" step="1"' : ''}>
-      </div>
-    `).join('');
+        <input type="${f.type}" id="${f.id}" value="${clearFields ? '' : f.val}" placeholder="${f.val}" style="padding:5px 6px;font-size:12.5px;" ${f.type === 'number' ? 'min="1" step="1"' : ''}>
+      </div>`;
+    }).join('');
     smInputs.querySelectorAll('input').forEach(inp => inp.addEventListener('input', renderSumPreview));
     renderSumPreview();
     smOut.innerHTML = '';
