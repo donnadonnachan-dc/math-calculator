@@ -1052,12 +1052,12 @@
                 <label for="seq-n">项数 n</label>
                 <input type="number" id="seq-n" value="10" min="1" step="1" style="padding:4px 5px;font-size:12.5px;text-align:center;">
               </div>
-              <div class="field" style="width:60px;flex:0 0 60px;">
-                <label for="seq-m">片段起点 m</label>
+              <div class="field" style="width:54px;flex:0 0 54px;">
+                <label for="seq-m">起项 m</label>
                 <input type="number" id="seq-m" value="3" min="1" step="1" style="padding:4px 5px;font-size:12.5px;text-align:center;">
               </div>
-              <div class="field" style="width:60px;flex:0 0 60px;">
-                <label for="seq-k">片段终点 k</label>
+              <div class="field" style="width:54px;flex:0 0 54px;">
+                <label for="seq-k">止项 k</label>
                 <input type="number" id="seq-k" value="6" min="1" step="1" style="padding:4px 5px;font-size:12.5px;text-align:center;">
               </div>
             </div>
@@ -1164,7 +1164,7 @@
               <button type="button" class="shape-btn" data-tmethod="sn">Sₙ−aₙ 转换</button>
             </div>
           </div>
-          <div id="term-method-desc" class="math" style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;"></div>
+          <div id="term-method-desc" class="math" style="font-size:12.5px;color:var(--text-muted);margin:4px 0 12px;padding:7px 10px;background:var(--surface-alt);border-left:3px solid var(--primary);border-radius:6px;line-height:1.5;"></div>
           <div id="term-method-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
           <button type="button" class="primary-btn" id="run-term-method" style="margin-top:10px;">求通项与第 n 项</button>
           <div id="term-method-out" class="math" style="margin-top:10px;font-size:14px;"></div>
@@ -1237,7 +1237,7 @@
               <button type="button" class="shape-btn" data-smethod="custom">自定义 ∑f(n)</button>
             </div>
           </div>
-          <div id="sum-method-desc" class="math" style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;"></div>
+          <div id="sum-method-desc" class="math" style="font-size:12.5px;color:var(--text-muted);margin:4px 0 12px;padding:7px 10px;background:var(--surface-alt);border-left:3px solid var(--primary);border-radius:6px;line-height:1.5;"></div>
           <div id="sum-method-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
           <div id="sum-method-preview" class="math" style="margin-top:8px;padding:7px 10px;background:var(--surface-alt);border-radius:8px;font-size:13.5px;color:var(--text);overflow-x:auto;white-space:nowrap;"></div>
           <button type="button" class="primary-btn" id="run-sum-method" style="margin-top:10px;">求 Sₙ 通项与前 n 项和</button>
@@ -3935,7 +3935,6 @@ if ("serviceWorker" in navigator) {
         card('求和公式 S<sub>n</sub>', sumFormula) +
         card(`第 ${n} 项 a<sub>${n}</sub>`, fmtVal(an)) +
         card(`前 ${n} 项和 S<sub>${n}</sub>`, fmtVal(Sn)) +
-        card(`等差中项 (a<sub>${m}</sub>, a<sub>${k}</sub>)`, fmtVal(mean)) +
         card(`片段和 S<sub>${m}~${k}</sub>`, fmtVal(segSum), `共 ${segLen} 项`);
       propsEl.innerHTML = `
         <div class="step-line math">• <b>通项公式</b>：<i>a</i><sub><i>n</i></sub> = <i>a</i><sub>1</sub> + (<i>n</i>−1)<i>d</i></div>
@@ -3948,8 +3947,6 @@ if ("serviceWorker" in navigator) {
       const ak = a1 * Math.pow(step, k - 1);
       const segLen = k - m + 1;
       const segSum = Math.abs(step - 1) < 1e-12 ? segLen * am : am * (1 - Math.pow(step, segLen)) / (1 - step);
-      const prod = am * ak;
-      const meanHTML = prod >= 0 ? `±${fmtVal(Math.sqrt(prod))}` : '无实数等比中项';
       const qBase = Number.isInteger(step) && step > 0 ? `${step}` : `(${fmtVal(step)})`;
       const gpSumFormula = Math.abs(step - 1) < 1e-12
         ? `${Math.abs(a1 - 1) < 1e-9 ? '' : (Math.abs(a1 + 1) < 1e-9 ? '−' : fmtVal(a1))}<i>n</i>`
@@ -3959,7 +3956,6 @@ if ("serviceWorker" in navigator) {
         card('求和公式 S<sub>n</sub>', gpSumFormula) +
         card(`第 ${n} 项 a<sub>${n}</sub>`, fmtVal(an)) +
         card(`前 ${n} 项和 S<sub>${n}</sub>`, fmtVal(Sn)) +
-        card(`等比中项 (a<sub>${m}</sub>, a<sub>${k}</sub>)`, meanHTML) +
         card(`片段和 S<sub>${m}~${k}</sub>`, fmtVal(segSum), `共 ${segLen} 项`);
       propsEl.innerHTML = `
         <div class="step-line math">• <b>通项公式</b>：<i>a</i><sub><i>n</i></sub> = <i>a</i><sub>1</sub>·<i>q</i><sup><i>n</i>−1</sup></div>
@@ -4177,6 +4173,13 @@ if ("serviceWorker" in navigator) {
     return null;
   }
 
+  function seqOutRow(label, content) {
+    return `<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:5px;">
+      <span style="min-width:64px;font-size:12.5px;color:var(--text-muted);font-weight:600;flex-shrink:0;">${label}</span>
+      <span style="overflow-x:auto;white-space:nowrap;">${content}</span>
+    </div>`;
+  }
+
   document.getElementById('run-term-method').addEventListener('click', () => {
     const n = Math.max(1, Math.round(parseFloat(document.getElementById('tm-n')?.value) || 1));
     if (curTermMethod === 'add') {
@@ -4196,9 +4199,9 @@ if ("serviceWorker" in navigator) {
         const c2 = dd1 / 2;
         const c1 = d1 - 3 * c2;
         const c0 = vals[0] - c2 - c1;
-        formulaLine = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${formatPolyN(c2, c1, c0)}</b></div>`;
+        formulaLine = seqOutRow('通项公式', `<i>a</i><sub><i>n</i></sub> = <b>${formatPolyN(c2, c1, c0)}</b>`);
       }
-      tmOut.innerHTML = `${formulaLine}<i>a</i><sub>${n}</sub> = <b>${fmtVal(anVal)}</b> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtDec3(anVal)})</span>`;
+      tmOut.innerHTML = formulaLine + seqOutRow(`第 ${n} 项`, `<i>a</i><sub>${n}</sub> = <b>${fmtVal(anVal)}</b> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtDec3(anVal)})</span>`);
     } else if (curTermMethod === 'mul') {
       const a1 = evalExpression(document.getElementById('tm-a1').value || '1');
       const fn = document.getElementById('tm-fn').value || '1';
@@ -4206,9 +4209,9 @@ if ("serviceWorker" in navigator) {
       for (let i = 1; i < n; i++) cur *= evalWithN(fn, i);
       const simp = simplifyMulFormula(a1, fn);
       const formulaLine = simp
-        ? `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${simp}</b></div>`
-        : `<div style="margin-bottom:4px;">前4项：${[1,2,3,4].map(k => { let t=a1; for(let j=1;j<k;j++) t*=evalWithN(fn,j); return fmtVal(t); }).join(', ')}</div>`;
-      tmOut.innerHTML = `${formulaLine}<i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtDec3(cur)})</span>`;
+        ? seqOutRow('通项公式', `<i>a</i><sub><i>n</i></sub> = <b>${simp}</b>`)
+        : seqOutRow('前 4 项', `${[1,2,3,4].map(k => { let t=a1; for(let j=1;j<k;j++) t*=evalWithN(fn,j); return fmtVal(t); }).join(', ')}`);
+      tmOut.innerHTML = formulaLine + seqOutRow(`第 ${n} 项`, `<i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtDec3(cur)})</span>`);
     } else if (curTermMethod === 'linear') {
       const a1 = evalExpression(document.getElementById('tm-a1').value || '0');
       const p = evalExpression(document.getElementById('tm-p').value || '0');
@@ -4216,12 +4219,12 @@ if ("serviceWorker" in navigator) {
       let cur = a1;
       for (let i = 1; i < n; i++) cur = p * cur + q;
       if (Math.abs(p - 1) < 1e-12) {
-        tmOut.innerHTML = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${formatPolyN(0, q, a1 - q)}</b></div><i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b>（等差数列）`;
+        tmOut.innerHTML = seqOutRow('通项公式', `<i>a</i><sub><i>n</i></sub> = <b>${formatPolyN(0, q, a1 - q)}</b>`) + seqOutRow(`第 ${n} 项`, `<i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b> <span style="font-size:12px;color:var(--text-muted);">（等差数列）</span>`);
       } else {
         const lam = q / (p - 1);
         const c = a1 + lam;
         const tail = Math.abs(lam) < 1e-9 ? '' : (lam > 0 ? ` − ${fmtVal(lam)}` : ` + ${fmtVal(-lam)}`);
-        tmOut.innerHTML = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${formatCoeffPow(c, p, -1)}${tail}</b></div><i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b>`;
+        tmOut.innerHTML = seqOutRow('通项公式', `<i>a</i><sub><i>n</i></sub> = <b>${formatCoeffPow(c, p, -1)}${tail}</b>`) + seqOutRow(`第 ${n} 项`, `<i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b>`);
       }
     } else if (curTermMethod === 'recip') {
       const a1 = evalExpression(document.getElementById('tm-a1').value || '1');
@@ -4235,11 +4238,11 @@ if ("serviceWorker" in navigator) {
         const dRec = B / A;
         const b0 = 1 / a1 - dRec;
         const den = formatPolyN(0, dRec, b0);
-        formulaLine = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${fracHTML('1', den)}</b></div>`;
+        formulaLine = seqOutRow('通项公式', `<i>a</i><sub><i>n</i></sub> = <b>${fracHTML('1', den)}</b>`);
       } else {
-        formulaLine = `<div style="margin-bottom:4px;">换元提示：令 <i>b</i><sub><i>n</i></sub> = 1/<i>a</i><sub><i>n</i></sub>，则 <i>b</i><sub><i>n</i>+1</sub> = ${fmtVal(C/A)}<i>b</i><sub><i>n</i></sub> + ${fmtVal(B/A)}</div>`;
+        formulaLine = seqOutRow('换元提示', `令 <i>b</i><sub><i>n</i></sub> = 1/<i>a</i><sub><i>n</i></sub>，则 <i>b</i><sub><i>n</i>+1</sub> = ${fmtVal(C/A)}<i>b</i><sub><i>n</i></sub> + ${fmtVal(B/A)}`);
       }
-      tmOut.innerHTML = `${formulaLine}<i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b>`;
+      tmOut.innerHTML = formulaLine + seqOutRow(`第 ${n} 项`, `<i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b>`);
     } else if (curTermMethod === 'log') {
       const a1 = evalExpression(document.getElementById('tm-a1').value || '2');
       const k = evalExpression(document.getElementById('tm-k').value || '1');
@@ -4248,11 +4251,11 @@ if ("serviceWorker" in navigator) {
       for (let i = 1; i < n; i++) cur = k * Math.pow(cur, p);
       let formulaLine = '';
       if (Math.abs(k - 1) < 1e-9 && a1 > 0) {
-        formulaLine = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${fmtVal(a1)}<sup>(${fmtVal(p)})<sup><i>n</i>−1</sup></sup></b></div>`;
+        formulaLine = seqOutRow('通项公式', `<i>a</i><sub><i>n</i></sub> = <b>${fmtVal(a1)}<sup>(${fmtVal(p)})<sup><i>n</i>−1</sup></sup></b>`);
       } else {
-        formulaLine = `<div style="margin-bottom:4px;">换元提示：ln<i>a</i><sub><i>n</i>+1</sub> = ${fmtVal(p)}ln<i>a</i><sub><i>n</i></sub> + ln(${fmtVal(k)})</div>`;
+        formulaLine = seqOutRow('换元提示', `ln<i>a</i><sub><i>n</i>+1</sub> = ${fmtVal(p)}ln<i>a</i><sub><i>n</i></sub> + ln(${fmtVal(k)})`);
       }
-      tmOut.innerHTML = `${formulaLine}<i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b>`;
+      tmOut.innerHTML = formulaLine + seqOutRow(`第 ${n} 项`, `<i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b>`);
     } else if (curTermMethod === 'sn') {
       const expr = document.getElementById('tm-sn').value || '0';
       const s0 = evalWithN(expr, 0);
@@ -4270,15 +4273,15 @@ if ("serviceWorker" in navigator) {
         const c0 = a2 - 2 * d;
         const expr2 = formatPolyN(0, d, c0);
         if (Math.abs(s0) < 1e-9) {
-          formulaLine = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${expr2}</b>（<i>n</i>≥1）</div>`;
+          formulaLine = seqOutRow('通项公式', `<i>a</i><sub><i>n</i></sub> = <b>${expr2}</b>（<i>n</i>≥1）`);
         } else {
-          formulaLine = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <span class="sys-brace"><span class="brace-char">{</span><span class="brace-body"><span>${fmtVal(s1)}（<i>n</i>=1）</span><span>${expr2}（<i>n</i>≥2）</span></span></span></div>`;
+          formulaLine = seqOutRow('通项公式', `<i>a</i><sub><i>n</i></sub> = <span class="sys-brace"><span class="brace-char">{</span><span class="brace-body"><span>${fmtVal(s1)}（<i>n</i>=1）</span><span>${expr2}（<i>n</i>≥2）</span></span></span>`);
         }
       }
       const note = Math.abs(s0) < 1e-9
         ? '✅ S(0)=0，<i>n</i>=1 与 <i>n</i>≥2 可合并为同一通项'
         : '⚠ S(0)≠0，<i>n</i>=1 不符合 <i>n</i>≥2 表达式，须写成分段形式';
-      tmOut.innerHTML = `${formulaLine}<i>a</i><sub>${n}</sub> = <b>${fmtVal(an)}</b><br><span style="font-size:12px;color:var(--text-muted);">${note}</span>`;
+      tmOut.innerHTML = formulaLine + seqOutRow(`第 ${n} 项`, `<i>a</i><sub>${n}</sub> = <b>${fmtVal(an)}</b>`) + `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${note}</div>`;
     }
   });
 
@@ -4550,8 +4553,9 @@ if ("serviceWorker" in navigator) {
       const rad = simplifyRadical(sum);
       if (rad) extra = `<div style="font-size:12px;color:var(--text-muted);margin-top:3px;">精确根式：${rad}</div>`;
     }
-    const fLine = formulaHTML ? `<div style="margin-bottom:4px;overflow-x:auto;white-space:nowrap;">${formulaHTML}</div>` : '';
-    smOut.innerHTML = `${fLine}<i>S</i><sub>${n}</sub> = <b>${fmtVal(sum)}</b> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtDec3(sum)})</span>${extra}`;
+    const fLine = formulaHTML ? seqOutRow('求和公式', `<b>${formulaHTML}</b>`) : '';
+    const vLine = seqOutRow(`前 ${n} 项和`, `<i>S</i><sub>${n}</sub> = <b>${fmtVal(sum)}</b> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtDec3(sum)})</span>`);
+    smOut.innerHTML = `${fLine}${vLine}${extra}`;
   });
 })();
 </script>
