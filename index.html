@@ -490,17 +490,18 @@
     display: inline-flex; flex-direction: column; gap: 3px; text-align: left;
   }
   /* 建系法公式速查：每条公式独立成行且不从等号中间折断 */
-  .coord-formula-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .coord-formula-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
   .coord-formula-card {
     background: var(--surface-alt); border: none; border-left: 3px solid var(--primary);
-    border-radius: 6px; padding: 8px 10px; overflow-x: auto;
+    border-radius: 6px; padding: 10px 12px; overflow-x: auto;
   }
   .coord-formula-line {
-    white-space: nowrap; font-size: 13.5px; line-height: 1.6;
+    white-space: nowrap; font-size: 13.5px; line-height: 2.05;
   }
   .coord-formula-note {
-    font-size: 11.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.45;
+    font-size: 11.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.75;
   }
+  .step-line { line-height: 1.95; }
 
   .geo-layout { display: grid; grid-template-columns: 1fr; gap: 12px; }
   .geo-top-row {
@@ -1298,8 +1299,28 @@
               </div>
             </div>
             <div id="conic-std-axis-wrap" style="margin-bottom:10px;display:none;"></div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">直接法（已知参数求方程与性质）</div>
             <div id="conic-std-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
             <button type="button" class="primary-btn" id="run-conic-std" style="margin-top:10px;">立即计算</button>
+
+            <!-- 间接法（双条件反推标准方程） -->
+            <details class="collapsible" id="conic-ind-details" style="margin-top:10px;">
+              <summary>间接法<br><span style="font-size:11px;color:var(--text-muted);font-weight:400;">（离心率+点 / 焦点+点 / 斜率+点 / 两点）</span></summary>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);white-space:nowrap;">条件组合</span>
+                  <select id="ci-type" style="flex:1;padding:5px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;">
+                    <option value="ep">离心率 e + 曲线上一点 P(x₀,y₀)</option>
+                    <option value="cp">半焦距 c + 曲线上一点 P(x₀,y₀)</option>
+                    <option value="sp">渐近线斜率 b/a + 点 P（双曲线）</option>
+                    <option value="pp">曲线上两点 P₁, P₂</option>
+                  </select>
+                </div>
+                <div id="ci-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
+                <button type="button" class="primary-btn" id="run-conic-ind">反推标准方程</button>
+                <div id="ci-msg" class="math" style="font-size:12px;color:var(--text-muted);line-height:1.6;"></div>
+              </div>
+            </details>
           </div>
           <div class="card">
             <div class="section-title">
@@ -1328,13 +1349,18 @@
                 <button type="button" class="shape-btn" data-lccurve="hyperbola">双曲线</button>
                 <button type="button" class="shape-btn" data-lccurve="parabola">抛物线</button>
               </div>
+              <div class="shape-row" id="lc-form-grid">
+                <span class="row-label">形式：</span>
+                <button type="button" class="shape-btn active" data-lcform="general">一般方程</button>
+                <button type="button" class="shape-btn" data-lcform="point">过定点方程</button>
+              </div>
               <div class="shape-row" id="lc-line-grid">
                 <span class="row-label">直线：</span>
                 <button type="button" class="shape-btn active" data-lcline="ykxm">y = kx + m</button>
                 <button type="button" class="shape-btn" data-lcline="xmyt">x = my + t</button>
               </div>
             </div>
-            <div id="lc-eq-preview" class="math" style="margin:6px 0 10px;padding:8px 10px;background:var(--surface-alt);border-left:3px solid var(--primary);border-radius:6px;font-size:13px;overflow-x:auto;white-space:nowrap;"></div>
+            <div id="lc-eq-preview" class="math" style="margin:6px 0 10px;padding:9px 11px;background:var(--surface-alt);border-left:3px solid var(--primary);border-radius:6px;font-size:13.5px;line-height:1.95;overflow-x:auto;white-space:nowrap;"></div>
             <div id="lc-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
             <button type="button" class="primary-btn" id="run-lc" style="margin-top:10px;">联立求解</button>
           </div>
@@ -1348,6 +1374,37 @@
           </div>
         </div>
       </div>
+
+      <!-- 圆锥曲线常见二级结论 -->
+      <details class="collapsible" style="margin-top:12px;background:var(--surface);box-shadow:var(--shadow);">
+        <summary>圆锥曲线常见二级结论速查</summary>
+        <div class="coord-formula-list">
+          <div class="coord-formula-card">
+            <div class="coord-formula-line math"><b>焦点三角形面积</b>：椭圆 <i>S</i> = <i>b</i><sup>2</sup>·tan<span class="frac"><span class="num">θ</span><span class="den">2</span></span>　；　双曲线 <i>S</i> = <i>b</i><sup>2</sup>·cot<span class="frac"><span class="num">θ</span><span class="den">2</span></span></div>
+            <div class="coord-formula-note">θ = ∠F₁PF₂ 为焦点三角形顶角。</div>
+          </div>
+          <div class="coord-formula-card">
+            <div class="coord-formula-line math"><b>焦半径公式</b>（椭圆左/右）：|<i>PF</i><sub>1</sub>| = <i>a</i> + <i>ex</i><sub>0</sub>　，　|<i>PF</i><sub>2</sub>| = <i>a</i> − <i>ex</i><sub>0</sub></div>
+            <div class="coord-formula-note">抛物线 <i>y</i>²=2<i>px</i> 上点 <i>P</i>(<i>x</i>₀, <i>y</i>₀) 到焦点距离：|<i>PF</i>| = <i>x</i><sub>0</sub> + <span class="frac"><span class="num"><i>p</i></span><span class="den">2</span></span>。</div>
+          </div>
+          <div class="coord-formula-card">
+            <div class="coord-formula-line math"><b>点差法（中点弦）</b>：椭圆 <i>k</i><sub><i>AB</i></sub>·<i>k</i><sub><i>OM</i></sub> = −<span class="frac"><span class="num"><i>b</i><sup>2</sup></span><span class="den"><i>a</i><sup>2</sup></span></span>　；　双曲线 <i>k</i><sub><i>AB</i></sub>·<i>k</i><sub><i>OM</i></sub> = <span class="frac"><span class="num"><i>b</i><sup>2</sup></span><span class="den"><i>a</i><sup>2</sup></span></span></div>
+            <div class="coord-formula-note">M 为弦 AB 中点，O 为原点；抛物线 <i>y</i>²=2<i>px</i> 中点弦：<i>k</i><sub><i>AB</i></sub> = <span class="frac"><span class="num"><i>p</i></span><span class="den"><i>y</i><sub><i>M</i></sub></span></span>。</div>
+          </div>
+          <div class="coord-formula-card">
+            <div class="coord-formula-line math"><b>切线方程</b>（点 <i>P</i>(<i>x</i>₀, <i>y</i>₀) 在曲线上）：<span class="frac"><span class="num"><i>x</i><sub>0</sub><i>x</i></span><span class="den"><i>a</i><sup>2</sup></span></span> ± <span class="frac"><span class="num"><i>y</i><sub>0</sub><i>y</i></span><span class="den"><i>b</i><sup>2</sup></span></span> = 1</div>
+            <div class="coord-formula-note">抛物线 <i>y</i>²=2<i>px</i> 在点 <i>P</i> 处的切线：<i>y</i><sub>0</sub><i>y</i> = <i>p</i>(<i>x</i> + <i>x</i><sub>0</sub>)；圆 <i>x</i>²+<i>y</i>²=<i>r</i>²：<i>x</i><sub>0</sub><i>x</i> + <i>y</i><sub>0</sub><i>y</i> = <i>r</i>²。</div>
+          </div>
+          <div class="coord-formula-card">
+            <div class="coord-formula-line math"><b>抛物线焦点弦</b>：|<i>AB</i>| = <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> + <i>p</i> = <span class="frac"><span class="num">2<i>p</i></span><span class="den">sin<sup>2</sup>α</span></span></div>
+            <div class="coord-formula-note">α 为倾斜角；且 <span class="frac"><span class="num">1</span><span class="den">|<i>AF</i>|</span></span> + <span class="frac"><span class="num">1</span><span class="den">|<i>BF</i>|</span></span> = <span class="frac"><span class="num">2</span><span class="den"><i>p</i></span></span>，<i>x</i><sub>1</sub><i>x</i><sub>2</sub> = <span class="frac"><span class="num"><i>p</i><sup>2</sup></span><span class="den">4</span></span>，<i>y</i><sub>1</sub><i>y</i><sub>2</sub> = −<i>p</i><sup>2</sup>。</div>
+          </div>
+          <div class="coord-formula-card">
+            <div class="coord-formula-line math"><b>双曲线焦点到渐近线距离</b> = <i>b</i>　；　<b>通径长</b> = <span class="frac"><span class="num">2<i>b</i><sup>2</sup></span><span class="den"><i>a</i></span></span>（抛物线 2<i>p</i>）</div>
+            <div class="coord-formula-note">渐近线方程：<i>x</i> 轴焦点为 <i>y</i> = ±<span class="frac"><span class="num"><i>b</i></span><span class="den"><i>a</i></span></span><i>x</i>，<i>y</i> 轴焦点为 <i>y</i> = ±<span class="frac"><span class="num"><i>a</i></span><span class="den"><i>b</i></span></span><i>x</i>。</div>
+          </div>
+        </div>
+      </details>
     </section>
   </main>
 </div>
@@ -4681,12 +4738,19 @@ if ("serviceWorker" in navigator) {
   });
 
   function row(label, valHTML, sub = '') {
-    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--border);">
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);line-height:1.9;">
       <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;white-space:nowrap;">${label}</span>
       <span style="text-align:right;overflow-x:auto;">
         <span class="math" style="font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;">${valHTML}</span>
         ${sub ? `<span style="font-size:11px;color:var(--text-muted);margin-left:5px;">(${sub})</span>` : ''}
       </span>
+    </div>`;
+  }
+
+  function fullRow(label, valHTML) {
+    return `<div style="padding:8px 2px;border-bottom:1px solid var(--border);">
+      <div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:4px;">${label}</div>
+      <div class="math" style="font-size:14px;font-weight:700;color:var(--text);line-height:2.0;overflow-x:auto;white-space:nowrap;">${valHTML}</div>
     </div>`;
   }
 
@@ -4859,9 +4923,100 @@ if ("serviceWorker" in navigator) {
   renderStdInputs();
   runStdConic();
 
+  // ---------- 间接法（双条件反推标准方程） ----------
+  const ciType = document.getElementById('ci-type');
+  const ciInputs = document.getElementById('ci-inputs');
+  const ciMsg = document.getElementById('ci-msg');
+
+  function renderCiInputs() {
+    const t = ciType.value;
+    const f = (id, label, val) => `<div class="field" style="width:58px;flex:0 0 58px;"><label for="${id}">${label}</label><input type="text" id="${id}" value="${val}" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`;
+    if (t === 'ep') ciInputs.innerHTML = f('ci-e', '离心率 e', '0.6') + f('ci-x', 'x₀', '5') + f('ci-y', 'y₀', '0');
+    else if (t === 'cp') ciInputs.innerHTML = f('ci-c', '半焦距 c', '4') + f('ci-x', 'x₀', '5') + f('ci-y', 'y₀', '0');
+    else if (t === 'sp') ciInputs.innerHTML = f('ci-s', '斜率 b/a', '4/3') + f('ci-x', 'x₀', '3') + f('ci-y', 'y₀', '0');
+    else ciInputs.innerHTML = f('ci-x1', 'x₁', '5') + f('ci-y1', 'y₁', '0') + f('ci-x2', 'x₂', '0') + f('ci-y2', 'y₂', '3');
+    ciMsg.innerHTML = '';
+  }
+  ciType.addEventListener('change', renderCiInputs);
+  renderCiInputs();
+
+  document.getElementById('run-conic-ind').addEventListener('click', () => {
+    const t = ciType.value;
+    if (curCType === 'circle' || curCType === 'parabola') {
+      ciMsg.innerHTML = '当前曲线请使用上方「直接法」输入参数求解；「间接法」主要用于椭圆与双曲线。';
+      return;
+    }
+    let a2 = NaN, b2 = NaN;
+    if (t === 'ep') {
+      const e = parseField('ci-e'), x0 = parseField('ci-x'), y0 = parseField('ci-y');
+      if (![e, x0, y0].every(Number.isFinite) || e <= 0) { ciMsg.textContent = '请输入有效数值（e > 0）'; return; }
+      if (curCType === 'ellipse') {
+        if (e >= 1) { ciMsg.textContent = '椭圆离心率须满足 0 < e < 1'; return; }
+        const ratio = 1 - e * e; // b^2 / a^2
+        a2 = curAxis === 'x' ? x0 * x0 + (y0 * y0) / ratio : y0 * y0 + (x0 * x0) / ratio;
+        b2 = a2 * ratio;
+      } else {
+        if (e <= 1) { ciMsg.textContent = '双曲线离心率须满足 e > 1'; return; }
+        const ratio = e * e - 1; // b^2 / a^2
+        a2 = curAxis === 'x' ? x0 * x0 - (y0 * y0) / ratio : y0 * y0 - (x0 * x0) / ratio;
+        b2 = a2 * ratio;
+      }
+    } else if (t === 'cp') {
+      const c = parseField('ci-c'), x0 = parseField('ci-x'), y0 = parseField('ci-y');
+      if (![c, x0, y0].every(Number.isFinite) || c <= 0) { ciMsg.textContent = '请输入有效数值（c > 0）'; return; }
+      const c2 = c * c, u = curAxis === 'x' ? x0 * x0 : y0 * y0, v = curAxis === 'x' ? y0 * y0 : x0 * x0;
+      if (curCType === 'ellipse') {
+        const S = u + v + c2;
+        const disc = S * S - 4 * u * c2;
+        if (disc < 0) { ciMsg.textContent = '无实数解，请检查点坐标与 c'; return; }
+        a2 = (S + Math.sqrt(disc)) / 2;
+        b2 = a2 - c2;
+      } else {
+        const B = -(u + v + c2);
+        const disc = B * B - 4 * u * c2;
+        if (disc < 0) { ciMsg.textContent = '无实数解，请检查点坐标与 c'; return; }
+        a2 = (-B - Math.sqrt(disc)) / 2;
+        b2 = c2 - a2;
+      }
+    } else if (t === 'sp') {
+      const s = parseField('ci-s'), x0 = parseField('ci-x'), y0 = parseField('ci-y');
+      if (curCType !== 'hyperbola') { ciMsg.textContent = '渐近线斜率条件仅适用于双曲线'; return; }
+      if (![s, x0, y0].every(Number.isFinite) || s <= 0) { ciMsg.textContent = '请输入有效斜率（> 0）'; return; }
+      const s2 = s * s;
+      a2 = curAxis === 'x' ? x0 * x0 - (y0 * y0) / s2 : y0 * y0 - (x0 * x0) / s2;
+      b2 = a2 * s2;
+    } else {
+      const x1 = parseField('ci-x1'), y1 = parseField('ci-y1'), x2 = parseField('ci-x2'), y2 = parseField('ci-y2');
+      if (![x1, y1, x2, y2].every(Number.isFinite)) { ciMsg.textContent = '请输入两点坐标'; return; }
+      const X1 = x1 * x1, Y1 = y1 * y1, X2 = x2 * x2, Y2 = y2 * y2;
+      const det = X1 * Y2 - X2 * Y1;
+      if (Math.abs(det) < 1e-10) { ciMsg.textContent = '两点对称或无法唯一确定方程'; return; }
+      const p = (Y2 - Y1) / det; // coeff of x^2
+      const q = (X1 - X2) / det; // coeff of y^2
+      if (curCType === 'ellipse') {
+        if (p <= 0 || q <= 0) { ciMsg.textContent = '两点不在同一标准椭圆上'; return; }
+        a2 = curAxis === 'x' ? 1 / p : 1 / q;
+        b2 = curAxis === 'x' ? 1 / q : 1 / p;
+      } else {
+        a2 = curAxis === 'x' ? 1 / p : 1 / q;
+        b2 = curAxis === 'x' ? -1 / q : -1 / p;
+      }
+    }
+    if (!Number.isFinite(a2) || !Number.isFinite(b2) || a2 <= 0 || b2 <= 0) {
+      ciMsg.textContent = '计算得到非法参数（a²≤0 或 b²≤0），请检查输入条件。';
+      return;
+    }
+    const aVal = Math.sqrt(a2), bVal = Math.sqrt(b2);
+    document.getElementById('cs-a').value = fmtDec3(aVal);
+    document.getElementById('cs-b').value = fmtDec3(bVal);
+    runStdConic();
+    ciMsg.innerHTML = `✅ 已反推：<i>a</i> ≈ ${fmtExact(aVal)}，<i>b</i> ≈ ${fmtExact(bVal)}（已同步至右侧结果）`;
+  });
+
   // ---------- 子栏 2：直线联立圆锥曲线 ----------
   let lcMode = 'param';
   let lcCurve = 'ellipse';
+  let lcForm = 'general';
   let lcLine = 'ykxm';
   const lcPreview = document.getElementById('lc-eq-preview');
   const lcInputs = document.getElementById('lc-inputs');
@@ -4874,24 +5029,32 @@ if ("serviceWorker" in navigator) {
       : (lcCurve === 'hyperbola'
         ? `${fracHTML('<i>x</i><sup>2</sup>', '<i>a</i><sup>2</sup>')} − ${fracHTML('<i>y</i><sup>2</sup>', '<i>b</i><sup>2</sup>')} = 1`
         : '<i>y</i><sup>2</sup> = 2<i>px</i>');
-    const lineEq = lcLine === 'ykxm' ? '<i>y</i> = <i>kx</i> + <i>m</i>' : '<i>x</i> = <i>my</i> + <i>t</i>';
+    const lineEq = lcForm === 'general'
+      ? (lcLine === 'ykxm' ? '<i>y</i> = <i>kx</i> + <i>m</i>' : '<i>x</i> = <i>my</i> + <i>t</i>')
+      : (lcLine === 'ykxm' ? '<i>y</i> − <i>y</i><sub>0</sub> = <i>k</i>(<i>x</i> − <i>x</i><sub>0</sub>)' : '<i>x</i> − <i>x</i><sub>0</sub> = <i>m</i>(<i>y</i> − <i>y</i><sub>0</sub>)');
     lcPreview.innerHTML = `<span class="sys-brace"><span class="brace-char">{</span><span class="brace-body"><span>${curveEq}</span><span>${lineEq}</span></span></span>`;
 
     if (lcMode === 'param') {
       lcInputs.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">当前为「参数模式」，点击下方按钮直接输出代数联立模板、Δ 与韦达定理。</div>';
     } else {
-      const curveFields = lcCurve === 'parabola'
-        ? `<div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-p">p</label><input type="text" id="lc-p" value="2" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`
-        : `<div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-a">a</label><input type="text" id="lc-a" value="2" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>
-           <div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-b">b</label><input type="text" id="lc-b" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`;
-      const lineFields = lcLine === 'ykxm'
-        ? `<div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-k">k</label><input type="text" id="lc-k" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>
-           <div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-m">m</label><input type="text" id="lc-m" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`
-        : `<div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-m">m</label><input type="text" id="lc-m" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>
-           <div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-t">t</label><input type="text" id="lc-t" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`;
+      const f = (id, label, val) => `<div class="field" style="width:52px;flex:0 0 52px;"><label for="${id}">${label}</label><input type="text" id="${id}" value="${val}" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`;
+      const curveFields = lcCurve === 'parabola' ? f('lc-p', 'p', '2') : f('lc-a', 'a', '2') + f('lc-b', 'b', '1');
+      const lineFields = lcForm === 'general'
+        ? (lcLine === 'ykxm' ? f('lc-k', 'k', '1') + f('lc-m', 'm', '1') : f('lc-m', 'm', '1') + f('lc-t', 't', '1'))
+        : (lcLine === 'ykxm' ? f('lc-k', 'k', '1') + f('lc-x0', 'x₀', '0') + f('lc-y0', 'y₀', '1') : f('lc-m', 'm', '1') + f('lc-x0', 'x₀', '1') + f('lc-y0', 'y₀', '0'));
       lcInputs.innerHTML = curveFields + lineFields;
     }
   }
+
+  document.querySelectorAll('#lc-form-grid [data-lcform]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#lc-form-grid [data-lcform]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      lcForm = btn.dataset.lcform;
+      renderLcUI();
+      runLineConic();
+    });
+  });
 
   function runLineConic() {
     const vName = lcLine === 'ykxm' ? 'x' : 'y';
@@ -4937,8 +5100,8 @@ if ("serviceWorker" in navigator) {
         stepNote = '① 横截式 <i>x=my+t</i> 代入抛物线后二次项系数恒为 1，计算最简洁，无需讨论斜率不存在。';
       }
       lcMetrics.innerHTML =
-        row('联立方程', eq) +
-        row('判别式 Δ', delta) +
+        fullRow('联立方程', eq) +
+        fullRow('判别式 Δ', delta) +
         row(`韦达和 ${vName}₁+${vName}₂`, vietaSum) +
         row(`韦达积 ${vName}₁${vName}₂`, vietaProd) +
         row(`常用转换 |${vName}₁−${vName}₂|`, `√[(<i>${vName}</i><sub>1</sub>+<i>${vName}</i><sub>2</sub>)<sup>2</sup> − 4<i>${vName}</i><sub>1</sub><i>${vName}</i><sub>2</sub>]`) +
@@ -4948,6 +5111,18 @@ if ("serviceWorker" in navigator) {
     }
 
     // ---------- 赋值模式 ----------
+    const getLineM = () => {
+      if (lcForm === 'general') return parseField('lc-m');
+      const k = parseField('lc-k'), x0 = parseField('lc-x0'), y0 = parseField('lc-y0');
+      if (![k, x0, y0].every(Number.isFinite)) return NaN;
+      return y0 - k * x0;
+    };
+    const getLineT = () => {
+      if (lcForm === 'general') return parseField('lc-t');
+      const m = parseField('lc-m'), x0 = parseField('lc-x0'), y0 = parseField('lc-y0');
+      if (![m, x0, y0].every(Number.isFinite)) return NaN;
+      return x0 - m * y0;
+    };
     let A, B, C, slopeVal = 0;
     if (lcCurve === 'parabola') {
       const p = parseField('lc-p');
@@ -4956,12 +5131,12 @@ if ("serviceWorker" in navigator) {
         lcSteps.innerHTML = ''; return;
       }
       if (lcLine === 'ykxm') {
-        const k = parseField('lc-k'), m = parseField('lc-m');
-        if (![k, m].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 k、m 数值</span>'); lcSteps.innerHTML = ''; return; }
+        const k = parseField('lc-k'), m = getLineM();
+        if (![k, m].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查直线参数</span>'); lcSteps.innerHTML = ''; return; }
         A = k * k; B = 2 * k * m - 2 * p; C = m * m; slopeVal = k;
       } else {
-        const m = parseField('lc-m'), t = parseField('lc-t');
-        if (![m, t].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 m、t 数值</span>'); lcSteps.innerHTML = ''; return; }
+        const m = parseField('lc-m'), t = getLineT();
+        if (![m, t].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查直线参数</span>'); lcSteps.innerHTML = ''; return; }
         A = 1; B = -2 * p * m; C = -2 * p * t; slopeVal = m;
       }
     } else {
@@ -4971,14 +5146,14 @@ if ("serviceWorker" in navigator) {
         lcSteps.innerHTML = ''; return;
       }
       if (lcLine === 'ykxm') {
-        const k = parseField('lc-k'), m = parseField('lc-m');
-        if (![k, m].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 k、m 数值</span>'); lcSteps.innerHTML = ''; return; }
+        const k = parseField('lc-k'), m = getLineM();
+        if (![k, m].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查直线参数</span>'); lcSteps.innerHTML = ''; return; }
         slopeVal = k;
         if (lcCurve === 'ellipse') { A = b*b + a*a*k*k; B = 2*a*a*k*m; C = a*a*(m*m - b*b); }
         else { A = b*b - a*a*k*k; B = -2*a*a*k*m; C = -a*a*(m*m + b*b); }
       } else {
-        const m = parseField('lc-m'), t = parseField('lc-t');
-        if (![m, t].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 m、t 数值</span>'); lcSteps.innerHTML = ''; return; }
+        const m = parseField('lc-m'), t = getLineT();
+        if (![m, t].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查直线参数</span>'); lcSteps.innerHTML = ''; return; }
         slopeVal = m;
         if (lcCurve === 'ellipse') { A = a*a + b*b*m*m; B = 2*b*b*m*t; C = b*b*(t*t - a*a); }
         else { A = b*b*m*m - a*a; B = 2*b*b*m*t; C = b*b*(t*t - a*a); }
@@ -4988,7 +5163,7 @@ if ("serviceWorker" in navigator) {
     const eqStr = `${fmtExact(A)}<i>${vName}</i><sup>2</sup> ${B >= 0 ? '+' : '−'} ${fmtExact(Math.abs(B))}<i>${vName}</i> ${C >= 0 ? '+' : '−'} ${fmtExact(Math.abs(C))} = 0`;
     if (Math.abs(A) < 1e-12) {
       const root = Math.abs(B) < 1e-12 ? '无解 / 重合' : `${vName} = ${fmtExact(-C / B)}`;
-      lcMetrics.innerHTML = row('退化方程', `${fmtExact(B)}<i>${vName}</i> ${C >= 0 ? '+' : '−'} ${fmtExact(Math.abs(C))} = 0`) + row('交点坐标', root);
+      lcMetrics.innerHTML = fullRow('退化方程', `${fmtExact(B)}<i>${vName}</i> ${C >= 0 ? '+' : '−'} ${fmtExact(Math.abs(C))} = 0`) + row('交点坐标', root);
       lcSteps.innerHTML = '<div class="step-line">二次项系数 A = 0（直线平行于渐近线或抛物线对称轴），仅有一个交点。</div>';
       return;
     }
@@ -4998,7 +5173,7 @@ if ("serviceWorker" in navigator) {
     const sqSum = sum * sum - 2 * prod;
     const rel = D > 1e-9 ? '相交（2个不同交点）' : (Math.abs(D) <= 1e-9 ? '相切（1个交点）' : '相离（无实交点）');
     let rowsHTML =
-      row('整理方程', eqStr) +
+      fullRow('整理方程', eqStr) +
       row('判别式 Δ = B²−4AC', fmtExact(D), rel) +
       row(`韦达和 ${vName}₁+${vName}₂`, fmtExact(sum), `≈ ${fmtDec3(sum)}`) +
       row(`韦达积 ${vName}₁${vName}₂`, fmtExact(prod), `≈ ${fmtDec3(prod)}`) +
