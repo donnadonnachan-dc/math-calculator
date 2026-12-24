@@ -1322,34 +1322,38 @@
       <div id="conic-line-panel" style="display:none;">
         <div class="geo-layout">
           <div class="card">
-            <div class="section-title" style="margin-bottom:8px;">
-              <span>联立配置</span>
-              <div class="pill-toggle">
-                <button type="button" class="pill-btn active" data-lmode="param">参数模式</button>
-                <button type="button" class="pill-btn" data-lmode="value">赋值模式</button>
+            <details class="collapsible" open>
+              <summary style="font-size:14px;font-weight:700;">联立方程</summary>
+              <div style="margin-top:8px;">
+                <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+                  <div class="pill-toggle">
+                    <button type="button" class="pill-btn active" data-lmode="param">参数模式</button>
+                    <button type="button" class="pill-btn" data-lmode="value">赋值模式</button>
+                  </div>
+                </div>
+                <div class="shape-rows" style="margin-bottom:8px;">
+                  <div class="shape-row" id="lc-curve-grid">
+                    <span class="row-label">曲线：</span>
+                    <button type="button" class="shape-btn active" data-lccurve="ellipse">椭圆</button>
+                    <button type="button" class="shape-btn" data-lccurve="hyperbola">双曲线</button>
+                    <button type="button" class="shape-btn" data-lccurve="parabola">抛物线</button>
+                  </div>
+                  <div class="shape-row" id="lc-form-grid">
+                    <span class="row-label">形式：</span>
+                    <button type="button" class="shape-btn active" data-lcform="general">一般方程</button>
+                    <button type="button" class="shape-btn" data-lcform="point">过定点方程</button>
+                  </div>
+                  <div class="shape-row" id="lc-line-grid">
+                    <span class="row-label">直线：</span>
+                    <button type="button" class="shape-btn active" data-lcline="ykxm">y = kx + m</button>
+                    <button type="button" class="shape-btn" data-lcline="xmyt">x = my + t</button>
+                  </div>
+                </div>
+                <div id="lc-eq-preview" class="math" style="margin:6px 0 10px;padding:9px 11px;background:var(--surface-alt);border-left:3px solid var(--primary);border-radius:6px;font-size:13.5px;line-height:1.95;overflow-x:auto;white-space:nowrap;"></div>
+                <div id="lc-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
+                <button type="button" class="primary-btn" id="run-lc" style="margin-top:10px;">联立求解</button>
               </div>
-            </div>
-            <div class="shape-rows" style="margin-bottom:8px;">
-              <div class="shape-row" id="lc-curve-grid">
-                <span class="row-label">曲线：</span>
-                <button type="button" class="shape-btn active" data-lccurve="ellipse">椭圆</button>
-                <button type="button" class="shape-btn" data-lccurve="hyperbola">双曲线</button>
-                <button type="button" class="shape-btn" data-lccurve="parabola">抛物线</button>
-              </div>
-              <div class="shape-row" id="lc-form-grid">
-                <span class="row-label">形式：</span>
-                <button type="button" class="shape-btn active" data-lcform="general">一般方程</button>
-                <button type="button" class="shape-btn" data-lcform="point">过定点方程</button>
-              </div>
-              <div class="shape-row" id="lc-line-grid">
-                <span class="row-label">直线：</span>
-                <button type="button" class="shape-btn active" data-lcline="ykxm">y = kx + m</button>
-                <button type="button" class="shape-btn" data-lcline="xmyt">x = my + t</button>
-              </div>
-            </div>
-            <div id="lc-eq-preview" class="math" style="margin:6px 0 10px;padding:9px 11px;background:var(--surface-alt);border-left:3px solid var(--primary);border-radius:6px;font-size:13.5px;line-height:1.95;overflow-x:auto;white-space:nowrap;"></div>
-            <div id="lc-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
-            <button type="button" class="primary-btn" id="run-lc" style="margin-top:10px;">联立求解</button>
+            </details>
           </div>
 
           <div class="card">
@@ -4789,9 +4793,9 @@ if ("serviceWorker" in navigator) {
 
   const COMBO_OPTS = {
     circle: [
-      { v: 'c3p', label: '三点定圆（条件① P₁、条件② P₂、条件③ P₃）' },
-      { v: 'ccr', label: '圆心 + 半径（条件① 圆心、条件② 半径）' },
-      { v: 'ccp', label: '圆心 + 圆上一点（条件① 圆心、条件② 点 P）' }
+      { v: 'c3p', label: '三点定圆' },
+      { v: 'ccr', label: '圆心 + 半径' },
+      { v: 'ccp', label: '圆心 + 圆上一点' }
     ],
     ellipse: [
       { v: 'ep', label: '离心率 e + 点 P' },
@@ -5197,8 +5201,8 @@ if ("serviceWorker" in navigator) {
         fullRow('判别式 Δ', delta) +
         row(`韦达和 ${vName}₁+${vName}₂`, vietaSum) +
         row(`韦达积 ${vName}₁${vName}₂`, vietaProd) +
-        row(`常用转换 |${vName}₁−${vName}₂|`, `√[(<i>${vName}</i><sub>1</sub>+<i>${vName}</i><sub>2</sub>)<sup>2</sup> − 4<i>${vName}</i><sub>1</sub><i>${vName}</i><sub>2</sub>]`) +
-        row('弦长公式 |AB|', `√(1+<i>${slopeSym}</i><sup>2</sup>)·|<i>${vName}</i><sub>1</sub>−<i>${vName}</i><sub>2</sub>|`);
+        row(`常用转换 |${vName}₁−${vName}₂|`, sqrtHTML(`(<i>${vName}</i><sub>1</sub>+<i>${vName}</i><sub>2</sub>)<sup>2</sup> − 4<i>${vName}</i><sub>1</sub><i>${vName}</i><sub>2</sub>`)) +
+        row('弦长公式 |AB|', `${sqrtHTML(`1+<i>${slopeSym}</i><sup>2</sup>`)}·|<i>${vName}</i><sub>1</sub>−<i>${vName}</i><sub>2</sub>|`);
       lcSteps.innerHTML = `<div class="step-line math">${stepNote}</div><div class="step-line math">• 常用转换：<i>${vName}</i><sub>1</sub><sup>2</sup>+<i>${vName}</i><sub>2</sub><sup>2</sup> = (<i>${vName}</i><sub>1</sub>+<i>${vName}</i><sub>2</sub>)<sup>2</sup>−2<i>${vName}</i><sub>1</sub><i>${vName}</i><sub>2</sub>；1/<i>${vName}</i><sub>1</sub>+1/<i>${vName}</i><sub>2</sub> = (<i>${vName}</i><sub>1</sub>+<i>${vName}</i><sub>2</sub>)/(<i>${vName}</i><sub>1</sub><i>${vName}</i><sub>2</sub>)。</div>`;
       return;
     }
@@ -5276,7 +5280,7 @@ if ("serviceWorker" in navigator) {
       const dPos = Math.max(0, D);
       const diff = Math.sqrt(dPos) / Math.abs(A);
       const chord = Math.sqrt(1 + slopeVal * slopeVal) * diff;
-      rowsHTML += row(`|${vName}₁−${vName}₂| = √Δ/|A|`, fmtExact(diff), `≈ ${fmtDec3(diff)}`);
+      rowsHTML += row(`|${vName}₁−${vName}₂| = ${fracHTML(sqrtHTML('Δ'), '|A|')}`, fmtExact(diff), `≈ ${fmtDec3(diff)}`);
       rowsHTML += row('弦长 |AB|', fmtExact(chord), `≈ ${fmtDec3(chord)}`);
     }
     lcMetrics.innerHTML = rowsHTML;
