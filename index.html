@@ -1067,27 +1067,35 @@
             <details class="collapsible" style="margin-top:10px;">
               <summary>两个条件反算<br><span style="font-size:11px;color:var(--text-muted);font-weight:400;">（如 S₅、a₁+a₂ 或 S₅、S₇，支持等差数列）</span></summary>
               <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;background:var(--surface-alt);border-radius:8px;">
-                  <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">条件①</span>
-                  <select id="inv-t1" style="padding:5px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;">
-                    <option value="S">Sₙ 前n项和</option>
-                    <option value="a">aₙ 第n项</option>
-                    <option value="sum2">aᵢ+aⱼ 两项和</option>
-                  </select>
-                  <span id="inv-expr1" class="math" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;"></span>
-                  <span class="math" style="font-weight:700;">=</span>
-                  <input type="text" id="inv-v1" value="25" placeholder="值" style="width:68px;padding:5px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;text-align:center;">
+                <div style="display:flex;flex-direction:column;gap:6px;padding:7px 9px;background:var(--surface-alt);border-radius:8px;">
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">条件①</span>
+                    <select id="inv-t1" style="padding:5px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;">
+                      <option value="S">Sₙ 前n项和</option>
+                      <option value="a">aₙ 第n项</option>
+                      <option value="sum2">aᵢ+aⱼ 两项和</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;padding-left:22px;">
+                    <span id="inv-expr1" class="math" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;"></span>
+                    <span class="math" style="font-weight:700;">=</span>
+                    <input type="text" id="inv-v1" value="25" placeholder="值" style="width:72px;padding:5px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;text-align:center;">
+                  </div>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;background:var(--surface-alt);border-radius:8px;">
-                  <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">条件②</span>
-                  <select id="inv-t2" style="padding:5px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;">
-                    <option value="S">Sₙ 前n项和</option>
-                    <option value="a">aₙ 第n项</option>
-                    <option value="sum2" selected>aᵢ+aⱼ 两项和</option>
-                  </select>
-                  <span id="inv-expr2" class="math" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;"></span>
-                  <span class="math" style="font-weight:700;">=</span>
-                  <input type="text" id="inv-v2" value="4" placeholder="值" style="width:68px;padding:5px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;text-align:center;">
+                <div style="display:flex;flex-direction:column;gap:6px;padding:7px 9px;background:var(--surface-alt);border-radius:8px;">
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">条件②</span>
+                    <select id="inv-t2" style="padding:5px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;">
+                      <option value="S">Sₙ 前n项和</option>
+                      <option value="a">aₙ 第n项</option>
+                      <option value="sum2" selected>aᵢ+aⱼ 两项和</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;padding-left:22px;">
+                    <span id="inv-expr2" class="math" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;"></span>
+                    <span class="math" style="font-weight:700;">=</span>
+                    <input type="text" id="inv-v2" value="4" placeholder="值" style="width:72px;padding:5px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;text-align:center;">
+                  </div>
                 </div>
                 <button type="button" class="primary-btn" id="run-seq-inv" style="margin-top:2px;">反算 a₁ 和 d 并同步计算</button>
                 <div id="seq-inv-msg" style="font-size:12px;color:var(--text-muted);"></div>
@@ -1196,6 +1204,26 @@
 
       <!-- 子栏 3：求前 n 项和方法总结 -->
       <div id="seq-sum-panel" style="display:none;">
+        <!-- 求和特征识别 -->
+        <div class="card" style="margin-bottom:10px;">
+          <div class="section-title" style="margin-bottom:6px;">
+            <span>特征识别（点击示例填入，可自行修改）</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;" id="sum-detect-chips">
+            <button type="button" class="kbd-toggle" data-ssample="1/(n*(n+1))" style="font-size:11.5px;">1/[n(n+1)]</button>
+            <button type="button" class="kbd-toggle" data-ssample="1/((2n-1)*(2n+1))" style="font-size:11.5px;">1/[(2n−1)(2n+1)]</button>
+            <button type="button" class="kbd-toggle" data-ssample="1/(sqrt(n)+sqrt(n+1))" style="font-size:11.5px;">1/(√n+√(n+1))</button>
+            <button type="button" class="kbd-toggle" data-ssample="(2n-1)*2^(n-1)" style="font-size:11.5px;">(2n−1)·2ⁿ⁻¹</button>
+            <button type="button" class="kbd-toggle" data-ssample="2n-1+2^(n-1)" style="font-size:11.5px;">2n−1+2ⁿ⁻¹</button>
+            <button type="button" class="kbd-toggle" data-ssample="(-1)^n*n" style="font-size:11.5px;">(−1)ⁿ·n</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="sum-detect-input" placeholder="输入通项特征，如 1/(n*(n+1)) 或 (2n-1)*2^(n-1)" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;">
+            <button type="button" class="kbd-toggle" id="run-sum-detect" style="font-weight:700;color:var(--primary);white-space:nowrap;">识别</button>
+          </div>
+          <div id="sum-detect-out" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
+        </div>
+
         <div class="card" style="margin-bottom:10px;">
           <div class="shape-rows" id="sum-method-grid" style="margin-bottom:10px;">
             <div class="shape-row">
@@ -1211,7 +1239,8 @@
           </div>
           <div id="sum-method-desc" class="math" style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;"></div>
           <div id="sum-method-inputs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;"></div>
-          <button type="button" class="primary-btn" id="run-sum-method" style="margin-top:10px;">计算前 n 项和 Sₙ</button>
+          <div id="sum-method-preview" class="math" style="margin-top:8px;padding:7px 10px;background:var(--surface-alt);border-radius:8px;font-size:13.5px;color:var(--text);overflow-x:auto;white-space:nowrap;"></div>
+          <button type="button" class="primary-btn" id="run-sum-method" style="margin-top:10px;">求 Sₙ 通项与前 n 项和</button>
           <div id="sum-method-out" class="math" style="margin-top:10px;font-size:14.5px;"></div>
         </div>
         <details class="collapsible" style="background:var(--surface);box-shadow:var(--shadow);">
@@ -3842,9 +3871,17 @@ if ("serviceWorker" in navigator) {
       const segSum = segLen * (am + ak) / 2;
       const mean = (am + ak) / 2;
       const c0 = a1 - step;
-      const termStr = `${fmtVal(step)}<i>n</i>${c0 === 0 ? '' : (c0 > 0 ? ' + ' + fmtVal(c0) : ' − ' + fmtVal(-c0))}`;
+      const dTerm = Math.abs(step) < 1e-9 ? '' : (Math.abs(step - 1) < 1e-9 ? '<i>n</i>' : (Math.abs(step + 1) < 1e-9 ? '−<i>n</i>' : `${fmtVal(step)}<i>n</i>`));
+      const termStr = dTerm
+        ? `${dTerm}${Math.abs(c0) < 1e-9 ? '' : (c0 > 0 ? ' + ' + fmtVal(c0) : ' − ' + fmtVal(-c0))}`
+        : fmtVal(c0);
       const A = step / 2, B = a1 - step / 2;
-      const sumFormula = `${fmtVal(A)}<i>n</i><sup>2</sup>${B === 0 ? '' : (B > 0 ? ' + ' + fmtVal(B) + '<i>n</i>' : ' − ' + fmtVal(-B) + '<i>n</i>')}`;
+      const aTerm = Math.abs(A) < 1e-9 ? '' : (Math.abs(A - 1) < 1e-9 ? '<i>n</i><sup>2</sup>' : (Math.abs(A + 1) < 1e-9 ? '−<i>n</i><sup>2</sup>' : `${fmtVal(A)}<i>n</i><sup>2</sup>`));
+      const bAbs = Math.abs(B);
+      const bNum = Math.abs(bAbs - 1) < 1e-9 ? '' : fmtVal(bAbs);
+      const sumFormula = aTerm
+        ? `${aTerm}${bAbs < 1e-9 ? '' : (B > 0 ? ' + ' + bNum + '<i>n</i>' : ' − ' + bNum + '<i>n</i>')}`
+        : (bAbs < 1e-9 ? '0' : `${B < 0 ? '−' : ''}${bNum}<i>n</i>`);
       metricsEl.innerHTML =
         card('通项公式 a<sub>n</sub>', termStr) +
         card('求和公式 S<sub>n</sub>', sumFormula) +
@@ -4008,7 +4045,7 @@ if ("serviceWorker" in navigator) {
   const tmOut = document.getElementById('term-method-out');
   const tmBtns = document.querySelectorAll('#term-method-grid [data-tmethod]');
 
-  function selectTermMethod(key) {
+  function selectTermMethod(key, clearFields = false) {
     if (!TERM_METHODS[key]) return;
     curTermMethod = key;
     tmBtns.forEach(b => b.classList.toggle('active', b.dataset.tmethod === key));
@@ -4017,14 +4054,14 @@ if ("serviceWorker" in navigator) {
     tmInputs.innerHTML = cfg.fields.map(f => `
       <div class="field">
         <label for="${f.id}">${f.label}</label>
-        <input type="${f.type}" id="${f.id}" value="${f.val}" ${f.type === 'number' ? 'min="1" step="1"' : ''}>
+        <input type="${f.type}" id="${f.id}" value="${clearFields ? '' : f.val}" placeholder="${f.val}" ${f.type === 'number' ? 'min="1" step="1"' : ''}>
       </div>
     `).join('');
     tmOut.innerHTML = '';
   }
 
-  tmBtns.forEach(btn => btn.addEventListener('click', () => selectTermMethod(btn.dataset.tmethod)));
-  selectTermMethod('add');
+  tmBtns.forEach(btn => btn.addEventListener('click', () => selectTermMethod(btn.dataset.tmethod, false)));
+  selectTermMethod('add', false);
 
   function evalWithN(expr, nVal) {
     return evalExpression(expr, { n: nVal });
@@ -4046,6 +4083,48 @@ if ("serviceWorker" in navigator) {
     return parts.length ? parts.join('') : '0';
   }
 
+  function simplifyMulFormula(a1, fn) {
+    const s = fn.trim().replace(/\s+/g, '');
+    const cStr = Math.abs(a1 - 1) < 1e-9 ? '' : (Math.abs(a1 + 1) < 1e-9 ? '−' : `${fmtVal(a1)}`);
+    // (n+1)/n -> a1*n
+    if (/^\(n\+1\)\/n$/.test(s)) return `${cStr}<i>n</i>`;
+    // n/(n+1) -> a1/n
+    if (/^n\/\(n\+1\)$/.test(s)) return fracHTML(fmtVal(a1), '<i>n</i>');
+    // (n+k)/n for small integer k
+    let m = s.match(/^\(n\+(\d+)\)\/n$/);
+    if (m) {
+      const k = parseInt(m[1], 10);
+      const numParts = [];
+      for (let j = 0; j < k; j++) numParts.push(`(<i>n</i>+${j})`);
+      let fact = 1; for (let j = 2; j <= k; j++) fact *= j;
+      return fracHTML(`${cStr}${numParts.join('')}`, `${fact}`);
+    }
+    // (2n+1)/(2n-1) -> a1*(2n-1)
+    if (/^\(2\*?n\+1\)\/\(2\*?n[-−]1\)$/.test(s)) return `${cStr}(2<i>n</i>−1)`;
+    // (2n-1)/(2n+1) -> a1/(2n-1)
+    if (/^\(2\*?n[-−]1\)\/\(2\*?n\+1\)$/.test(s)) return fracHTML(fmtVal(a1), '2<i>n</i>−1');
+    // (n+a)/(n+a-1) -> a1*(n+a-1)/a
+    m = s.match(/^\(n\+(\d+)\)\/\(n\+(\d+)\)$/);
+    if (m) {
+      const u = parseInt(m[1], 10), v = parseInt(m[2], 10);
+      if (u === v + 1) return fracHTML(`${cStr}(<i>n</i>+${v})`, `${v + 1}`);
+      if (v === u + 1) return fracHTML(`${fmtVal(a1 * u)}`, `<i>n</i>+${u}`);
+    }
+    // constant ratio q -> a1 * q^(n-1)
+    const q = evalExpression(s);
+    if (Number.isFinite(q) && !/n/i.test(s)) {
+      return `${Math.abs(a1 - 1) < 1e-9 ? '' : fmtVal(a1) + '·'}(${fmtVal(q)})<sup><i>n</i>−1</sup>`;
+    }
+    // linear / polynomial fallback check via ratios
+    const v1 = a1, v2 = v1 * evalWithN(s, 1), v3 = v2 * evalWithN(s, 2), v4 = v3 * evalWithN(s, 3);
+    const d1 = v2 - v1, d2 = v3 - v2, d3 = v4 - v3;
+    if (Math.abs((d2 - d1) - (d3 - d2)) < 1e-7) {
+      const c2 = (d2 - d1) / 2, c1 = d1 - 3 * c2, c0 = v1 - c2 - c1;
+      return formatPolyN(c2, c1, c0);
+    }
+    return null;
+  }
+
   document.getElementById('run-term-method').addEventListener('click', () => {
     const n = Math.max(1, Math.round(parseFloat(document.getElementById('tm-n')?.value) || 1));
     if (curTermMethod === 'add') {
@@ -4058,7 +4137,6 @@ if ("serviceWorker" in navigator) {
         vals.push(cur);
       }
       const anVal = vals[n - 1];
-      // 若为常数或一次/二次多项式累加，自动拟合通项公式 a_n = c2*n^2 + c1*n + c0
       let formulaLine = '';
       const d1 = vals[1] - vals[0], d2 = vals[2] - vals[1], d3 = vals[3] - vals[2];
       const dd1 = d2 - d1, dd2 = d3 - d2;
@@ -4074,11 +4152,10 @@ if ("serviceWorker" in navigator) {
       const fn = document.getElementById('tm-fn').value || '1';
       let cur = a1;
       for (let i = 1; i < n; i++) cur *= evalWithN(fn, i);
-      const cleanFn = fn.trim().replace(/\s+/g, '');
-      let formulaLine = '';
-      if (/^\(n\+1\)\/n$/.test(cleanFn)) formulaLine = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${fmtVal(a1)}<i>n</i></b></div>`;
-      else if (/^n\/\(n\+1\)$/.test(cleanFn)) formulaLine = `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${fracHTML(fmtVal(a1), '<i>n</i>')}</b></div>`;
-      else formulaLine = `<div style="margin-bottom:4px;">通项形式：<i>a</i><sub><i>n</i></sub> = ${fmtVal(a1)}·∏<sub><i>k</i>=1</sub><sup><i>n</i>−1</sup>(${fn})</div>`;
+      const simp = simplifyMulFormula(a1, fn);
+      const formulaLine = simp
+        ? `<div style="margin-bottom:4px;">通项公式：<i>a</i><sub><i>n</i></sub> = <b>${simp}</b></div>`
+        : `<div style="margin-bottom:4px;">前4项：${[1,2,3,4].map(k => { let t=a1; for(let j=1;j<k;j++) t*=evalWithN(fn,j); return fmtVal(t); }).join(', ')}</div>`;
       tmOut.innerHTML = `${formulaLine}<i>a</i><sub>${n}</sub> = <b>${fmtVal(cur)}</b> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtDec3(cur)})</span>`;
     } else if (curTermMethod === 'linear') {
       const a1 = evalExpression(document.getElementById('tm-a1').value || '0');
@@ -4153,7 +4230,7 @@ if ("serviceWorker" in navigator) {
     }
   });
 
-  // 智能特征识别：示例按钮一键填入 + 规则识别
+  // 智能特征识别：示例按钮一键填入 + 跳转后默认清空数据
   document.getElementById('seq-detect-chips')?.addEventListener('click', e => {
     const btn = e.target.closest('button[data-sample]');
     if (!btn) return;
@@ -4180,17 +4257,17 @@ if ("serviceWorker" in navigator) {
       match = 'linear'; reason = '检测到线性递推 aₙ₊₁=p·aₙ+q → 建议使用「待定系数构造」';
     }
     if (match) {
-      selectTermMethod(match);
-      out.innerHTML = `✅ ${reason}（已自动切换至对应面板）`;
+      selectTermMethod(match, true);
+      out.innerHTML = `✅ ${reason}（已切换并清空输入框，请填入你的参数）`;
     } else {
       out.textContent = '未识别出标准形式，推荐直接点击上方示例按钮查看格式。';
     }
   });
 
-  // 求前 n 项和：6 类方法切换 + 参数求解
+  // 求前 n 项和：特征识别 + 实时公式预览 + 6 类方法 + Sₙ 通项公式
   const SUM_METHODS = {
     telesc: {
-      desc: '<b>裂项相消</b>：∑ 1 / [(<i>a</i>·<i>n</i> + <i>b</i>)(<i>a</i>·<i>n</i> + <i>b</i> + <i>k</i>·<i>a</i>)]（如 a=1,b=0,k=1 即 1/[n(n+1)]；a=2,b=−1,k=1 即 1/[(2n−1)(2n+1)]）',
+      desc: '<b>裂项相消</b>：∑ 1 / [(<i>a</i><i>n</i> + <i>b</i>)(<i>a</i><i>n</i> + <i>b</i> + <i>k</i><i>a</i>)]',
       fields: [
         { id: 'sm-a', label: 'a', val: '1', type: 'text' },
         { id: 'sm-b', label: 'b', val: '0', type: 'text' },
@@ -4199,7 +4276,7 @@ if ("serviceWorker" in navigator) {
       ]
     },
     agp: {
-      desc: '<b>错位相减</b>（等差×等比）：∑ (<i>a</i>·<i>n</i> + <i>b</i>)·<i>q</i><sup><i>n</i>−1</sup>',
+      desc: '<b>错位相减</b>（等差×等比）：∑ (<i>a</i><i>n</i> + <i>b</i>)·<i>q</i><sup><i>n</i>−1</sup>',
       fields: [
         { id: 'sm-a', label: 'a', val: '1', type: 'text' },
         { id: 'sm-b', label: 'b', val: '0', type: 'text' },
@@ -4208,7 +4285,7 @@ if ("serviceWorker" in navigator) {
       ]
     },
     rev: {
-      desc: '<b>倒序相加</b>（等差/对称求和）：∑ (<i>a</i>·<i>n</i> + <i>b</i>)',
+      desc: '<b>倒序相加</b>（等差/对称求和）：∑ (<i>a</i><i>n</i> + <i>b</i>)',
       fields: [
         { id: 'sm-a', label: 'a', val: '2', type: 'text' },
         { id: 'sm-b', label: 'b', val: '-1', type: 'text' },
@@ -4216,7 +4293,7 @@ if ("serviceWorker" in navigator) {
       ]
     },
     group: {
-      desc: '<b>分组求和</b>（等差 + 等比）：∑ [(<i>a</i>·<i>n</i> + <i>b</i>) + <i>c</i>·<i>q</i><sup><i>n</i>−1</sup>]',
+      desc: '<b>分组求和</b>（等差 + 等比）：∑ [(<i>a</i><i>n</i> + <i>b</i>) + <i>c</i>·<i>q</i><sup><i>n</i>−1</sup>]',
       fields: [
         { id: 'sm-a', label: 'a', val: '2', type: 'text' },
         { id: 'sm-b', label: 'b', val: '-1', type: 'text' },
@@ -4226,7 +4303,7 @@ if ("serviceWorker" in navigator) {
       ]
     },
     pair: {
-      desc: '<b>并项求和</b>（正负交替）：∑ (−1)<sup><i>n</i></sup>·(<i>a</i>·<i>n</i> + <i>b</i>)',
+      desc: '<b>并项求和</b>（正负交替）：∑ (−1)<sup><i>n</i></sup>·(<i>a</i><i>n</i> + <i>b</i>)',
       fields: [
         { id: 'sm-a', label: 'a', val: '1', type: 'text' },
         { id: 'sm-b', label: 'b', val: '0', type: 'text' },
@@ -4234,7 +4311,7 @@ if ("serviceWorker" in navigator) {
       ]
     },
     custom: {
-      desc: '<b>自定义通项</b>：输入任意关于 <i>n</i> 的表达式 <i>f</i>(<i>n</i>)（如 1/(√n+√(n+1)) 或 n^2）',
+      desc: '<b>自定义通项</b>：输入任意关于 <i>n</i> 的表达式 <i>f</i>(<i>n</i>)',
       fields: [
         { id: 'sm-fn', label: 'f(n)', val: '1/(sqrt(n)+sqrt(n+1))', type: 'text' },
         { id: 'sm-n', label: '项数 n', val: '10', type: 'number' }
@@ -4245,10 +4322,55 @@ if ("serviceWorker" in navigator) {
   let curSumMethod = 'telesc';
   const smDesc = document.getElementById('sum-method-desc');
   const smInputs = document.getElementById('sum-method-inputs');
+  const smPreview = document.getElementById('sum-method-preview');
   const smOut = document.getElementById('sum-method-out');
   const smBtns = document.querySelectorAll('#sum-method-grid [data-smethod]');
 
-  function selectSumMethod(key) {
+  function renderSumPreview() {
+    const valOr = (id, fb) => {
+      const el = document.getElementById(id);
+      return (el && el.value.trim() !== '') ? el.value.trim() : fb;
+    };
+    let html = '预览：<i>S</i><sub><i>n</i></sub> = ∑ ';
+    if (curSumMethod === 'telesc') {
+      const a = evalExpression(valOr('sm-a', 'a'));
+      const b = evalExpression(valOr('sm-b', '0'));
+      const k = parseInt(valOr('sm-k', '1'), 10) || 1;
+      if (Number.isFinite(a) && Number.isFinite(b)) {
+        html += fracHTML('1', `(${formatPolyN(0, a, b)})(${formatPolyN(0, a, b + k * a)})`);
+      } else {
+        html += fracHTML('1', `(<i>a</i><i>n</i>+<i>b</i>)(<i>a</i><i>n</i>+<i>b</i>+<i>k</i><i>a</i>)`);
+      }
+    } else if (curSumMethod === 'agp') {
+      const a = evalExpression(valOr('sm-a', 'a'));
+      const b = evalExpression(valOr('sm-b', '0'));
+      const q = valOr('sm-q', 'q');
+      const lin = (Number.isFinite(a) && Number.isFinite(b)) ? formatPolyN(0, a, b) : '<i>a</i><i>n</i>+<i>b</i>';
+      html += `(${lin})·(${q})<sup><i>n</i>−1</sup>`;
+    } else if (curSumMethod === 'rev') {
+      const a = evalExpression(valOr('sm-a', 'a'));
+      const b = evalExpression(valOr('sm-b', '0'));
+      const lin = (Number.isFinite(a) && Number.isFinite(b)) ? formatPolyN(0, a, b) : '<i>a</i><i>n</i>+<i>b</i>';
+      html += `(${lin})`;
+    } else if (curSumMethod === 'group') {
+      const a = evalExpression(valOr('sm-a', 'a'));
+      const b = evalExpression(valOr('sm-b', '0'));
+      const c = valOr('sm-c', 'c');
+      const q = valOr('sm-q', 'q');
+      const lin = (Number.isFinite(a) && Number.isFinite(b)) ? formatPolyN(0, a, b) : '<i>a</i><i>n</i>+<i>b</i>';
+      html += `[${lin} + ${c}·(${q})<sup><i>n</i>−1</sup>]`;
+    } else if (curSumMethod === 'pair') {
+      const a = evalExpression(valOr('sm-a', 'a'));
+      const b = evalExpression(valOr('sm-b', '0'));
+      const lin = (Number.isFinite(a) && Number.isFinite(b)) ? formatPolyN(0, a, b) : '<i>a</i><i>n</i>+<i>b</i>';
+      html += `(−1)<sup><i>n</i></sup>·(${lin})`;
+    } else {
+      html += prettyExprHTML(valOr('sm-fn', 'f(n)'));
+    }
+    smPreview.innerHTML = html;
+  }
+
+  function selectSumMethod(key, clearFields = false) {
     if (!SUM_METHODS[key]) return;
     curSumMethod = key;
     smBtns.forEach(b => b.classList.toggle('active', b.dataset.smethod === key));
@@ -4257,18 +4379,55 @@ if ("serviceWorker" in navigator) {
     smInputs.innerHTML = cfg.fields.map(f => `
       <div class="field">
         <label for="${f.id}">${f.label}</label>
-        <input type="${f.type}" id="${f.id}" value="${f.val}" ${f.type === 'number' ? 'min="1" step="1"' : ''}>
+        <input type="${f.type}" id="${f.id}" value="${clearFields ? '' : f.val}" placeholder="${f.val}" ${f.type === 'number' ? 'min="1" step="1"' : ''}>
       </div>
     `).join('');
+    smInputs.querySelectorAll('input').forEach(inp => inp.addEventListener('input', renderSumPreview));
+    renderSumPreview();
     smOut.innerHTML = '';
   }
 
-  smBtns.forEach(btn => btn.addEventListener('click', () => selectSumMethod(btn.dataset.smethod)));
-  selectSumMethod('telesc');
+  smBtns.forEach(btn => btn.addEventListener('click', () => selectSumMethod(btn.dataset.smethod, false)));
+  selectSumMethod('telesc', false);
+
+  // 求和特征识别
+  document.getElementById('sum-detect-chips')?.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-ssample]');
+    if (!btn) return;
+    document.getElementById('sum-detect-input').value = btn.dataset.ssample;
+    document.getElementById('run-sum-detect').click();
+  });
+
+  document.getElementById('run-sum-detect')?.addEventListener('click', () => {
+    const raw = (document.getElementById('sum-detect-input').value || '').trim().replace(/\s+/g, '');
+    const out = document.getElementById('sum-detect-out');
+    if (!raw) { out.textContent = '可直接点击上方示例按钮，或输入求和通项特征。'; return; }
+    let match = null, reason = '';
+    if (/sqrt|√/i.test(raw)) {
+      match = 'custom'; reason = '检测到根式裂项特征 → 建议使用「自定义 ∑f(n)」';
+    } else if (/\(-1\)\^n/i.test(raw)) {
+      match = 'pair'; reason = '检测到 (−1)ⁿ 正负交替 → 建议使用「并项求和」';
+    } else if (/^1\/.*n.*n/i.test(raw)) {
+      match = 'telesc'; reason = '检测到分母含两项 n 乘积 → 建议使用「裂项相消」';
+    } else if (/(\*|\·).*\^\(?n/i.test(raw)) {
+      match = 'agp'; reason = '检测到「等差 × 等比」特征 → 建议使用「错位相减」';
+    } else if (/\+.*\^\(?n/i.test(raw)) {
+      match = 'group'; reason = '检测到「等差 + 等比」特征 → 建议使用「分组求和」';
+    } else if (/n/i.test(raw)) {
+      match = 'rev'; reason = '检测到线性通项 → 建议使用「倒序相加」';
+    }
+    if (match) {
+      selectSumMethod(match, true);
+      out.innerHTML = `✅ ${reason}（已切换并清空输入框，请填入你的参数）`;
+    } else {
+      out.textContent = '未识别出标准形式，推荐直接点击上方示例按钮查看格式。';
+    }
+  });
 
   document.getElementById('run-sum-method').addEventListener('click', () => {
+    renderSumPreview();
     const n = Math.max(1, Math.round(parseFloat(document.getElementById('sm-n')?.value) || 1));
-    let sum = 0, extra = '';
+    let sum = 0, formulaHTML = '', extra = '';
     if (curSumMethod === 'telesc') {
       const a = evalExpression(document.getElementById('sm-a').value || '1');
       const b = evalExpression(document.getElementById('sm-b').value || '0');
@@ -4279,17 +4438,29 @@ if ("serviceWorker" in navigator) {
         if (Math.abs(d1) < 1e-12 || Math.abs(d2) < 1e-12) { smOut.textContent = '分母出现 0，请调整 a、b 参数'; return; }
         sum += 1 / (d1 * d2);
       }
+      if (k === 1) {
+        formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${fracHTML('<i>n</i>', `(${fmtVal(a + b)})(${formatPolyN(0, a, a + b)})`)}`;
+      } else {
+        formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${fracHTML('1', fmtVal(k * a))}·[首 ${k} 项正项 − 尾 ${k} 项负项]`;
+      }
       extra = `<div style="font-size:12px;color:var(--text-muted);margin-top:3px;">裂项系数：${fracHTML('1', fmtVal(k * a))}</div>`;
     } else if (curSumMethod === 'agp') {
       const a = evalExpression(document.getElementById('sm-a').value || '1');
       const b = evalExpression(document.getElementById('sm-b').value || '0');
       const q = evalExpression(document.getElementById('sm-q').value || '2');
       for (let i = 1; i <= n; i++) sum += (a * i + b) * Math.pow(q, i - 1);
+      if (Math.abs(q - 1) < 1e-12) {
+        formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${formatPolyN(a / 2, a / 2 + b, 0)}`;
+      } else {
+        const A = (a * q - a) !== 0 ? `${formatPolyN(0, a * (q - 1), b * (q - 1) - a * q)}·(${fmtVal(q)})<sup><i>n</i></sup> + (${fmtVal(a * q - b * (q - 1))})` : '';
+        formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${fracHTML(A || '错位相减展开', fmtVal((1 - q) * (1 - q)))}`;
+      }
     } else if (curSumMethod === 'rev') {
       const a = evalExpression(document.getElementById('sm-a').value || '1');
       const b = evalExpression(document.getElementById('sm-b').value || '0');
       const first = a + b, last = a * n + b;
       sum = n * (first + last) / 2;
+      formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${formatPolyN(a / 2, a / 2 + b, 0)}`;
       extra = `<div style="font-size:12px;color:var(--text-muted);margin-top:3px;">倒序相加：<i>S</i><sub>${n}</sub> = ${fracHTML(`${n}×(${fmtVal(first)}+${fmtVal(last)})`, 2)}</div>`;
     } else if (curSumMethod === 'group') {
       const a = evalExpression(document.getElementById('sm-a').value || '1');
@@ -4299,19 +4470,28 @@ if ("serviceWorker" in navigator) {
       let s1 = 0, s2 = 0;
       for (let i = 1; i <= n; i++) { s1 += a * i + b; s2 += c * Math.pow(q, i - 1); }
       sum = s1 + s2;
+      const apF = formatPolyN(a / 2, a / 2 + b, 0);
+      const gpF = Math.abs(q - 1) < 1e-12 ? `${fmtVal(c)}<i>n</i>` : fracHTML(`${fmtVal(c)}(1−(${fmtVal(q)})<sup><i>n</i></sup>)`, fmtVal(1 - q));
+      formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${apF} + ${gpF}`;
       extra = `<div style="font-size:12px;color:var(--text-muted);margin-top:3px;">分组：等差和 ${fmtVal(s1)} + 等比和 ${fmtVal(s2)}</div>`;
     } else if (curSumMethod === 'pair') {
       const a = evalExpression(document.getElementById('sm-a').value || '1');
       const b = evalExpression(document.getElementById('sm-b').value || '0');
       for (let i = 1; i <= n; i++) sum += Math.pow(-1, i) * (a * i + b);
+      formulaHTML = `<i>S</i><sub><i>n</i></sub> = <span class="sys-brace"><span class="brace-char">{</span><span class="brace-body"><span>${formatPolyN(0, a / 2, 0)}（<i>n</i>为偶数）</span><span>${formatPolyN(0, -a / 2, -a / 2 - b)}（<i>n</i>为奇数）</span></span></span>`;
       extra = `<div style="font-size:12px;color:var(--text-muted);margin-top:3px;">提示：当前项数 <i>n</i> = ${n}（${n % 2 === 0 ? '偶数' : '奇数'}），相邻两项和为 ${fmtVal(a)}</div>`;
     } else if (curSumMethod === 'custom') {
       const fn = document.getElementById('sm-fn').value || '0';
       for (let i = 1; i <= n; i++) sum += evalWithN(fn, i);
+      const clean = fn.trim().replace(/\s+/g, '');
+      if (/^1\/\(sqrt\(n\)\+sqrt\(n\+1\)\)$/.test(clean)) {
+        formulaHTML = `<i>S</i><sub><i>n</i></sub> = ${sqrtHTML('<i>n</i>+1')} − 1`;
+      }
       const rad = simplifyRadical(sum);
       if (rad) extra = `<div style="font-size:12px;color:var(--text-muted);margin-top:3px;">精确根式：${rad}</div>`;
     }
-    smOut.innerHTML = `<i>S</i><sub>${n}</sub> = <b>${fmtVal(sum)}</b> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtDec3(sum)})</span>${extra}`;
+    const fLine = formulaHTML ? `<div style="margin-bottom:4px;overflow-x:auto;white-space:nowrap;">${formulaHTML}</div>` : '';
+    smOut.innerHTML = `${fLine}<i>S</i><sub>${n}</sub> = <b>${fmtVal(sum)}</b> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtDec3(sum)})</span>${extra}`;
   });
 })();
 </script>
