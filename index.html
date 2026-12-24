@@ -116,12 +116,12 @@
     max-width: 100%;
   }
   .math sup {
-    display: inline-block; font-size: 0.72em; line-height: 1; font-weight: 600;
-    transform: translateY(-0.44em); margin-left: 0.5px; margin-right: 1px;
+    font-size: 0.72em; line-height: 0; font-weight: 600;
+    vertical-align: super; margin-left: 0.5px; margin-right: 1px;
   }
   .math sub {
-    display: inline-block; font-size: 0.7em; line-height: 1; font-weight: 600;
-    transform: translateY(0.32em); margin-left: 0.5px; margin-right: 1.5px;
+    font-size: 0.7em; line-height: 0; font-weight: 600;
+    vertical-align: sub; margin-left: 0.5px; margin-right: 1.5px;
   }
   .sqrt {
     display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 2px;
@@ -1290,24 +1290,29 @@
       <div id="conic-std-panel">
         <div class="geo-layout">
           <div class="card">
-            <div class="shape-rows" id="conic-std-grid" style="margin-bottom:10px;">
-              <div class="shape-row">
-                <button type="button" class="shape-btn active" data-ctype="circle">圆</button>
-                <button type="button" class="shape-btn" data-ctype="ellipse">椭圆</button>
-                <button type="button" class="shape-btn" data-ctype="hyperbola">双曲线</button>
-                <button type="button" class="shape-btn" data-ctype="parabola">抛物线</button>
+            <details class="collapsible" open>
+              <summary style="font-size:14px;font-weight:700;">条件设置</summary>
+              <div style="margin-top:8px;">
+                <div class="shape-rows" id="conic-std-grid" style="margin-bottom:10px;">
+                  <div class="shape-row">
+                    <button type="button" class="shape-btn active" data-ctype="circle">圆</button>
+                    <button type="button" class="shape-btn" data-ctype="ellipse">椭圆</button>
+                    <button type="button" class="shape-btn" data-ctype="hyperbola">双曲线</button>
+                    <button type="button" class="shape-btn" data-ctype="parabola">抛物线</button>
+                  </div>
+                </div>
+                <div id="conic-std-axis-wrap" style="margin-bottom:10px;display:none;"></div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);white-space:nowrap;">条件组合</span>
+                    <select id="ci-type" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;"></select>
+                  </div>
+                  <div id="ci-cond-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+                </div>
+                <button type="button" class="primary-btn" id="run-conic-ind" style="margin-top:10px;">求解标准方程与性质</button>
+                <div id="ci-msg" class="math" style="font-size:12px;color:var(--text-muted);line-height:1.65;margin-top:6px;"></div>
               </div>
-            </div>
-            <div id="conic-std-axis-wrap" style="margin-bottom:10px;display:none;"></div>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div style="display:flex;gap:6px;align-items:center;">
-                <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);white-space:nowrap;">条件组合</span>
-                <select id="ci-type" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;"></select>
-              </div>
-              <div id="ci-cond-list" style="display:flex;flex-direction:column;gap:6px;"></div>
-            </div>
-            <button type="button" class="primary-btn" id="run-conic-ind" style="margin-top:10px;">求解标准方程与性质</button>
-            <div id="ci-msg" class="math" style="font-size:12px;color:var(--text-muted);line-height:1.65;margin-top:6px;"></div>
+            </details>
           </div>
           <div class="card" style="min-width:0;overflow-x:auto;">
             <div class="section-title">
