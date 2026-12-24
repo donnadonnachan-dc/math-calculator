@@ -629,6 +629,7 @@
         <button class="nav-tab" data-tab="calculus">求导·积分</button>
         <button class="nav-tab" data-tab="geometry">立体几何</button>
         <button class="nav-tab" data-tab="sequence">数列</button>
+        <button class="nav-tab" data-tab="conic">圆锥曲线</button>
       </nav>
     </div>
   </header>
@@ -934,7 +935,7 @@
             </div>
             <div id="coord-inputs"></div>
             <details class="collapsible" id="coord-kbd-details" style="margin-top:8px;">
-              <summary style="font-size:12px;">快捷符号键盘（根式 / 分数 / 三角函数）</summary>
+              <summary style="font-size:12px;">快捷符号键盘</summary>
               <div id="coord-mini-kbd" style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px;">
                 <button type="button" class="fx-key" data-cins="√(">√</button>
                 <button type="button" class="fx-key" data-cins="÷">÷</button>
@@ -1275,6 +1276,77 @@
             </div>
           </div>
         </details>
+      </div>
+    </section>
+    <!-- 5. 圆锥曲线 -->
+    <section id="tab-conic" class="panel">
+      <div class="seg-control" style="margin-bottom:12px;">
+        <button type="button" class="seg-btn active" data-conicmode="std">标准方程计算</button>
+        <button type="button" class="seg-btn" data-conicmode="line">直线联立圆锥曲线</button>
+      </div>
+
+      <!-- 子栏 1：标准方程计算 -->
+      <div id="conic-std-panel">
+        <div class="geo-layout">
+          <div class="card">
+            <div class="shape-rows" id="conic-std-grid" style="margin-bottom:10px;">
+              <div class="shape-row">
+                <button type="button" class="shape-btn active" data-ctype="circle">圆</button>
+                <button type="button" class="shape-btn" data-ctype="ellipse">椭圆</button>
+                <button type="button" class="shape-btn" data-ctype="hyperbola">双曲线</button>
+                <button type="button" class="shape-btn" data-ctype="parabola">抛物线</button>
+              </div>
+            </div>
+            <div id="conic-std-axis-wrap" style="margin-bottom:10px;display:none;"></div>
+            <div id="conic-std-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
+            <button type="button" class="primary-btn" id="run-conic-std" style="margin-top:10px;">立即计算</button>
+          </div>
+          <div class="card">
+            <div class="section-title">
+              <span id="conic-std-title">圆的标准方程与性质</span>
+            </div>
+            <div id="conic-std-metrics" style="display:flex;flex-direction:column;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子栏 2：直线联立圆锥曲线 -->
+      <div id="conic-line-panel" style="display:none;">
+        <div class="geo-layout">
+          <div class="card">
+            <div class="section-title" style="margin-bottom:8px;">
+              <span>联立配置</span>
+              <div class="pill-toggle">
+                <button type="button" class="pill-btn active" data-lmode="param">参数模式</button>
+                <button type="button" class="pill-btn" data-lmode="value">赋值模式</button>
+              </div>
+            </div>
+            <div class="shape-rows" style="margin-bottom:8px;">
+              <div class="shape-row" id="lc-curve-grid">
+                <span class="row-label">曲线：</span>
+                <button type="button" class="shape-btn active" data-lccurve="ellipse">椭圆</button>
+                <button type="button" class="shape-btn" data-lccurve="hyperbola">双曲线</button>
+                <button type="button" class="shape-btn" data-lccurve="parabola">抛物线</button>
+              </div>
+              <div class="shape-row" id="lc-line-grid">
+                <span class="row-label">直线：</span>
+                <button type="button" class="shape-btn active" data-lcline="ykxm">y = kx + m</button>
+                <button type="button" class="shape-btn" data-lcline="xmyt">x = my + t</button>
+              </div>
+            </div>
+            <div id="lc-eq-preview" class="math" style="margin:6px 0 10px;padding:8px 10px;background:var(--surface-alt);border-left:3px solid var(--primary);border-radius:6px;font-size:13px;overflow-x:auto;white-space:nowrap;"></div>
+            <div id="lc-inputs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"></div>
+            <button type="button" class="primary-btn" id="run-lc" style="margin-top:10px;">联立求解</button>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <span id="lc-result-title">联立结果 · 判别式与韦达定理</span>
+            </div>
+            <div id="lc-metrics" style="display:flex;flex-direction:column;"></div>
+            <div class="step-box" id="lc-steps" style="margin-top:10px;"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -3586,8 +3658,31 @@ if ("serviceWorker" in navigator) {
   function parseNumVal(str) {
     const s = (str || '').trim();
     if (!s) return 0;
-    const v = evalExpression(s);
-    return Number.isFinite(v) ? v : 0;
+    try {
+      const v = evalExpression(s);
+      return Number.isFinite(v) ? v : NaN;
+    } catch {
+      return NaN;
+    }
+  }
+
+  function validateCoordInputs() {
+    const invalid = [];
+    const cfg = COORD_CONFIGS[curCoord];
+    for (const vec of cfg.vectors) {
+      ['x', 'y', 'z'].forEach((axis, idx) => {
+        const inp = inputsEl.querySelector(`input[data-vec="${vec.id}"][data-idx="${idx}"]`);
+        if (!inp) return;
+        const val = parseNumVal(inp.value);
+        if (!Number.isFinite(val)) {
+          invalid.push(`${vec.label}.${axis}（「${inp.value.trim()}」）`);
+          inp.style.borderColor = 'var(--danger)';
+        } else {
+          inp.style.borderColor = 'var(--border)';
+        }
+      });
+    }
+    return invalid;
   }
 
   function updateCoordEcho(vecId) {
@@ -3615,7 +3710,10 @@ if ("serviceWorker" in navigator) {
     `).join('');
     cfg.vectors.forEach(vec => updateCoordEcho(vec.id));
     inputsEl.querySelectorAll('input[data-vec]').forEach(inp => {
-      inp.addEventListener('input', () => updateCoordEcho(inp.dataset.vec));
+      inp.addEventListener('input', () => {
+        inp.style.borderColor = 'var(--border)';
+        updateCoordEcho(inp.dataset.vec);
+      });
     });
   }
 
@@ -3658,6 +3756,12 @@ if ("serviceWorker" in navigator) {
   }
 
   function runCoordCalc() {
+    const invalid = validateCoordInputs();
+    if (invalid.length > 0) {
+      metricsEl.innerHTML = `<div class="metric-card" style="border-color:var(--danger);"><div class="metric-label" style="color:var(--danger);">输入错误</div><div class="metric-val" style="font-size:13.5px;color:var(--danger);">无法解析：${invalid.join('、')}</div></div>`;
+      stepsEl.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">请检查括号是否成对、符号是否正确（支持小数、负数、分数 1/2、根式 √(2) 或 sqrt(2)、三角函数 sin(30°)）。</div>';
+      return;
+    }
     let html = '', step = '';
     if (curCoord === 'normal') {
       const a = getVec('a'), b = getVec('b');
@@ -4557,6 +4661,391 @@ if ("serviceWorker" in navigator) {
     const vLine = seqOutRow(`前 ${n} 项和`, `<i>S</i><sub>${n}</sub> = <b>${fmtVal(sum)}</b> <span style="font-size:12px;color:var(--text-muted);">(≈ ${fmtDec3(sum)})</span>`);
     smOut.innerHTML = `${fLine}${vLine}${extra}`;
   });
+})();
+// ========== 5. 圆锥曲线：标准方程 & 直线联立 ==========
+(function initConic() {
+  const modeBtns = document.querySelectorAll('[data-conicmode]');
+  const stdPanel = document.getElementById('conic-std-panel');
+  const linePanel = document.getElementById('conic-line-panel');
+  if (!modeBtns.length || !stdPanel || !linePanel) return;
+
+  modeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const isLine = btn.dataset.conicmode === 'line';
+      stdPanel.style.display = isLine ? 'none' : '';
+      linePanel.style.display = isLine ? '' : 'none';
+      if (isLine) runLineConic();
+    });
+  });
+
+  function row(label, valHTML, sub = '') {
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--border);">
+      <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;white-space:nowrap;">${label}</span>
+      <span style="text-align:right;overflow-x:auto;">
+        <span class="math" style="font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;">${valHTML}</span>
+        ${sub ? `<span style="font-size:11px;color:var(--text-muted);margin-left:5px;">(${sub})</span>` : ''}
+      </span>
+    </div>`;
+  }
+
+  function fmtExact(x) {
+    if (!Number.isFinite(x)) return '无定义';
+    if (Math.abs(x) < 1e-10) return '0';
+    const f = toFraction(x, 1000, 1e-9);
+    if (f) return f.d === 1 ? `${f.n}` : fracHTML(f.n, f.d);
+    const rad = simplifyRadical(x);
+    if (rad) return rad;
+    return fmtDec3(x);
+  }
+
+  function parseField(id) {
+    const el = document.getElementById(id);
+    const s = (el ? el.value : '').trim();
+    if (!s) return NaN;
+    try {
+      const v = evalExpression(s);
+      return Number.isFinite(v) ? v : NaN;
+    } catch { return NaN; }
+  }
+
+  function fmtShiftSq(varName, h) {
+    if (Math.abs(h) < 1e-10) return `<i>${varName}</i><sup>2</sup>`;
+    return h > 0 ? `(<i>${varName}</i>−${fmtExact(h)})<sup>2</sup>` : `(<i>${varName}</i>+${fmtExact(-h)})<sup>2</sup>`;
+  }
+
+  // ---------- 子栏 1：标准方程计算 ----------
+  let curCType = 'circle';
+  let curAxis = 'x';
+  const stdAxisWrap = document.getElementById('conic-std-axis-wrap');
+  const stdInputs = document.getElementById('conic-std-inputs');
+  const stdMetrics = document.getElementById('conic-std-metrics');
+  const stdTitle = document.getElementById('conic-std-title');
+
+  const AXIS_OPTS = {
+    ellipse: [{ v: 'x', label: '焦点在 x 轴' }, { v: 'y', label: '焦点在 y 轴' }],
+    hyperbola: [{ v: 'x', label: '焦点在 x 轴' }, { v: 'y', label: '焦点在 y 轴' }],
+    parabola: [
+      { v: 'xp', label: 'y²=2px (向右)' },
+      { v: 'xn', label: 'y²=−2px (向左)' },
+      { v: 'yp', label: 'x²=2py (向上)' },
+      { v: 'yn', label: 'x²=−2py (向下)' }
+    ]
+  };
+
+  function renderStdInputs() {
+    if (curCType === 'circle') {
+      stdAxisWrap.style.display = 'none';
+      stdTitle.textContent = '圆的标准方程与性质';
+      stdInputs.innerHTML = `
+        <div class="field" style="width:62px;flex:0 0 62px;"><label for="cs-x0">圆心 x₀</label><input type="text" id="cs-x0" value="0" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>
+        <div class="field" style="width:62px;flex:0 0 62px;"><label for="cs-y0">圆心 y₀</label><input type="text" id="cs-y0" value="0" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>
+        <div class="field" style="width:62px;flex:0 0 62px;"><label for="cs-r">半径 r</label><input type="text" id="cs-r" value="2" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`;
+    } else if (curCType === 'ellipse' || curCType === 'hyperbola') {
+      stdAxisWrap.style.display = '';
+      stdTitle.textContent = curCType === 'ellipse' ? '椭圆的标准方程与性质' : '双曲线的标准方程与性质';
+      const opts = AXIS_OPTS[curCType];
+      if (!opts.some(o => o.v === curAxis)) curAxis = 'x';
+      stdAxisWrap.innerHTML = `<div class="pill-toggle">${opts.map(o => `<button type="button" class="pill-btn ${o.v === curAxis ? 'active' : ''}" data-caxis="${o.v}">${o.label}</button>`).join('')}</div>`;
+      stdInputs.innerHTML = `
+        <div class="field" style="width:62px;flex:0 0 62px;"><label for="cs-a">半轴 a</label><input type="text" id="cs-a" value="${curCType === 'ellipse' ? '5' : '3'}" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>
+        <div class="field" style="width:62px;flex:0 0 62px;"><label for="cs-b">半轴 b</label><input type="text" id="cs-b" value="${curCType === 'ellipse' ? '3' : '4'}" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`;
+    } else {
+      stdAxisWrap.style.display = '';
+      stdTitle.textContent = '抛物线的标准方程与性质';
+      const opts = AXIS_OPTS.parabola;
+      if (!opts.some(o => o.v === curAxis)) curAxis = 'xp';
+      stdAxisWrap.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:5px;">${opts.map(o => `<button type="button" class="kbd-toggle ${o.v === curAxis ? 'active' : ''}" style="${o.v === curAxis ? 'border-color:var(--primary);color:var(--primary);font-weight:700;' : ''}" data-caxis="${o.v}">${o.label}</button>`).join('')}</div>`;
+      stdInputs.innerHTML = `
+        <div class="field" style="width:66px;flex:0 0 66px;"><label for="cs-p">参数 p</label><input type="text" id="cs-p" value="2" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`;
+    }
+    stdAxisWrap.querySelectorAll('[data-caxis]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        curAxis = btn.dataset.caxis;
+        renderStdInputs();
+        runStdConic();
+      });
+    });
+  }
+
+  function runStdConic() {
+    if (curCType === 'circle') {
+      const x0 = parseField('cs-x0'), y0 = parseField('cs-y0'), r = parseField('cs-r');
+      if (![x0, y0, r].every(Number.isFinite) || r <= 0) {
+        stdMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查参数，且半径 r 必须 &gt; 0</span>');
+        return;
+      }
+      stdMetrics.innerHTML =
+        row('标准方程', `${fmtShiftSq('x', x0)} + ${fmtShiftSq('y', y0)} = ${fmtExact(r * r)}`) +
+        row('圆心 / 半径', `(${fmtExact(x0)}, ${fmtExact(y0)})`, `r = ${fmtExact(r)}`) +
+        row('周长 C', fmtPiHTML(2 * r), `≈ ${fmtDec3(2 * Math.PI * r)}`) +
+        row('面积 S', fmtPiHTML(r * r), `≈ ${fmtDec3(Math.PI * r * r)}`);
+    } else if (curCType === 'ellipse') {
+      const a = parseField('cs-a'), b = parseField('cs-b');
+      if (![a, b].every(Number.isFinite) || a <= 0 || b <= 0 || a <= b) {
+        stdMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">椭圆须满足 a &gt; b &gt; 0</span>');
+        return;
+      }
+      const c = Math.sqrt(a * a - b * b);
+      const e = c / a;
+      const eq = curAxis === 'x'
+        ? `${fracHTML('<i>x</i><sup>2</sup>', fmtExact(a * a))} + ${fracHTML('<i>y</i><sup>2</sup>', fmtExact(b * b))} = 1`
+        : `${fracHTML('<i>y</i><sup>2</sup>', fmtExact(a * a))} + ${fracHTML('<i>x</i><sup>2</sup>', fmtExact(b * b))} = 1`;
+      const foci = curAxis === 'x' ? `(±${fmtExact(c)}, 0)` : `(0, ±${fmtExact(c)})`;
+      const directrix = curAxis === 'x' ? `<i>x</i> = ±${fmtExact(a * a / c)}` : `<i>y</i> = ±${fmtExact(a * a / c)}`;
+      stdMetrics.innerHTML =
+        row('标准方程', eq) +
+        row('半焦距 c', fmtExact(c), `≈ ${fmtDec3(c)}`) +
+        row('焦点坐标 F₁, F₂', foci) +
+        row('离心率 e = c/a', fmtExact(e), `≈ ${fmtDec3(e)}`) +
+        row('准线方程', directrix) +
+        row('通径长 2b²/a', fmtExact(2 * b * b / a), `≈ ${fmtDec3(2 * b * b / a)}`);
+    } else if (curCType === 'hyperbola') {
+      const a = parseField('cs-a'), b = parseField('cs-b');
+      if (![a, b].every(Number.isFinite) || a <= 0 || b <= 0) {
+        stdMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">双曲线须满足 a &gt; 0, b &gt; 0</span>');
+        return;
+      }
+      const c = Math.sqrt(a * a + b * b);
+      const e = c / a;
+      const eq = curAxis === 'x'
+        ? `${fracHTML('<i>x</i><sup>2</sup>', fmtExact(a * a))} − ${fracHTML('<i>y</i><sup>2</sup>', fmtExact(b * b))} = 1`
+        : `${fracHTML('<i>y</i><sup>2</sup>', fmtExact(a * a))} − ${fracHTML('<i>x</i><sup>2</sup>', fmtExact(b * b))} = 1`;
+      const foci = curAxis === 'x' ? `(±${fmtExact(c)}, 0)` : `(0, ±${fmtExact(c)})`;
+      const asym = curAxis === 'x' ? `<i>y</i> = ±${fmtExact(b / a)}<i>x</i>` : `<i>y</i> = ±${fmtExact(a / b)}<i>x</i>`;
+      const directrix = curAxis === 'x' ? `<i>x</i> = ±${fmtExact(a * a / c)}` : `<i>y</i> = ±${fmtExact(a * a / c)}`;
+      stdMetrics.innerHTML =
+        row('标准方程', eq) +
+        row('半焦距 c', fmtExact(c), `≈ ${fmtDec3(c)}`) +
+        row('焦点坐标 F₁, F₂', foci) +
+        row('离心率 e = c/a', fmtExact(e), `≈ ${fmtDec3(e)}`) +
+        row('渐近线方程', asym) +
+        row('准线方程', directrix) +
+        row('通径长 2b²/a', fmtExact(2 * b * b / a), `≈ ${fmtDec3(2 * b * b / a)}`);
+    } else {
+      const p = parseField('cs-p');
+      if (!Number.isFinite(p) || p <= 0) {
+        stdMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">抛物线须满足 p &gt; 0</span>');
+        return;
+      }
+      const map = {
+        xp: { eq: `<i>y</i><sup>2</sup> = ${fmtExact(2 * p)}<i>x</i>`, f: `(${fmtExact(p / 2)}, 0)`, d: `<i>x</i> = −${fmtExact(p / 2)}` },
+        xn: { eq: `<i>y</i><sup>2</sup> = −${fmtExact(2 * p)}<i>x</i>`, f: `(−${fmtExact(p / 2)}, 0)`, d: `<i>x</i> = ${fmtExact(p / 2)}` },
+        yp: { eq: `<i>x</i><sup>2</sup> = ${fmtExact(2 * p)}<i>y</i>`, f: `(0, ${fmtExact(p / 2)})`, d: `<i>y</i> = −${fmtExact(p / 2)}` },
+        yn: { eq: `<i>x</i><sup>2</sup> = −${fmtExact(2 * p)}<i>y</i>`, f: `(0, −${fmtExact(p / 2)})`, d: `<i>y</i> = ${fmtExact(p / 2)}` }
+      };
+      const m = map[curAxis] || map.xp;
+      stdMetrics.innerHTML =
+        row('标准方程', m.eq) +
+        row('焦点坐标 F', m.f) +
+        row('准线方程', m.d) +
+        row('离心率 e', '1') +
+        row('通径长 2p', fmtExact(2 * p));
+    }
+  }
+
+  document.querySelectorAll('#conic-std-grid [data-ctype]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#conic-std-grid [data-ctype]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      curCType = btn.dataset.ctype;
+      curAxis = curCType === 'parabola' ? 'xp' : 'x';
+      renderStdInputs();
+      runStdConic();
+    });
+  });
+  document.getElementById('run-conic-std').addEventListener('click', runStdConic);
+  renderStdInputs();
+  runStdConic();
+
+  // ---------- 子栏 2：直线联立圆锥曲线 ----------
+  let lcMode = 'param';
+  let lcCurve = 'ellipse';
+  let lcLine = 'ykxm';
+  const lcPreview = document.getElementById('lc-eq-preview');
+  const lcInputs = document.getElementById('lc-inputs');
+  const lcMetrics = document.getElementById('lc-metrics');
+  const lcSteps = document.getElementById('lc-steps');
+
+  function renderLcUI() {
+    const curveEq = lcCurve === 'ellipse'
+      ? `${fracHTML('<i>x</i><sup>2</sup>', '<i>a</i><sup>2</sup>')} + ${fracHTML('<i>y</i><sup>2</sup>', '<i>b</i><sup>2</sup>')} = 1`
+      : (lcCurve === 'hyperbola'
+        ? `${fracHTML('<i>x</i><sup>2</sup>', '<i>a</i><sup>2</sup>')} − ${fracHTML('<i>y</i><sup>2</sup>', '<i>b</i><sup>2</sup>')} = 1`
+        : '<i>y</i><sup>2</sup> = 2<i>px</i>');
+    const lineEq = lcLine === 'ykxm' ? '<i>y</i> = <i>kx</i> + <i>m</i>' : '<i>x</i> = <i>my</i> + <i>t</i>';
+    lcPreview.innerHTML = `<span class="sys-brace"><span class="brace-char">{</span><span class="brace-body"><span>${curveEq}</span><span>${lineEq}</span></span></span>`;
+
+    if (lcMode === 'param') {
+      lcInputs.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">当前为「参数模式」，点击下方按钮直接输出代数联立模板、Δ 与韦达定理。</div>';
+    } else {
+      const curveFields = lcCurve === 'parabola'
+        ? `<div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-p">p</label><input type="text" id="lc-p" value="2" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`
+        : `<div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-a">a</label><input type="text" id="lc-a" value="2" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>
+           <div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-b">b</label><input type="text" id="lc-b" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`;
+      const lineFields = lcLine === 'ykxm'
+        ? `<div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-k">k</label><input type="text" id="lc-k" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>
+           <div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-m">m</label><input type="text" id="lc-m" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`
+        : `<div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-m">m</label><input type="text" id="lc-m" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>
+           <div class="field" style="width:54px;flex:0 0 54px;"><label for="lc-t">t</label><input type="text" id="lc-t" value="1" style="padding:4px 5px;font-size:12.5px;text-align:center;"></div>`;
+      lcInputs.innerHTML = curveFields + lineFields;
+    }
+  }
+
+  function runLineConic() {
+    const vName = lcLine === 'ykxm' ? 'x' : 'y';
+    const slopeSym = lcLine === 'ykxm' ? 'k' : 'm';
+
+    if (lcMode === 'param') {
+      let eq = '', delta = '', vietaSum = '', vietaProd = '', stepNote = '';
+      if (lcCurve === 'ellipse' && lcLine === 'ykxm') {
+        eq = `(<i>b</i><sup>2</sup>+<i>a</i><sup>2</sup><i>k</i><sup>2</sup>)<i>x</i><sup>2</sup> + 2<i>a</i><sup>2</sup><i>km</i><i>x</i> + <i>a</i><sup>2</sup>(<i>m</i><sup>2</sup>−<i>b</i><sup>2</sup>) = 0`;
+        delta = `4<i>a</i><sup>2</sup><i>b</i><sup>2</sup>(<i>a</i><sup>2</sup><i>k</i><sup>2</sup>+<i>b</i><sup>2</sup>−<i>m</i><sup>2</sup>)`;
+        vietaSum = fracHTML(`−2<i>a</i><sup>2</sup><i>km</i>`, `<i>b</i><sup>2</sup>+<i>a</i><sup>2</sup><i>k</i><sup>2</sup>`);
+        vietaProd = fracHTML(`<i>a</i><sup>2</sup>(<i>m</i><sup>2</sup>−<i>b</i><sup>2</sup>)`, `<i>b</i><sup>2</sup>+<i>a</i><sup>2</sup><i>k</i><sup>2</sup>`);
+        stepNote = '① 将 <i>y=kx+m</i> 代入椭圆并同乘 <i>a</i><sup>2</sup><i>b</i><sup>2</sup> 去分母；② 合并同类项得关于 <i>x</i> 的一元二次方程。';
+      } else if (lcCurve === 'ellipse' && lcLine === 'xmyt') {
+        eq = `(<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup><i>m</i><sup>2</sup>)<i>y</i><sup>2</sup> + 2<i>b</i><sup>2</sup><i>mt</i><i>y</i> + <i>b</i><sup>2</sup>(<i>t</i><sup>2</sup>−<i>a</i><sup>2</sup>) = 0`;
+        delta = `4<i>a</i><sup>2</sup><i>b</i><sup>2</sup>(<i>b</i><sup>2</sup><i>m</i><sup>2</sup>+<i>a</i><sup>2</sup>−<i>t</i><sup>2</sup>)`;
+        vietaSum = fracHTML(`−2<i>b</i><sup>2</sup><i>mt</i>`, `<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup><i>m</i><sup>2</sup>`);
+        vietaProd = fracHTML(`<i>b</i><sup>2</sup>(<i>t</i><sup>2</sup>−<i>a</i><sup>2</sup>)`, `<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup><i>m</i><sup>2</sup>`);
+        stepNote = '① 将 <i>x=my+t</i> 代入椭圆并同乘 <i>a</i><sup>2</sup><i>b</i><sup>2</sup>（避免讨论斜率不存在）；② 整理得关于 <i>y</i> 的方程。';
+      } else if (lcCurve === 'hyperbola' && lcLine === 'ykxm') {
+        eq = `(<i>b</i><sup>2</sup>−<i>a</i><sup>2</sup><i>k</i><sup>2</sup>)<i>x</i><sup>2</sup> − 2<i>a</i><sup>2</sup><i>km</i><i>x</i> − <i>a</i><sup>2</sup>(<i>m</i><sup>2</sup>+<i>b</i><sup>2</sup>) = 0`;
+        delta = `4<i>a</i><sup>2</sup><i>b</i><sup>2</sup>(<i>m</i><sup>2</sup>+<i>b</i><sup>2</sup>−<i>a</i><sup>2</sup><i>k</i><sup>2</sup>)`;
+        vietaSum = fracHTML(`2<i>a</i><sup>2</sup><i>km</i>`, `<i>b</i><sup>2</sup>−<i>a</i><sup>2</sup><i>k</i><sup>2</sup>`);
+        vietaProd = fracHTML(`−<i>a</i><sup>2</sup>(<i>m</i><sup>2</sup>+<i>b</i><sup>2</sup>)`, `<i>b</i><sup>2</sup>−<i>a</i><sup>2</sup><i>k</i><sup>2</sup>`);
+        stepNote = '① <b>先判二次项系数</b>：若 <i>b</i><sup>2</sup>−<i>a</i><sup>2</sup><i>k</i><sup>2</sup>=0（与渐近线平行），仅一个交点；② 不为 0 时用 Δ 与韦达定理。';
+      } else if (lcCurve === 'hyperbola' && lcLine === 'xmyt') {
+        eq = `(<i>b</i><sup>2</sup><i>m</i><sup>2</sup>−<i>a</i><sup>2</sup>)<i>y</i><sup>2</sup> + 2<i>b</i><sup>2</sup><i>mt</i><i>y</i> + <i>b</i><sup>2</sup>(<i>t</i><sup>2</sup>−<i>a</i><sup>2</sup>) = 0`;
+        delta = `4<i>a</i><sup>2</sup><i>b</i><sup>2</sup>(<i>b</i><sup>2</sup><i>m</i><sup>2</sup>+<i>t</i><sup>2</sup>−<i>a</i><sup>2</sup>)`;
+        vietaSum = fracHTML(`−2<i>b</i><sup>2</sup><i>mt</i>`, `<i>b</i><sup>2</sup><i>m</i><sup>2</sup>−<i>a</i><sup>2</sup>`);
+        vietaProd = fracHTML(`<i>b</i><sup>2</sup>(<i>t</i><sup>2</sup>−<i>a</i><sup>2</sup>)`, `<i>b</i><sup>2</sup><i>m</i><sup>2</sup>−<i>a</i><sup>2</sup>`);
+        stepNote = '① <b>先判二次项系数</b>：若 <i>b</i><sup>2</sup><i>m</i><sup>2</sup>−<i>a</i><sup>2</sup>=0（与渐近线平行），仅一个交点；② 不为 0 时用 Δ 与韦达定理。';
+      } else if (lcCurve === 'parabola' && lcLine === 'ykxm') {
+        eq = `<i>k</i><sup>2</sup><i>x</i><sup>2</sup> + (2<i>km</i>−2<i>p</i>)<i>x</i> + <i>m</i><sup>2</sup> = 0`;
+        delta = `4<i>p</i>(<i>p</i>−2<i>km</i>)`;
+        vietaSum = fracHTML(`2<i>p</i>−2<i>km</i>`, `<i>k</i><sup>2</sup>`);
+        vietaProd = fracHTML(`<i>m</i><sup>2</sup>`, `<i>k</i><sup>2</sup>`);
+        stepNote = '① 若 <i>k</i>=0（平行对称轴），只有一个交点；② <i>k</i>≠0 时用 Δ 与韦达定理。';
+      } else {
+        eq = `<i>y</i><sup>2</sup> − 2<i>pm</i><i>y</i> − 2<i>pt</i> = 0`;
+        delta = `4<i>p</i>(<i>pm</i><sup>2</sup>+2<i>t</i>)`;
+        vietaSum = `2<i>pm</i>`;
+        vietaProd = `−2<i>pt</i>`;
+        stepNote = '① 横截式 <i>x=my+t</i> 代入抛物线后二次项系数恒为 1，计算最简洁，无需讨论斜率不存在。';
+      }
+      lcMetrics.innerHTML =
+        row('联立方程', eq) +
+        row('判别式 Δ', delta) +
+        row(`韦达和 ${vName}₁+${vName}₂`, vietaSum) +
+        row(`韦达积 ${vName}₁${vName}₂`, vietaProd) +
+        row(`常用转换 |${vName}₁−${vName}₂|`, `√[(<i>${vName}</i><sub>1</sub>+<i>${vName}</i><sub>2</sub>)<sup>2</sup> − 4<i>${vName}</i><sub>1</sub><i>${vName}</i><sub>2</sub>]`) +
+        row('弦长公式 |AB|', `√(1+<i>${slopeSym}</i><sup>2</sup>)·|<i>${vName}</i><sub>1</sub>−<i>${vName}</i><sub>2</sub>|`);
+      lcSteps.innerHTML = `<div class="step-line math">${stepNote}</div><div class="step-line math">• 常用转换：<i>${vName}</i><sub>1</sub><sup>2</sup>+<i>${vName}</i><sub>2</sub><sup>2</sup> = (<i>${vName}</i><sub>1</sub>+<i>${vName}</i><sub>2</sub>)<sup>2</sup>−2<i>${vName}</i><sub>1</sub><i>${vName}</i><sub>2</sub>；1/<i>${vName}</i><sub>1</sub>+1/<i>${vName}</i><sub>2</sub> = (<i>${vName}</i><sub>1</sub>+<i>${vName}</i><sub>2</sub>)/(<i>${vName}</i><sub>1</sub><i>${vName}</i><sub>2</sub>)。</div>`;
+      return;
+    }
+
+    // ---------- 赋值模式 ----------
+    let A, B, C, slopeVal = 0;
+    if (lcCurve === 'parabola') {
+      const p = parseField('lc-p');
+      if (!Number.isFinite(p) || p <= 0) {
+        lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 p（须 &gt; 0）</span>');
+        lcSteps.innerHTML = ''; return;
+      }
+      if (lcLine === 'ykxm') {
+        const k = parseField('lc-k'), m = parseField('lc-m');
+        if (![k, m].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 k、m 数值</span>'); lcSteps.innerHTML = ''; return; }
+        A = k * k; B = 2 * k * m - 2 * p; C = m * m; slopeVal = k;
+      } else {
+        const m = parseField('lc-m'), t = parseField('lc-t');
+        if (![m, t].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 m、t 数值</span>'); lcSteps.innerHTML = ''; return; }
+        A = 1; B = -2 * p * m; C = -2 * p * t; slopeVal = m;
+      }
+    } else {
+      const a = parseField('lc-a'), b = parseField('lc-b');
+      if (![a, b].every(Number.isFinite) || a <= 0 || b <= 0) {
+        lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 a、b（须 &gt; 0）</span>');
+        lcSteps.innerHTML = ''; return;
+      }
+      if (lcLine === 'ykxm') {
+        const k = parseField('lc-k'), m = parseField('lc-m');
+        if (![k, m].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 k、m 数值</span>'); lcSteps.innerHTML = ''; return; }
+        slopeVal = k;
+        if (lcCurve === 'ellipse') { A = b*b + a*a*k*k; B = 2*a*a*k*m; C = a*a*(m*m - b*b); }
+        else { A = b*b - a*a*k*k; B = -2*a*a*k*m; C = -a*a*(m*m + b*b); }
+      } else {
+        const m = parseField('lc-m'), t = parseField('lc-t');
+        if (![m, t].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 m、t 数值</span>'); lcSteps.innerHTML = ''; return; }
+        slopeVal = m;
+        if (lcCurve === 'ellipse') { A = a*a + b*b*m*m; B = 2*b*b*m*t; C = b*b*(t*t - a*a); }
+        else { A = b*b*m*m - a*a; B = 2*b*b*m*t; C = b*b*(t*t - a*a); }
+      }
+    }
+
+    const eqStr = `${fmtExact(A)}<i>${vName}</i><sup>2</sup> ${B >= 0 ? '+' : '−'} ${fmtExact(Math.abs(B))}<i>${vName}</i> ${C >= 0 ? '+' : '−'} ${fmtExact(Math.abs(C))} = 0`;
+    if (Math.abs(A) < 1e-12) {
+      const root = Math.abs(B) < 1e-12 ? '无解 / 重合' : `${vName} = ${fmtExact(-C / B)}`;
+      lcMetrics.innerHTML = row('退化方程', `${fmtExact(B)}<i>${vName}</i> ${C >= 0 ? '+' : '−'} ${fmtExact(Math.abs(C))} = 0`) + row('交点坐标', root);
+      lcSteps.innerHTML = '<div class="step-line">二次项系数 A = 0（直线平行于渐近线或抛物线对称轴），仅有一个交点。</div>';
+      return;
+    }
+
+    const D = B * B - 4 * A * C;
+    const sum = -B / A, prod = C / A;
+    const sqSum = sum * sum - 2 * prod;
+    const rel = D > 1e-9 ? '相交（2个不同交点）' : (Math.abs(D) <= 1e-9 ? '相切（1个交点）' : '相离（无实交点）');
+    let rowsHTML =
+      row('整理方程', eqStr) +
+      row('判别式 Δ = B²−4AC', fmtExact(D), rel) +
+      row(`韦达和 ${vName}₁+${vName}₂`, fmtExact(sum), `≈ ${fmtDec3(sum)}`) +
+      row(`韦达积 ${vName}₁${vName}₂`, fmtExact(prod), `≈ ${fmtDec3(prod)}`) +
+      row(`${vName}₁² + ${vName}₂²`, fmtExact(sqSum), `(${vName}₁+${vName}₂)²−2${vName}₁${vName}₂`);
+
+    if (D >= -1e-9) {
+      const dPos = Math.max(0, D);
+      const diff = Math.sqrt(dPos) / Math.abs(A);
+      const chord = Math.sqrt(1 + slopeVal * slopeVal) * diff;
+      rowsHTML += row(`|${vName}₁−${vName}₂| = √Δ/|A|`, fmtExact(diff), `≈ ${fmtDec3(diff)}`);
+      rowsHTML += row('弦长 |AB|', fmtExact(chord), `≈ ${fmtDec3(chord)}`);
+    }
+    lcMetrics.innerHTML = rowsHTML;
+    lcSteps.innerHTML = `<div class="step-line math">① 消元得 A=${fmtExact(A)}, B=${fmtExact(B)}, C=${fmtExact(C)}；② Δ = ${fmtExact(D)} ⇒ <b>${rel}</b>；③ 由韦达定理转换求得平方和与弦长。</div>`;
+  }
+
+  document.querySelectorAll('[data-lmode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-lmode]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      lcMode = btn.dataset.lmode;
+      renderLcUI();
+      runLineConic();
+    });
+  });
+  document.querySelectorAll('#lc-curve-grid [data-lccurve]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#lc-curve-grid [data-lccurve]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      lcCurve = btn.dataset.lccurve;
+      renderLcUI();
+      runLineConic();
+    });
+  });
+  document.querySelectorAll('#lc-line-grid [data-lcline]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#lc-line-grid [data-lcline]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      lcLine = btn.dataset.lcline;
+      renderLcUI();
+      runLineConic();
+    });
+  });
+
+  document.getElementById('run-lc').addEventListener('click', runLineConic);
+  renderLcUI();
+  runLineConic();
 })();
 </script>
 </body>
