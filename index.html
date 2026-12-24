@@ -5212,54 +5212,154 @@ if ("serviceWorker" in navigator) {
       return;
     }
 
-    // ---------- 赋值模式 ----------
-    const getLineM = () => {
-      if (lcForm === 'general') return parseField('lc-m');
-      const k = parseField('lc-k'), x0 = parseField('lc-x0'), y0 = parseField('lc-y0');
-      if (![k, x0, y0].every(Number.isFinite)) return NaN;
-      return y0 - k * x0;
+    // ---------- 赋值模式（支持纯数字 & 半参数半数字混合计算） ----------
+    const readOpt = (id, sym) => {
+      const el = document.getElementById(id);
+      const s = (el ? el.value : '').trim();
+      if (!s) return { num: NaN, sym };
+      try {
+        const v = evalExpression(s);
+        if (Number.isFinite(v)) return { num: v, sym: null };
+      } catch {}
+      return { num: NaN, sym: s };
     };
-    const getLineT = () => {
-      if (lcForm === 'general') return parseField('lc-t');
-      const m = parseField('lc-m'), x0 = parseField('lc-x0'), y0 = parseField('lc-y0');
-      if (![m, x0, y0].every(Number.isFinite)) return NaN;
-      return x0 - m * y0;
+    const isNum = o => o && Number.isFinite(o.num);
+    const fmtSqSym = (o, fallback) => {
+      if (isNum(o)) return fmtExact(o.num * o.num);
+      return `<i>${o?.sym || fallback}</i><sup>2</sup>`;
     };
+    const fmtValSym = (o, fallback) => {
+      if (isNum(o)) return fmtExact(o.num);
+      return `<i>${o?.sym || fallback}</i>`;
+    };
+
+    const getLineMObj = () => {
+      if (lcForm === 'general') return readOpt('lc-m', 'm');
+      const k = readOpt('lc-k', 'k'), x0 = readOpt('lc-x0', 'x₀'), y0 = readOpt('lc-y0', 'y₀');
+      if (isNum(k) && isNum(x0) && isNum(y0)) return { num: y0.num - k.num * x0.num, sym: null };
+      return { num: NaN, sym: `(${fmtValSym(y0,'y₀')}−${fmtValSym(k,'k')}·${fmtValSym(x0,'x₀')})` };
+    };
+    const getLineTObj = () => {
+      if (lcForm === 'general') return readOpt('lc-t', 't');
+      const m = readOpt('lc-m', 'm'), x0 = readOpt('lc-x0', 'x₀'), y0 = readOpt('lc-y0', 'y₀');
+      if (isNum(m) && isNum(x0) && isNum(y0)) return { num: x0.num - m.num * y0.num, sym: null };
+      return { num: NaN, sym: `(${fmtValSym(x0,'x₀')}−${fmtValSym(m,'m')}·${fmtValSym(y0,'y₀')})` };
+    };
+
     let A, B, C, slopeVal = 0;
+    let hasSym = false;
+    let sEq = '', sDelta = '', sSum = '', sProd = '';
+
     if (lcCurve === 'parabola') {
-      const p = parseField('lc-p');
-      if (!Number.isFinite(p) || p <= 0) {
+      const pO = readOpt('lc-p', 'p');
+      if (isNum(pO) && pO.num <= 0) {
         lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 p（须 &gt; 0）</span>');
         lcSteps.innerHTML = ''; return;
       }
       if (lcLine === 'ykxm') {
-        const k = parseField('lc-k'), m = getLineM();
-        if (![k, m].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查直线参数</span>'); lcSteps.innerHTML = ''; return; }
-        A = k * k; B = 2 * k * m - 2 * p; C = m * m; slopeVal = k;
+        const kO = readOpt('lc-k', 'k'), mO = getLineMObj();
+        if (isNum(pO) && isNum(kO) && isNum(mO)) {
+          A = kO.num * kO.num; B = 2 * kO.num * mO.num - 2 * pO.num; C = mO.num * mO.num; slopeVal = kO.num;
+        } else {
+          hasSym = true;
+          const k2 = fmtSqSym(kO, 'k'), m2 = fmtSqSym(mO, 'm');
+          const bStr = (isNum(kO) && isNum(mO)) ? `${fmtExact(2*kO.num*mO.num)}−${fmtExact(2*pO.num)}` : `(2${fmtValSym(kO,'k')}${fmtValSym(mO,'m')}−${isNum(pO)?fmtExact(2*pO.num):'2<i>p</i>'})`;
+          sEq = `${k2}<i>x</i><sup>2</sup> + ${bStr}<i>x</i> + ${m2} = 0`;
+          const p4 = isNum(pO) ? fmtExact(4*pO.num) : '4<i>p</i>';
+          const pStr = fmtValSym(pO, 'p');
+          sDelta = `${p4}(${pStr}−${(isNum(kO)&&isNum(mO))?fmtExact(2*kO.num*mO.num):`2${fmtValSym(kO,'k')}${fmtValSym(mO,'m')}`})`;
+          sSum = fracHTML(`${isNum(pO)?fmtExact(2*pO.num):'2<i>p</i>'}−${(isNum(kO)&&isNum(mO))?fmtExact(2*kO.num*mO.num):`2${fmtValSym(kO,'k')}${fmtValSym(mO,'m')}`}`, k2);
+          sProd = fracHTML(m2, k2);
+        }
       } else {
-        const m = parseField('lc-m'), t = getLineT();
-        if (![m, t].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查直线参数</span>'); lcSteps.innerHTML = ''; return; }
-        A = 1; B = -2 * p * m; C = -2 * p * t; slopeVal = m;
+        const mO = readOpt('lc-m', 'm'), tO = getLineTObj();
+        if (isNum(pO) && isNum(mO) && isNum(tO)) {
+          A = 1; B = -2 * pO.num * mO.num; C = -2 * pO.num * tO.num; slopeVal = mO.num;
+        } else {
+          hasSym = true;
+          const pStr = fmtValSym(pO, 'p'), mStr = fmtValSym(mO, 'm'), tStr = fmtValSym(tO, 't');
+          const bVal = (isNum(pO) && isNum(mO)) ? fmtExact(2*pO.num*mO.num) : `2${pStr}${mStr}`;
+          const cVal = (isNum(pO) && isNum(tO)) ? fmtExact(2*pO.num*tO.num) : `2${pStr}${tStr}`;
+          sEq = `<i>y</i><sup>2</sup> − ${bVal}<i>y</i> − ${cVal} = 0`;
+          sDelta = `${isNum(pO)?fmtExact(4*pO.num):'4<i>p</i>'}(${pStr}${fmtSqSym(mO,'m')}+${isNum(tO)?fmtExact(2*tO.num):`2${tStr}`})`;
+          sSum = bVal;
+          sProd = `−${cVal}`;
+        }
       }
     } else {
-      const a = parseField('lc-a'), b = parseField('lc-b');
-      if (![a, b].every(Number.isFinite) || a <= 0 || b <= 0) {
+      const aO = readOpt('lc-a', 'a'), bO = readOpt('lc-b', 'b');
+      if ((isNum(aO) && aO.num <= 0) || (isNum(bO) && bO.num <= 0)) {
         lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查 a、b（须 &gt; 0）</span>');
         lcSteps.innerHTML = ''; return;
       }
+      const a2s = fmtSqSym(aO, 'a'), b2s = fmtSqSym(bO, 'b');
+      const a2b2 = (isNum(aO) && isNum(bO)) ? fmtExact(4*aO.num*aO.num*bO.num*bO.num) : `4${a2s}${b2s}`;
       if (lcLine === 'ykxm') {
-        const k = parseField('lc-k'), m = getLineM();
-        if (![k, m].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查直线参数</span>'); lcSteps.innerHTML = ''; return; }
-        slopeVal = k;
-        if (lcCurve === 'ellipse') { A = b*b + a*a*k*k; B = 2*a*a*k*m; C = a*a*(m*m - b*b); }
-        else { A = b*b - a*a*k*k; B = -2*a*a*k*m; C = -a*a*(m*m + b*b); }
+        const kO = readOpt('lc-k', 'k'), mO = getLineMObj();
+        if (isNum(aO) && isNum(bO) && isNum(kO) && isNum(mO)) {
+          slopeVal = kO.num;
+          if (lcCurve === 'ellipse') { A = bO.num*bO.num + aO.num*aO.num*kO.num*kO.num; B = 2*aO.num*aO.num*kO.num*mO.num; C = aO.num*aO.num*(mO.num*mO.num - bO.num*bO.num); }
+          else { A = bO.num*bO.num - aO.num*aO.num*kO.num*kO.num; B = -2*aO.num*aO.num*kO.num*mO.num; C = -aO.num*aO.num*(mO.num*mO.num + bO.num*bO.num); }
+        } else {
+          hasSym = true;
+          const k2s = fmtSqSym(kO, 'k'), m2s = fmtSqSym(mO, 'm');
+          const kS = fmtValSym(kO, 'k'), mS = fmtValSym(mO, 'm');
+          const ak2 = (isNum(aO) && isNum(kO)) ? fmtExact(aO.num*aO.num*kO.num*kO.num) : `${a2s}${k2s}`;
+          const twoA2 = isNum(aO) ? fmtExact(2*aO.num*aO.num) : `2${a2s}`;
+          const a2km = (isNum(aO) && isNum(kO) && isNum(mO)) ? fmtExact(2*aO.num*aO.num*kO.num*mO.num) : `${twoA2}${kS}${mS}`;
+          if (lcCurve === 'ellipse') {
+            const A_s = `(${b2s}+${ak2})`;
+            sEq = `${A_s}<i>x</i><sup>2</sup> + ${a2km}<i>x</i> + ${a2s}(${m2s}−${b2s}) = 0`;
+            sDelta = `${a2b2}(${ak2}+${b2s}−${m2s})`;
+            sSum = fracHTML(`−${a2km}`, A_s);
+            sProd = fracHTML(`${a2s}(${m2s}−${b2s})`, A_s);
+          } else {
+            const A_s = `(${b2s}−${ak2})`;
+            sEq = `${A_s}<i>x</i><sup>2</sup> − ${a2km}<i>x</i> − ${a2s}(${m2s}+${b2s}) = 0`;
+            sDelta = `${a2b2}(${m2s}+${b2s}−${ak2})`;
+            sSum = fracHTML(a2km, A_s);
+            sProd = fracHTML(`−${a2s}(${m2s}+${b2s})`, A_s);
+          }
+        }
       } else {
-        const m = parseField('lc-m'), t = getLineT();
-        if (![m, t].every(Number.isFinite)) { lcMetrics.innerHTML = row('输入错误', '<span style="color:var(--danger);">请检查直线参数</span>'); lcSteps.innerHTML = ''; return; }
-        slopeVal = m;
-        if (lcCurve === 'ellipse') { A = a*a + b*b*m*m; B = 2*b*b*m*t; C = b*b*(t*t - a*a); }
-        else { A = b*b*m*m - a*a; B = 2*b*b*m*t; C = b*b*(t*t - a*a); }
+        const mO = readOpt('lc-m', 'm'), tO = getLineTObj();
+        if (isNum(aO) && isNum(bO) && isNum(mO) && isNum(tO)) {
+          slopeVal = mO.num;
+          if (lcCurve === 'ellipse') { A = aO.num*aO.num + bO.num*bO.num*mO.num*mO.num; B = 2*bO.num*bO.num*mO.num*tO.num; C = bO.num*bO.num*(tO.num*tO.num - aO.num*aO.num); }
+          else { A = bO.num*bO.num*mO.num*mO.num - aO.num*aO.num; B = 2*bO.num*bO.num*mO.num*tO.num; C = bO.num*bO.num*(tO.num*tO.num - aO.num*aO.num); }
+        } else {
+          hasSym = true;
+          const m2s = fmtSqSym(mO, 'm'), t2s = fmtSqSym(tO, 't');
+          const mS = fmtValSym(mO, 'm'), tS = fmtValSym(tO, 't');
+          const bm2 = (isNum(bO) && isNum(mO)) ? fmtExact(bO.num*bO.num*mO.num*mO.num) : `${b2s}${m2s}`;
+          const twoB2 = isNum(bO) ? fmtExact(2*bO.num*bO.num) : `2${b2s}`;
+          const b2mt = (isNum(bO) && isNum(mO) && isNum(tO)) ? fmtExact(2*bO.num*bO.num*mO.num*tO.num) : `${twoB2}${mS}${tS}`;
+          if (lcCurve === 'ellipse') {
+            const A_s = `(${a2s}+${bm2})`;
+            sEq = `${A_s}<i>y</i><sup>2</sup> + ${b2mt}<i>y</i> + ${b2s}(${t2s}−${a2s}) = 0`;
+            sDelta = `${a2b2}(${bm2}+${a2s}−${t2s})`;
+            sSum = fracHTML(`−${b2mt}`, A_s);
+            sProd = fracHTML(`${b2s}(${t2s}−${a2s})`, A_s);
+          } else {
+            const A_s = `(${bm2}−${a2s})`;
+            sEq = `${A_s}<i>y</i><sup>2</sup> + ${b2mt}<i>y</i> + ${b2s}(${t2s}−${a2s}) = 0`;
+            sDelta = `${a2b2}(${bm2}+${t2s}−${a2s})`;
+            sSum = fracHTML(`−${b2mt}`, A_s);
+            sProd = fracHTML(`${b2s}(${t2s}−${a2s})`, A_s);
+          }
+        }
       }
+    }
+
+    if (hasSym) {
+      lcMetrics.innerHTML =
+        fullRow('整理方程（含参）', sEq) +
+        fullRow('判别式 Δ', sDelta) +
+        row(`韦达和 ${vName}₁+${vName}₂`, sSum) +
+        row(`韦达积 ${vName}₁${vName}₂`, sProd) +
+        row('弦长公式 |AB|', `${sqrtHTML(`1+<i>${slopeSym}</i><sup>2</sup>`)}·|<i>${vName}</i><sub>1</sub>−<i>${vName}</i><sub>2</sub>|`);
+      lcSteps.innerHTML = '<div class="step-line">已启用<b>半参数半数字计算</b>：已知数值已代入化简，未赋值参数默认 &gt; 0 保留符号形态。</div>';
+      return;
     }
 
     const eqStr = `${fmtExact(A)}<i>${vName}</i><sup>2</sup> ${B >= 0 ? '+' : '−'} ${fmtExact(Math.abs(B))}<i>${vName}</i> ${C >= 0 ? '+' : '−'} ${fmtExact(Math.abs(C))} = 0`;
