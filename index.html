@@ -60,17 +60,17 @@
     padding: 16px 4px 12px; gap: 12px;
   }
 
-  .header-right { display: flex; align-items: center; gap: 8px; }
+  .header-right { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
   .theme-btn {
     width: 36px; height: 36px; border-radius: 11px;
     border: 1px solid var(--border); background: var(--surface);
     color: var(--text-muted); font-size: 16px; cursor: pointer;
     display: grid; place-items: center; box-shadow: var(--shadow);
-    transition: all 0.15s ease;
+    transition: all 0.15s ease; flex-shrink: 0;
   }
   .theme-btn:hover { color: var(--primary); border-color: var(--primary); }
 
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .brand-icon {
     width: 36px; height: 36px; border-radius: 11px;
     background: linear-gradient(135deg, var(--primary), var(--accent));
@@ -84,11 +84,15 @@
     display: flex; background: var(--surface); padding: 4px; border-radius: 13px;
     border: 1px solid var(--border); box-shadow: var(--shadow); gap: 4px;
     backdrop-filter: blur(10px);
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    max-width: 100%; flex-wrap: nowrap; cursor: grab;
   }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tabs.dragging { cursor: grabbing; user-select: none; }
   .nav-tab {
     border: none; background: transparent; color: var(--text-muted);
-    padding: 8px 14px; border-radius: 9px; font-size: 14px; font-weight: 600;
-    cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
+    padding: 8px 13px; border-radius: 9px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.18s ease; white-space: nowrap; flex: 0 0 auto;
   }
   .nav-tab:hover:not(.active) { color: var(--text); background: var(--surface-2); }
   .nav-tab.active {
@@ -556,8 +560,9 @@
 
   @media (max-width: 600px) {
     header { flex-direction: column; align-items: stretch; }
-    .nav-tabs { justify-content: space-between; }
-    .nav-tab { flex: 1; text-align: center; padding: 8px 6px; }
+    .header-right { width: 100%; }
+    .nav-tabs { flex: 1; justify-content: flex-start; }
+    .nav-tab { flex: 0 0 auto; text-align: center; padding: 8px 12px; }
   }
 
   /* 前端访问密码遮罩 */
@@ -1406,7 +1411,7 @@
 
     <!-- 6. 常规工具 -->
     <section id="tab-tools" class="panel">
-      <div class="seg" id="tools-mode-seg" style="margin-bottom:12px;">
+      <div class="seg-control" id="tools-mode-seg" style="margin-bottom:12px;">
         <button type="button" class="seg-btn active" data-tmode="quad">二次函数</button>
         <button type="button" class="seg-btn" data-tmode="cos">余弦定理</button>
         <button type="button" class="seg-btn" data-tmode="comb">排列组合</button>
@@ -1416,27 +1421,29 @@
       <!-- 子栏 1：二次函数 -->
       <div id="tools-quad-pane">
         <div class="card">
-          <div class="seg" id="quad-form-seg" style="margin-bottom:12px;">
+          <div class="section-title">二次函数互转与性质</div>
+          <div class="seg-control" id="quad-form-seg" style="margin-bottom:12px;">
             <button type="button" class="seg-btn active" data-qform="general">一般式 ax²+bx+c</button>
             <button type="button" class="seg-btn" data-qform="vertex">顶点式 a(x−h)²+k</button>
             <button type="button" class="seg-btn" data-qform="factor">交点式 a(x−x₁)(x−x₂)</button>
           </div>
-          <div id="quad-inputs" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;"></div>
-          <div id="quad-result" class="geo-results"></div>
+          <div id="quad-inputs" class="geo-inputs-compact" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;"></div>
+          <div id="quad-result" style="display:flex;flex-direction:column;"></div>
         </div>
       </div>
 
       <!-- 子栏 2：余弦定理 -->
       <div id="tools-cos-pane" style="display:none;">
         <div class="card">
-          <div class="seg" id="cos-mode-seg" style="margin-bottom:12px;">
+          <div class="section-title">余弦定理与三角形求解</div>
+          <div class="seg-control" id="cos-mode-seg" style="margin-bottom:12px;">
             <button type="button" class="seg-btn active" data-cmode="sss">已知三边求角 (SSS)</button>
             <button type="button" class="seg-btn" data-cmode="sas">已知两边及夹角 (SAS)</button>
           </div>
-          <div id="cos-inputs" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;"></div>
-          <div id="cos-result" class="geo-results"></div>
-          <div class="step-line math" style="margin-top:10px;color:var(--muted);font-size:13px;">
-            公式：<i>a</i><sup>2</sup> = <i>b</i><sup>2</sup> + <i>c</i><sup>2</sup> − 2<i>bc</i>cos<i>A</i>　；　cos<i>A</i> = <span class="frac"><span class="num"><i>b</i><sup>2</sup>+<i>c</i><sup>2</sup>−<i>a</i><sup>2</sup></span><span class="den">2<i>bc</i></span></span>　；　<i>S</i> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>bc</i>sin<i>A</i>
+          <div id="cos-inputs" class="geo-inputs-compact" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;"></div>
+          <div id="cos-result" style="display:flex;flex-direction:column;"></div>
+          <div class="coord-formula-card" style="margin-top:12px;">
+            <div class="coord-formula-line math"><i>a</i><sup>2</sup> = <i>b</i><sup>2</sup> + <i>c</i><sup>2</sup> − 2<i>bc</i>cos<i>A</i>　；　cos<i>A</i> = <span class="frac"><span class="num"><i>b</i><sup>2</sup>+<i>c</i><sup>2</sup>−<i>a</i><sup>2</sup></span><span class="den">2<i>bc</i></span></span>　；　<i>S</i> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>bc</i>sin<i>A</i></div>
           </div>
         </div>
       </div>
@@ -1444,13 +1451,20 @@
       <!-- 子栏 3：排列组合 -->
       <div id="tools-comb-pane" style="display:none;">
         <div class="card">
-          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;">
-            <label style="display:flex;align-items:center;gap:6px;font-size:14px;"><i>n</i> = <input id="comb-n" type="number" min="0" max="170" value="5" style="width:76px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
-            <label style="display:flex;align-items:center;gap:6px;font-size:14px;"><i>m</i> = <input id="comb-m" type="number" min="0" max="170" value="2" style="width:76px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
+          <div class="section-title">排列数 · 组合数 · 阶乘</div>
+          <div class="geo-inputs-compact" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;max-width:280px;">
+            <div class="field">
+              <label for="comb-n">总数 <i>n</i></label>
+              <input id="comb-n" type="number" min="0" max="170" value="5">
+            </div>
+            <div class="field">
+              <label for="comb-m">选取数 <i>m</i></label>
+              <input id="comb-m" type="number" min="0" max="170" value="2">
+            </div>
           </div>
-          <div id="comb-result" class="geo-results"></div>
-          <div class="step-line math" style="margin-top:10px;color:var(--muted);font-size:13px;">
-            公式：<i>A</i><sub><i>n</i></sub><sup><i>m</i></sup> = <span class="frac"><span class="num"><i>n</i>!</span><span class="den">(<i>n</i>−<i>m</i>)!</span></span>　；　<i>C</i><sub><i>n</i></sub><sup><i>m</i></sup> = <span class="frac"><span class="num"><i>n</i>!</span><span class="den"><i>m</i>!(<i>n</i>−<i>m</i>)!</span></span>　；　<i>C</i><sub><i>n</i></sub><sup><i>m</i></sup> = <i>C</i><sub><i>n</i></sub><sup><i>n−m</i></sup>
+          <div id="comb-result" style="display:flex;flex-direction:column;"></div>
+          <div class="coord-formula-card" style="margin-top:12px;">
+            <div class="coord-formula-line math"><i>A</i><sub><i>n</i></sub><sup><i>m</i></sup> = <span class="frac"><span class="num"><i>n</i>!</span><span class="den">(<i>n</i>−<i>m</i>)!</span></span>　；　<i>C</i><sub><i>n</i></sub><sup><i>m</i></sup> = <span class="frac"><span class="num"><i>n</i>!</span><span class="den"><i>m</i>!(<i>n</i>−<i>m</i>)!</span></span>　；　<i>C</i><sub><i>n</i></sub><sup><i>m</i></sup> = <i>C</i><sub><i>n</i></sub><sup><i>n−m</i></sup></div>
           </div>
         </div>
       </div>
@@ -1458,16 +1472,28 @@
       <!-- 子栏 4：二项式定理 -->
       <div id="tools-binom-pane" style="display:none;">
         <div class="card">
-          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
-            <span class="math" style="font-size:15px;font-weight:600;">(<i>ax</i> + <i>b</i>)<sup><i>n</i></sup></span>
-            <label style="display:flex;align-items:center;gap:4px;font-size:14px;"><i>a</i> = <input id="binom-a" type="text" value="1" style="width:64px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
-            <label style="display:flex;align-items:center;gap:4px;font-size:14px;"><i>b</i> = <input id="binom-b" type="text" value="2" style="width:64px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
-            <label style="display:flex;align-items:center;gap:4px;font-size:14px;"><i>n</i> = <input id="binom-n" type="number" min="0" max="15" value="4" style="width:64px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
-            <label style="display:flex;align-items:center;gap:4px;font-size:14px;">指定 <i>k</i> = <input id="binom-k" type="number" min="0" max="15" value="2" style="width:64px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>
+          <div class="section-title">二项式展开 <span class="math" style="font-weight:700;color:var(--primary);">(<i>ax</i> + <i>b</i>)<sup><i>n</i></sup></span></div>
+          <div class="geo-inputs-compact" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
+            <div class="field">
+              <label for="binom-a">系数 <i>a</i></label>
+              <input id="binom-a" type="text" value="1">
+            </div>
+            <div class="field">
+              <label for="binom-b">常数 <i>b</i></label>
+              <input id="binom-b" type="text" value="2">
+            </div>
+            <div class="field">
+              <label for="binom-n">次数 <i>n</i></label>
+              <input id="binom-n" type="number" min="0" max="15" value="4">
+            </div>
+            <div class="field">
+              <label for="binom-k">指定 <i>k</i></label>
+              <input id="binom-k" type="number" min="0" max="15" value="2">
+            </div>
           </div>
-          <div id="binom-result" class="geo-results"></div>
-          <div class="step-line math" style="margin-top:10px;color:var(--muted);font-size:13px;">
-            通项公式：<i>T</i><sub><i>k</i>+1</sub> = <i>C</i><sub><i>n</i></sub><sup><i>k</i></sup>(<i>ax</i>)<sup><i>n−k</i></sup><i>b</i><sup><i>k</i></sup>（<i>k</i> = 0, 1, …, <i>n</i>）
+          <div id="binom-result" style="display:flex;flex-direction:column;"></div>
+          <div class="coord-formula-card" style="margin-top:12px;">
+            <div class="coord-formula-line math">通项公式：<i>T</i><sub><i>k</i>+1</sub> = <i>C</i><sub><i>n</i></sub><sup><i>k</i></sup>(<i>ax</i>)<sup><i>n−k</i></sup><i>b</i><sup><i>k</i></sup>（<i>k</i> = 0, 1, …, <i>n</i>）</div>
           </div>
         </div>
       </div>
@@ -2723,9 +2749,9 @@ document.getElementById('x0-helper-tabs').addEventListener('click', e => {
 });
 renderX0Helper();
 
-document.querySelectorAll('.seg-btn').forEach(btn => {
+document.querySelectorAll('.seg-btn[data-calcmode]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.seg-btn[data-calcmode]').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     calcMode = btn.dataset.calcmode;
     document.getElementById('deriv-point-row').style.display = calcMode === 'deriv' ? 'block' : 'none';
@@ -5556,9 +5582,18 @@ if ("serviceWorker" in navigator) {
 // ========== 6. 常规工具 ==========
 (() => {
   const row = (label, val, sub = '') =>
-    `<div class="geo-row"><span class="geo-label">${label}</span><span class="geo-val math">${val}</span>${sub ? `<span class="geo-sub">${sub}</span>` : ''}</div>`;
+    `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);line-height:1.9;">
+      <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;white-space:nowrap;">${label}</span>
+      <span style="text-align:right;overflow-x:auto;">
+        <span class="math" style="font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;">${val}</span>
+        ${sub ? `<span style="font-size:11px;color:var(--text-muted);margin-left:5px;">(${sub})</span>` : ''}
+      </span>
+    </div>`;
   const fullRow = (label, val) =>
-    `<div class="geo-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><span class="geo-label">${label}</span><span class="geo-val math" style="width:100%;word-break:break-word;">${val}</span></div>`;
+    `<div style="padding:8px 2px;border-bottom:1px solid var(--border);">
+      <div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:4px;">${label}</div>
+      <div class="math" style="font-size:14px;font-weight:700;color:var(--text);line-height:2.0;overflow-x:auto;white-space:nowrap;">${val}</div>
+    </div>`;
   const parseNum = (id, def = 0) => {
     const el = document.getElementById(id);
     const s = (el ? el.value : '').trim();
@@ -5600,7 +5635,7 @@ if ("serviceWorker" in navigator) {
   const qInputs = document.getElementById('quad-inputs');
   const qResult = document.getElementById('quad-result');
   const inp = (id, label, val) =>
-    `<label style="display:flex;align-items:center;gap:4px;font-size:14px;">${label} = <input id="${id}" type="text" value="${val}" style="width:72px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></label>`;
+    `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="text" value="${val}"></div>`;
   const renderQuadUI = () => {
     if (qForm === 'general') qInputs.innerHTML = inp('qf-a','<i>a</i>','1') + inp('qf-b','<i>b</i>','−2') + inp('qf-c','<i>c</i>','−3');
     else if (qForm === 'vertex') qInputs.innerHTML = inp('qf-a','<i>a</i>','1') + inp('qf-h','<i>h</i>','1') + inp('qf-k','<i>k</i>','−4');
@@ -5770,6 +5805,37 @@ if ("serviceWorker" in navigator) {
   };
   ['binom-a','binom-b','binom-n','binom-k'].forEach(id => document.getElementById(id).addEventListener('input', runBinom));
   runBinom();
+})();
+
+// ========== 导航栏拖拽滑动 ==========
+(() => {
+  const nav = document.querySelector('.nav-tabs');
+  if (!nav) return;
+  let isDown = false, startX = 0, scrollLeft = 0, moved = false;
+  nav.addEventListener('mousedown', (e) => {
+    isDown = true; moved = false;
+    startX = e.pageX - nav.offsetLeft;
+    scrollLeft = nav.scrollLeft;
+    nav.classList.add('dragging');
+  });
+  window.addEventListener('mouseup', () => {
+    if (!isDown) return;
+    isDown = false;
+    nav.classList.remove('dragging');
+  });
+  nav.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    const x = e.pageX - nav.offsetLeft;
+    const walk = x - startX;
+    if (Math.abs(walk) > 4) moved = true;
+    if (moved) {
+      e.preventDefault();
+      nav.scrollLeft = scrollLeft - walk;
+    }
+  });
+  nav.addEventListener('click', (e) => {
+    if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+  }, true);
 })();
 </script>
 </body>
