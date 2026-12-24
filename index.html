@@ -1424,7 +1424,7 @@
         <button type="button" class="seg-btn active" data-tmode="quad">二次函数</button>
         <button type="button" class="seg-btn" data-tmode="cos">正弦余弦</button>
         <button type="button" class="seg-btn" data-tmode="comb">排列组合</button>
-        <button type="button" class="seg-btn" data-tmode="binom">二项式定理</button>
+        <button type="button" class="seg-btn" data-tmode="binom">二项式</button>
       </div>
 
       <!-- 子栏 1：二次函数 -->
@@ -4551,7 +4551,7 @@ if ("serviceWorker" in navigator) {
       const note = Math.abs(s0) < 1e-9
         ? '✅ S(0)=0，<i>n</i>=1 与 <i>n</i>≥2 可合并为同一通项'
         : '⚠ S(0)≠0，<i>n</i>=1 不符合 <i>n</i>≥2 表达式，须写成分段形式';
-      tmOut.innerHTML = formulaLine + seqOutRow(`第 ${n} 项`, `<i>a</i><sub>${n}</sub> = <b>${fmtVal(an)}</b>`) + `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${note}</div>`;
+      tmOut.innerHTML = formulaLine + seqOutRow(`第 ${n} 项`, `<i>a</i><sub>${n}</sub> = <b>${fmtVal(an)}</b>`) + seqOutRow('检验', `<span style="font-size:12.5px;color:var(--text-muted);">${note}</span>`);
     }
   });
 
@@ -5739,7 +5739,7 @@ if ("serviceWorker" in navigator) {
     return `${rad.toFixed(3)} rad`;
   };
   const triRow = (label, midHTML, rightHTML = '') =>
-    `<div style="display:grid;grid-template-columns:44px auto 1fr;align-items:center;gap:14px;padding:10px 2px;border-bottom:1px solid var(--border);line-height:2.1;overflow-x:auto;">
+    `<div style="display:grid;grid-template-columns:44px 136px 1fr;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--border);line-height:2.1;overflow-x:auto;">
       <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;white-space:nowrap;">${label}</span>
       <span class="math" style="justify-self:start;font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;padding:3px 0;">${midHTML}</span>
       <span class="math" style="justify-self:start;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;padding:3px 0;">${rightHTML}</span>
