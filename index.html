@@ -115,17 +115,26 @@
   /* 自然数学排版样式 */
   .math {
     font-family: "Times New Roman", "STIX Two Math", Cambria, "Songti SC", serif;
-    font-size: 1.12em; line-height: 1.5; display: inline-flex;
-    align-items: center; flex-wrap: wrap; gap: 1px; vertical-align: middle;
+    font-size: 1.12em; line-height: 1.6; display: inline-flex;
+    align-items: center; flex-wrap: nowrap; gap: 1px; vertical-align: middle;
     max-width: 100%;
   }
   .math sup {
-    font-size: 0.72em; line-height: 0; font-weight: 600;
-    vertical-align: super; margin-left: 0.5px; margin-right: 1px;
+    position: relative; top: -0.48em;
+    font-size: 0.72em; line-height: 0; font-weight: 700;
+    margin-left: 0.5px; margin-right: 1px;
   }
   .math sub {
-    font-size: 0.7em; line-height: 0; font-weight: 600;
-    vertical-align: sub; margin-left: 0.5px; margin-right: 1.5px;
+    position: relative; bottom: -0.26em;
+    font-size: 0.7em; line-height: 0; font-weight: 700;
+    margin-left: 0.5px; margin-right: 1.5px;
+  }
+  .ac-sym {
+    display: inline-flex; align-items: center; vertical-align: middle; line-height: 1;
+  }
+  .ac-idx {
+    display: inline-flex; flex-direction: column; justify-content: space-between;
+    font-size: 0.68em; line-height: 1.05; margin-left: 1px; font-weight: 700; text-align: left;
   }
   .sqrt {
     display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 2px;
@@ -632,7 +641,7 @@
     <div class="header-right">
       <nav class="nav-tabs" role="tablist">
         <button class="nav-tab active" data-tab="calc">科学计算</button>
-        <button class="nav-tab" data-tab="calculus">求导·积分</button>
+        <button class="nav-tab" data-tab="calculus">求导积分</button>
         <button class="nav-tab" data-tab="geometry">立体几何</button>
         <button class="nav-tab" data-tab="sequence">数列</button>
         <button class="nav-tab" data-tab="conic">圆锥曲线</button>
@@ -1413,7 +1422,7 @@
     <section id="tab-tools" class="panel">
       <div class="seg-control" id="tools-mode-seg" style="margin-bottom:12px;">
         <button type="button" class="seg-btn active" data-tmode="quad">二次函数</button>
-        <button type="button" class="seg-btn" data-tmode="cos">余弦定理</button>
+        <button type="button" class="seg-btn" data-tmode="cos">正弦余弦</button>
         <button type="button" class="seg-btn" data-tmode="comb">排列组合</button>
         <button type="button" class="seg-btn" data-tmode="binom">二项式定理</button>
       </div>
@@ -1432,18 +1441,21 @@
         </div>
       </div>
 
-      <!-- 子栏 2：余弦定理 -->
+      <!-- 子栏 2：正弦余弦 -->
       <div id="tools-cos-pane" style="display:none;">
         <div class="card">
-          <div class="section-title">余弦定理与三角形求解</div>
+          <div class="section-title">正弦余弦定理求解</div>
           <div class="seg-control" id="cos-mode-seg" style="margin-bottom:12px;">
-            <button type="button" class="seg-btn active" data-cmode="sss">已知三边求角 (SSS)</button>
-            <button type="button" class="seg-btn" data-cmode="sas">已知两边及夹角 (SAS)</button>
+            <button type="button" class="seg-btn active" data-cmode="sss">SSS</button>
+            <button type="button" class="seg-btn" data-cmode="sas">SAS</button>
+            <button type="button" class="seg-btn" data-cmode="ssa">SSA</button>
+            <button type="button" class="seg-btn" data-cmode="asa">ASA</button>
+            <button type="button" class="seg-btn" data-cmode="aas">AAS</button>
           </div>
           <div id="cos-inputs" class="geo-inputs-compact" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;"></div>
           <div id="cos-result" style="display:flex;flex-direction:column;"></div>
           <div class="coord-formula-card" style="margin-top:12px;">
-            <div class="coord-formula-line math"><i>a</i><sup>2</sup> = <i>b</i><sup>2</sup> + <i>c</i><sup>2</sup> − 2<i>bc</i>cos<i>A</i>　；　cos<i>A</i> = <span class="frac"><span class="num"><i>b</i><sup>2</sup>+<i>c</i><sup>2</sup>−<i>a</i><sup>2</sup></span><span class="den">2<i>bc</i></span></span>　；　<i>S</i> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>bc</i>sin<i>A</i></div>
+            <div class="coord-formula-line math"><i>a</i><sup>2</sup> = <i>b</i><sup>2</sup> + <i>c</i><sup>2</sup> − 2<i>bc</i>cos<i>A</i>　；　<span class="frac"><span class="num"><i>a</i></span><span class="den">sin<i>A</i></span></span> = <span class="frac"><span class="num"><i>b</i></span><span class="den">sin<i>B</i></span></span> = <span class="frac"><span class="num"><i>c</i></span><span class="den">sin<i>C</i></span></span> = 2<i>R</i>　；　<i>S</i> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>bc</i>sin<i>A</i></div>
           </div>
         </div>
       </div>
@@ -1464,7 +1476,7 @@
           </div>
           <div id="comb-result" style="display:flex;flex-direction:column;"></div>
           <div class="coord-formula-card" style="margin-top:12px;">
-            <div class="coord-formula-line math"><i>A</i><sub><i>n</i></sub><sup><i>m</i></sup> = <span class="frac"><span class="num"><i>n</i>!</span><span class="den">(<i>n</i>−<i>m</i>)!</span></span>　；　<i>C</i><sub><i>n</i></sub><sup><i>m</i></sup> = <span class="frac"><span class="num"><i>n</i>!</span><span class="den"><i>m</i>!(<i>n</i>−<i>m</i>)!</span></span>　；　<i>C</i><sub><i>n</i></sub><sup><i>m</i></sup> = <i>C</i><sub><i>n</i></sub><sup><i>n−m</i></sup></div>
+            <div class="coord-formula-line math"><span class="ac-sym"><i>A</i><span class="ac-idx"><span><i>m</i></span><span><i>n</i></span></span></span> = <span class="frac"><span class="num"><i>n</i>!</span><span class="den">(<i>n</i>−<i>m</i>)!</span></span>　；　<span class="ac-sym"><i>C</i><span class="ac-idx"><span><i>m</i></span><span><i>n</i></span></span></span> = <span class="frac"><span class="num"><i>n</i>!</span><span class="den"><i>m</i>!(<i>n</i>−<i>m</i>)!</span></span>　；　<span class="ac-sym"><i>C</i><span class="ac-idx"><span><i>m</i></span><span><i>n</i></span></span></span> = <span class="ac-sym"><i>C</i><span class="ac-idx"><span><i>n−m</i></span><span><i>n</i></span></span></span></div>
           </div>
         </div>
       </div>
@@ -1472,7 +1484,11 @@
       <!-- 子栏 4：二项式定理 -->
       <div id="tools-binom-pane" style="display:none;">
         <div class="card">
-          <div class="section-title">二项式展开 <span class="math" style="font-weight:700;color:var(--primary);">(<i>ax</i> + <i>b</i>)<sup><i>n</i></sup></span></div>
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:12px;">
+            <span style="font-size:13px;font-weight:700;color:var(--text-muted);">二项式展开</span>
+            <span class="math" style="font-size:15px;font-weight:700;color:var(--primary);justify-self:center;">(<i>ax</i> + <i>b</i>)<sup><i>n</i></sup></span>
+            <span id="binom-preview" class="math" style="font-size:14px;font-weight:700;color:var(--text);justify-self:end;white-space:nowrap;"></span>
+          </div>
           <div class="geo-inputs-compact" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
             <div class="field">
               <label for="binom-a">系数 <i>a</i></label>
@@ -5689,33 +5705,63 @@ if ("serviceWorker" in navigator) {
   });
   renderQuadUI();
 
-  // 2. 余弦定理
+  // 2. 正弦余弦 (SSS / SAS / SSA / ASA / AAS)
   let cMode = 'sss';
   const cInputs = document.getElementById('cos-inputs');
   const cResult = document.getElementById('cos-result');
+  const fmtPiRad = (rad) => {
+    const ratio = rad / Math.PI;
+    const dens = [1, 2, 3, 4, 6, 12];
+    for (const d of dens) {
+      const n = Math.round(ratio * d);
+      if (n > 0 && Math.abs(ratio - n / d) < 1e-4) {
+        if (d === 1) return n === 1 ? 'π' : `${n}π`;
+        return fracHTML(n === 1 ? 'π' : `${n}π`, d);
+      }
+    }
+    return `${rad.toFixed(3)} rad`;
+  };
+  const triRow = (label, midHTML, rightHTML = '') =>
+    `<div style="display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);line-height:1.9;">
+      <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;white-space:nowrap;">${label}</span>
+      <span class="math" style="justify-self:center;font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;">${midHTML}</span>
+      <span class="math" style="justify-self:end;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;">${rightHTML}</span>
+    </div>`;
+  const renderTriBlock = (a, b, c, A, B, C, title = '') => {
+    const deg = r => `${(r * 180 / Math.PI).toFixed(2)}°`;
+    const S = 0.5 * b * c * Math.sin(A);
+    const cosA = Math.cos(A), cosB = Math.cos(B), cosC = Math.cos(C);
+    const sinA = Math.sin(A), sinB = Math.sin(B), sinC = Math.sin(C);
+    const angRow = (name, r, cosV, sinV) =>
+      triRow(name, `${fmtPiRad(r)} / ${deg(r)}`, `cos=${fmtN(cosV)}，sin=${fmtN(sinV)}`);
+    return (title ? `<div style="font-size:12px;font-weight:700;color:var(--primary);padding:6px 2px 2px;">${title}</div>` : '') +
+      angRow('∠A', A, cosA, sinA) +
+      angRow('∠B', B, cosB, sinB) +
+      angRow('∠C', C, cosC, sinC) +
+      row('三边 a / b / c', `${fmtN(a)} / ${fmtN(b)} / ${fmtN(c)}`) +
+      row('三角形面积 S', fmtN(S));
+  };
   const renderCosUI = () => {
     if (cMode === 'sss') cInputs.innerHTML = inp('cs-a','<i>a</i>','3') + inp('cs-b','<i>b</i>','4') + inp('cs-c','<i>c</i>','5');
-    else cInputs.innerHTML = inp('cs-b','<i>b</i>','3') + inp('cs-c','<i>c</i>','4') + inp('cs-A','∠<i>A</i> (°)','60');
+    else if (cMode === 'sas') cInputs.innerHTML = inp('cs-b','<i>b</i>','3') + inp('cs-c','<i>c</i>','4') + inp('cs-A','∠<i>A</i> (°)','60');
+    else if (cMode === 'ssa') cInputs.innerHTML = inp('cs-a','<i>a</i>','5') + inp('cs-b','<i>b</i>','4') + inp('cs-A','∠<i>A</i> (°)','30');
+    else if (cMode === 'asa') cInputs.innerHTML = inp('cs-A','∠<i>A</i> (°)','45') + inp('cs-c','<i>c</i>','6') + inp('cs-B','∠<i>B</i> (°)','60');
+    else cInputs.innerHTML = inp('cs-A','∠<i>A</i> (°)','30') + inp('cs-B','∠<i>B</i> (°)','60') + inp('cs-a','<i>a</i>','5');
     cInputs.querySelectorAll('input').forEach(el => el.addEventListener('input', runCos));
     runCos();
   };
   const runCos = () => {
-    const deg = r => `${(r*180/Math.PI).toFixed(2)}°`;
     if (cMode === 'sss') {
       const a = parseNum('cs-a', NaN), b = parseNum('cs-b', NaN), c = parseNum('cs-c', NaN);
       if (!(a>0 && b>0 && c>0 && a+b>c && a+c>b && b+c>a)) {
         cResult.innerHTML = row('输入错误', '<span style="color:var(--danger);">三边须为正数且满足两边之和大于第三边</span>');
         return;
       }
-      const cosA = (b*b+c*c-a*a)/(2*b*c), cosB = (a*a+c*c-b*b)/(2*a*c), cosC = (a*a+b*b-c*c)/(2*a*b);
-      const A = Math.acos(Math.max(-1,Math.min(1,cosA))), B = Math.acos(Math.max(-1,Math.min(1,cosB))), C = Math.acos(Math.max(-1,Math.min(1,cosC)));
-      const S = 0.5*b*c*Math.sin(A);
-      cResult.innerHTML =
-        row('∠A', `${deg(A)}`, `cosA = ${fmtN(cosA)}`) +
-        row('∠B', `${deg(B)}`, `cosB = ${fmtN(cosB)}`) +
-        row('∠C', `${deg(C)}`, `cosC = ${fmtN(cosC)}`) +
-        row('三角形面积 S', fmtN(S));
-    } else {
+      const A = Math.acos(Math.max(-1,Math.min(1,(b*b+c*c-a*a)/(2*b*c))));
+      const B = Math.acos(Math.max(-1,Math.min(1,(a*a+c*c-b*b)/(2*a*c))));
+      const C = Math.PI - A - B;
+      cResult.innerHTML = renderTriBlock(a, b, c, A, B, C);
+    } else if (cMode === 'sas') {
       const b = parseNum('cs-b', NaN), c = parseNum('cs-c', NaN), Adeg = parseNum('cs-A', NaN);
       if (!(b>0 && c>0 && Adeg>0 && Adeg<180)) {
         cResult.innerHTML = row('输入错误', '<span style="color:var(--danger);">b、c 须 &gt; 0，∠A 须在 (0°, 180°)</span>');
@@ -5725,11 +5771,55 @@ if ("serviceWorker" in navigator) {
       const a = Math.sqrt(Math.max(0, b*b + c*c - 2*b*c*Math.cos(A)));
       const B = Math.acos(Math.max(-1,Math.min(1,(a*a+c*c-b*b)/(2*a*c))));
       const C = Math.PI - A - B;
-      const S = 0.5*b*c*Math.sin(A);
-      cResult.innerHTML =
-        row('第三边 a', fmtN(a)) +
-        row('∠B / ∠C', `${deg(B)} / ${deg(C)}`) +
-        row('三角形面积 S', fmtN(S));
+      cResult.innerHTML = renderTriBlock(a, b, c, A, B, C);
+    } else if (cMode === 'ssa') {
+      const a = parseNum('cs-a', NaN), b = parseNum('cs-b', NaN), Adeg = parseNum('cs-A', NaN);
+      if (!(a>0 && b>0 && Adeg>0 && Adeg<180)) {
+        cResult.innerHTML = row('输入错误', '<span style="color:var(--danger);">a、b 须 &gt; 0，∠A 须在 (0°, 180°)</span>');
+        return;
+      }
+      const A = Adeg * Math.PI / 180;
+      const sinB = b * Math.sin(A) / a;
+      if (sinB > 1 + 1e-9) {
+        cResult.innerHTML = row('无解', '<span style="color:var(--danger);">sinB &gt; 1，无法构成三角形</span>');
+        return;
+      }
+      const B1 = Math.asin(Math.min(1, sinB));
+      const sols = [];
+      if (A + B1 < Math.PI - 1e-9) {
+        const C1 = Math.PI - A - B1;
+        sols.push([B1, C1, a * Math.sin(C1) / Math.sin(A)]);
+      }
+      const B2 = Math.PI - B1;
+      if (Math.abs(B2 - B1) > 1e-6 && A + B2 < Math.PI - 1e-9) {
+        const C2 = Math.PI - A - B2;
+        sols.push([B2, C2, a * Math.sin(C2) / Math.sin(A)]);
+      }
+      if (!sols.length) {
+        cResult.innerHTML = row('无解', '<span style="color:var(--danger);">无法构成三角形</span>');
+        return;
+      }
+      cResult.innerHTML = sols.map((s, idx) =>
+        renderTriBlock(a, b, s[2], A, s[0], s[1], sols.length > 1 ? `解 ${idx + 1}` : '')
+      ).join('');
+    } else if (cMode === 'asa') {
+      const Adeg = parseNum('cs-A', NaN), c = parseNum('cs-c', NaN), Bdeg = parseNum('cs-B', NaN);
+      if (!(c>0 && Adeg>0 && Bdeg>0 && Adeg+Bdeg<180)) {
+        cResult.innerHTML = row('输入错误', '<span style="color:var(--danger);">c 须 &gt; 0，∠A、∠B &gt; 0° 且 ∠A+∠B &lt; 180°</span>');
+        return;
+      }
+      const A = Adeg * Math.PI / 180, B = Bdeg * Math.PI / 180, C = Math.PI - A - B;
+      const k = c / Math.sin(C);
+      cResult.innerHTML = renderTriBlock(k * Math.sin(A), k * Math.sin(B), c, A, B, C);
+    } else {
+      const Adeg = parseNum('cs-A', NaN), Bdeg = parseNum('cs-B', NaN), a = parseNum('cs-a', NaN);
+      if (!(a>0 && Adeg>0 && Bdeg>0 && Adeg+Bdeg<180)) {
+        cResult.innerHTML = row('输入错误', '<span style="color:var(--danger);">a 须 &gt; 0，∠A、∠B &gt; 0° 且 ∠A+∠B &lt; 180°</span>');
+        return;
+      }
+      const A = Adeg * Math.PI / 180, B = Bdeg * Math.PI / 180, C = Math.PI - A - B;
+      const k = a / Math.sin(A);
+      cResult.innerHTML = renderTriBlock(a, k * Math.sin(B), k * Math.sin(C), A, B, C);
     }
   };
   document.querySelectorAll('#cos-mode-seg [data-cmode]').forEach(btn => {
@@ -5744,6 +5834,7 @@ if ("serviceWorker" in navigator) {
 
   // 3. 排列组合
   const bigFact = (n) => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+  const acHTML = (sym, n, m) => `<span class="ac-sym"><i>${sym}</i><span class="ac-idx"><span>${m}</span><span>${n}</span></span></span>`;
   const combRes = document.getElementById('comb-result');
   const runComb = () => {
     const n = parseInt(document.getElementById('comb-n').value, 10);
@@ -5759,8 +5850,8 @@ if ("serviceWorker" in navigator) {
       return s.length > 24 ? `${s[0]}.${s.slice(1,6)}×10<sup>${s.length-1}</sup>` : s;
     };
     combRes.innerHTML =
-      row(`排列数 A(${n}, ${m})`, fmtBig(A)) +
-      row(`组合数 C(${n}, ${m})`, fmtBig(C)) +
+      row(`排列数 ${acHTML('A', n, m)}`, fmtBig(A)) +
+      row(`组合数 ${acHTML('C', n, m)}`, fmtBig(C)) +
       row(`阶乘 ${n}! / ${m}!`, `${fmtBig(fn)} / ${fmtBig(fm)}`);
   };
   document.getElementById('comb-n').addEventListener('input', runComb);
@@ -5769,15 +5860,21 @@ if ("serviceWorker" in navigator) {
 
   // 4. 二项式定理
   const binomRes = document.getElementById('binom-result');
+  const binomPreview = document.getElementById('binom-preview');
   const runBinom = () => {
     const a = parseNum('binom-a', NaN), b = parseNum('binom-b', NaN);
     const n = parseInt(document.getElementById('binom-n').value, 10);
     const k = parseInt(document.getElementById('binom-k').value, 10);
     if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isInteger(n) || n < 0 || n > 15) {
+      if (binomPreview) binomPreview.innerHTML = '';
       binomRes.innerHTML = row('输入错误', '<span style="color:var(--danger);">a、b 须为数值，n 为 0~15 的整数</span>');
       return;
     }
-    const fn = Number(bigFact(n));
+    if (binomPreview) {
+      const aStr = Math.abs(a - 1) < 1e-12 ? '' : (Math.abs(a + 1) < 1e-12 ? '−' : fmtN(a));
+      const bPart = Math.abs(b) < 1e-12 ? '' : ` ${b >= 0 ? '+' : '−'} ${fmtN(Math.abs(b))}`;
+      binomPreview.innerHTML = `(${aStr}<i>x</i>${bPart})<sup>${n}</sup>`;
+    }
     const Cnk = (nn, kk) => Number(bigFact(nn) / (bigFact(kk) * bigFact(nn - kk)));
     const terms = [];
     for (let i = 0; i <= n; i++) {
